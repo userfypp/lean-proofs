@@ -70,11 +70,11 @@ Lo que se usa y si existe en Lean:
 | Kummer (`Nat.factorization_choose`) | Mathlib |
 | Hensel en `ℤ_p` | Mathlib (`NumberTheory/Padics/Hensel`) |
 | Mertens, `Σ 1/p = log log x + M + o(1)` | PrimeNumberTheoremAnd, sin `sorry` |
-| Van der Corput, segunda derivada | no existe |
-| Weyl / Erdős–Turán para equidistribución | no existe |
+| Van der Corput, segunda derivada | no existía; aquí, versión con pérdida de √log |
+| Weyl / Erdős–Turán para equidistribución | no existía; aquí, la cota superior en cajas |
 
 Las piezas que faltan entran como hipótesis con nombre (`MertensSecond`,
-`QuadraticVdC`, `DensityClaim`), no como `sorry`, para que quede claro qué depende de qué.
+`DensityClaim`), no como `sorry`, para que quede claro qué depende de qué.
 
 ```
 proofs/erdos727/
@@ -85,18 +85,19 @@ proofs/erdos727/
   density.lean            DensityClaim → Statement
   analytic/
     mertens.lean          MertensSecond → ecuación (26) de la nota
-    vanDerCorput.lean     e(x), cota trivial, enunciado QuadraticVdC
+    vanDerCorput.lean     e(x) y cota trivial
+    weylSum.lean          suma geométrica, diferenciación de Weyl, cota cuadrática
+    boxCount.lean         mayorante trigonométrico y conteo en cajas
 ```
 
 Pendiente, por orden:
 
-1. Lema 3 (equidistribución de `{n/p^j}`) a partir de `QuadraticVdC`. Es el paso
-   central y el más delicado.
-2. Demostrar `QuadraticVdC` (diferenciación de Weyl o Kusmin–Landau).
-3. Lemas 1 y 2 (primos fijos y pequeños).
-4. Secciones 8–10 de la nota: primos grandes, bandas `J ≥ 4` y orden de los límites,
+1. Lema 3 (equidistribución de `{n/p^j}`), enunciado en `digits.lean` a partir de
+   `weylSum` y `boxCount`.
+2. Lemas 1 y 2 (primos fijos y pequeños).
+3. Secciones 8–10 de la nota: primos grandes, bandas `J ≥ 4` y orden de los límites,
    hasta `DensityClaim`.
-5. Traer `MertensSecond` desde PrimeNumberTheoremAnd (fija otra revisión de Mathlib).
+4. Traer `MertensSecond` desde PrimeNumberTheoremAnd (fija otra revisión de Mathlib).
 
 Compilar y buscar ejemplos:
 

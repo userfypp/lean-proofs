@@ -10,7 +10,8 @@ Ecuación (16) de la nota candidata: si la fase `f(b) = α·b² + β·b` tiene s
 derivada `λ = 2|α| > 0`, entonces en `L` enteros consecutivos
 `|Σ e(f(b))| ≤ C·(L·√λ + 1/√λ)`, con `C` absoluta. Es el teorema 5.9 de Titchmarsh
 (*The theory of the Riemann zeta-function*) en el caso cuadrático. No está en Mathlib
-ni, que sepamos, en otro proyecto Lean. Entra como hipótesis, `QuadraticVdC`.
+ni, que sepamos, en otro proyecto Lean. Aquí solo se define `e` y la cota trivial;
+`weylSum.lean` demuestra una versión con pérdida de `√log`, suficiente para el lema 3.
 -/
 
 @[expose] public section
@@ -32,12 +33,6 @@ theorem norm_sum_e_le (f : ℕ → ℝ) (N L : ℕ) :
     ‖∑ b ∈ Ico N (N + L), e (f b)‖ ≤ L := by
   refine (norm_sum_le _ _).trans ?_
   simp [norm_e]
-
-/-- Test de la segunda derivada para fases cuadráticas. -/
-def QuadraticVdC : Prop :=
-  ∃ C > 0, ∀ (α β : ℝ) (N L : ℕ), α ≠ 0 →
-    ‖∑ b ∈ Ico N (N + L), e (α * b ^ 2 + β * b)‖ ≤
-      C * (L * √(2 * |α|) + 1 / √(2 * |α|))
 
 end Proofs.Erdos727
 
