@@ -32,8 +32,9 @@ Equivale a que `n` tenga solo cifras 0–1 en base 3, 0–2 en base 5 y 0–3 en
 
 **#727: cuadrados de factoriales.**
 Fijado `k ≥ 2`, ¿hay infinitos `n` con `((n+k)!)²` dividiendo a `(2n)!`?
-*Lo que se sabe:* para `k = 1` está probado (Balakran). Para `k = 2`, el primer
-ejemplo es `n = 208`.
+*Lo que se sabe:* para `k = 1` está probado (Balakram). Para `k = 2`, el primer
+ejemplo es `n = 208`, y hay una prueba candidata de 2026 sin revisar. Ver el
+[informe](erdos727.md).
 [E](https://www.erdosproblems.com/727) · [L](https://github.com/google-deepmind/formal-conjectures/blob/main/FormalConjectures/ErdosProblems/727.lean)
 
 **#396: productos que dividen a `C(2n, n)`.**

@@ -9,6 +9,7 @@ Lean ha comprobado cada teorema.
 - 📖 [Guía: qué es, cómo funciona y valoración](docs/guide.md)
 - 🗺️ [Mapa de problemas abiertos de enunciado elemental](docs/openProblems.md)
 - 🎯 [Problemas de Erdős abiertos y comprensibles](docs/erdosProblems.md)
+- 🔬 [Informe sobre el problema de Erdős #727](docs/erdos727.md)
 
 ## Contenido
 
@@ -21,8 +22,9 @@ Lean ha comprobado cada teorema.
 | Euclides y √2 en Mathlib · puente `Primo ↔ Nat.Prime` | [mathlib/primes](proofs/mathlib/primes.lean) |
 | **Teorema de Nicómaco** (∑ i³ = (∑ i)²) | [mathlib/sums](proofs/mathlib/sums.lean) |
 | Media aritmética ≥ geométrica · `x + 1/x ≥ 2` | [mathlib/inequalities](proofs/mathlib/inequalities.lean) |
+| **Erdős #727 (k=2)**: reducción, criterio exacto y núcleo de una prueba candidata | [erdos/erdos727](proofs/erdos/erdos727.lean) · [erdos727Family](proofs/erdos/erdos727Family.lean) |
 
-`basic/` y `conjectures/` solo usan el núcleo de Lean; `mathlib/` usa Mathlib.
+`basic/` y `conjectures/` solo usan el núcleo de Lean; `mathlib/` y `erdos/` usan Mathlib.
 
 ## Uso
 
