@@ -96,9 +96,11 @@ proofs/erdos727/
 
 Pendiente, por orden:
 
-1. Secciones 8–10 de la nota: primos grandes, bandas `J ≥ 4` y orden de los límites,
-   hasta `DensityClaim`.
-2. Traer `MertensSecond` desde PrimeNumberTheoremAnd (fija otra revisión de Mathlib).
+1. Demostrar los enunciados ya escritos (con `sorry`, aún fuera de `proofs.lean`):
+   `largePrimes.lean` (sección 8) y `bands.lean` (secciones 5 y 9).
+2. Ensamblaje (sección 10): `MertensSecond → DensityClaim`, por cota de unión con el
+   orden de límites de la nota (P, luego δ, luego las bandas y η).
+3. Traer `MertensSecond` desde PrimeNumberTheoremAnd (fija otra revisión de Mathlib).
 
 Compilar y buscar ejemplos:
 
