@@ -93,15 +93,16 @@ proofs/erdos727/
   fixedPrimes.lean        lema 1: primos fijos
   smallPrimes.lean        lema 2: primos pequeños que crecen con T
   largePrimes.lean        sección 8: primos por encima de √T
+  bands.lean              secciones 5 y 9: cuadrados y bandas J ≥ 4
+  main.lean               sección 10: ensamblaje (en curso)
 ```
 
 Pendiente, por orden:
 
-1. Demostrar `bands.lean` (secciones 5 y 9; enunciados escritos, con `sorry`, aún
-   fuera de `proofs.lean`).
-2. Ensamblaje (sección 10): `MertensSecond → DensityClaim`, por cota de unión con el
-   orden de límites de la nota (P, luego δ, luego las bandas y η).
-3. Traer `MertensSecond` desde PrimeNumberTheoremAnd (fija otra revisión de Mathlib).
+1. Ensamblaje (sección 10, `main.lean`, con `sorry` y aún fuera de `proofs.lean`):
+   `MertensSecond → DensityClaim`, por cota de unión con el orden de límites de la
+   nota (P, luego δ, luego las bandas y η).
+2. Traer `MertensSecond` desde PrimeNumberTheoremAnd (fija otra revisión de Mathlib).
 
 Compilar y buscar ejemplos:
 
