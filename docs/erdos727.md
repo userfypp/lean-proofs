@@ -89,11 +89,12 @@ proofs/erdos727/
     weylSum.lean          suma geométrica, diferenciación de Weyl, cota cuadrática
     boxCount.lean         mayorante trigonométrico y conteo en cajas
   digits.lean             lema 3: equidistribución de las cifras, ecuación (22)
+  fixedPrimes.lean        lema 1: primos fijos
 ```
 
 Pendiente, por orden:
 
-1. Lemas 1 y 2 (primos fijos y pequeños).
+1. Lema 2 (primos pequeños que crecen con T).
 2. Secciones 8–10 de la nota: primos grandes, bandas `J ≥ 4` y orden de los límites,
    hasta `DensityClaim`.
 3. Traer `MertensSecond` desde PrimeNumberTheoremAnd (fija otra revisión de Mathlib).

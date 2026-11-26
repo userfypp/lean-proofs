@@ -10,3 +10,4 @@ public import proofs.erdos727.analytic.vanDerCorput
 public import proofs.erdos727.analytic.weylSum
 public import proofs.erdos727.analytic.boxCount
 public import proofs.erdos727.digits
+public import proofs.erdos727.fixedPrimes
