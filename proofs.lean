@@ -9,3 +9,4 @@ public import proofs.erdos727.analytic.mertens
 public import proofs.erdos727.analytic.vanDerCorput
 public import proofs.erdos727.analytic.weylSum
 public import proofs.erdos727.analytic.boxCount
+public import proofs.erdos727.digits

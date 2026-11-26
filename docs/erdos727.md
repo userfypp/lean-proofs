@@ -88,16 +88,15 @@ proofs/erdos727/
     vanDerCorput.lean     e(x) y cota trivial
     weylSum.lean          suma geométrica, diferenciación de Weyl, cota cuadrática
     boxCount.lean         mayorante trigonométrico y conteo en cajas
+  digits.lean             lema 3: equidistribución de las cifras, ecuación (22)
 ```
 
 Pendiente, por orden:
 
-1. Lema 3 (equidistribución de `{n/p^j}`), enunciado en `digits.lean` a partir de
-   `weylSum` y `boxCount`.
-2. Lemas 1 y 2 (primos fijos y pequeños).
-3. Secciones 8–10 de la nota: primos grandes, bandas `J ≥ 4` y orden de los límites,
+1. Lemas 1 y 2 (primos fijos y pequeños).
+2. Secciones 8–10 de la nota: primos grandes, bandas `J ≥ 4` y orden de los límites,
    hasta `DensityClaim`.
-4. Traer `MertensSecond` desde PrimeNumberTheoremAnd (fija otra revisión de Mathlib).
+3. Traer `MertensSecond` desde PrimeNumberTheoremAnd (fija otra revisión de Mathlib).
 
 Compilar y buscar ejemplos:
 
