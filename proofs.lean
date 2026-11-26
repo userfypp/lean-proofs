@@ -1,16 +1,9 @@
 module
 
--- Solo el núcleo de Lean
-public import proofs.basic.sums
-public import proofs.basic.euclid
-public import proofs.basic.sqrtTwo
-public import proofs.conjectures.collatz
-
--- Con Mathlib
-public import proofs.mathlib.primes
-public import proofs.mathlib.sums
-public import proofs.mathlib.inequalities
-
--- Problemas de Erdős (resultados parciales)
-public import proofs.erdos.erdos727
-public import proofs.erdos.erdos727Family
+public import proofs.erdos727.statement
+public import proofs.erdos727.kummer
+public import proofs.erdos727.family
+public import proofs.erdos727.rho
+public import proofs.erdos727.density
+public import proofs.erdos727.analytic.mertens
+public import proofs.erdos727.analytic.vanDerCorput

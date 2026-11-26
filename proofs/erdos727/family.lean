@@ -1,28 +1,22 @@
 module
 
-public import proofs.erdos.erdos727
+public import proofs.erdos727.kummer
 public import Mathlib.Tactic.LinearCombination
 public import Mathlib.Tactic.Linarith
 public import Mathlib.Tactic.Zify
 
 /-!
-# Erdős #727 (k = 2): la familia `n = 6t² + 11t + 3`
+# Erdős #727, k = 2: la familia `n = 6t² + 11t + 3`
 
-Núcleo algebraico del argumento candidato de 2026 (ver `docs/erdos727.md`), formalizado:
+Parte algebraica del argumento candidato (ver `docs/erdos727.md`).
 
 * `family_succ`, `family_add_two`: `n + 1 = (2t+1)(3t+4)` y `n + 2 = (t+1)(6t+5)`.
 * `sq_dvd_of_dvd_two_mul_add_one`, `sq_dvd_of_dvd_three_mul_add_four`,
   `sq_dvd_of_dvd_add_one`: si un primo `p ≥ 7` divide a `2t+1`, `3t+4` o `t+1` con
-  cofactor `a` pequeño frente a `p` (`5a < p`, `10a < p`, `2a < p`), entonces
-  `p² ∣ C(2n, n)`: el segundo acarreo está **garantizado**.
-* `no_carry_two_of_dvd_six_mul_add_five`: para `6t + 5 = a·p` con `a < p` ocurre lo
-  contrario: nunca hay acarreo en la posición 2.
-
-Así, entre los primos grandes, el único que puede fallar es el que divide a `6t + 5`.
-La parte analítica del argumento (sumas exponenciales, teorema de Mertens) que controla
-los primos pequeños y medianos **no** está formalizada.
+  cofactor `a` pequeño (`5a < p`, `10a < p`, `2a < p`), entonces `p² ∣ C(2n, n)`.
+* `no_carry_two_of_dvd_six_mul_add_five`: si `6t + 5 = a·p` con `a < p`, nunca hay
+  acarreo en la posición 2. Este es el único factor que puede fallar con primos grandes.
 -/
-
 @[expose] public section
 
 namespace Proofs.Erdos727
@@ -51,7 +45,7 @@ theorem sq_dvd_of_carries {n p : ℕ} (hp : p.Prime) (c1 : p ≤ 2 * (n % p))
   have : n % p ^ 2 ≤ n := Nat.mod_le _ _
   exact two_le_factorization_choose hp le_rfl one_lt_two (by omega) (by simpa using c1) c2
 
-/-- **Factor `2t + 1 = a·p`** (divide a `n + 1`): si `p ≥ 7` es primo y `5a < p`,
+/-- Factor `2t + 1 = a·p` (divide a `n + 1`): si `p ≥ 7` es primo y `5a < p`,
 entonces `p² ∣ C(2n, n)` para `n = F t`. -/
 theorem sq_dvd_of_dvd_two_mul_add_one {t a p : ℕ} (hp : p.Prime) (hp7 : 7 ≤ p)
     (ht : 2 * t + 1 = a * p) (ha : 5 * a < p) : p ^ 2 ∣ (2 * F t).choose (F t) := by
@@ -75,7 +69,7 @@ theorem sq_dvd_of_dvd_two_mul_add_one {t a p : ℕ} (hp : p.Prime) (hp7 : 7 ≤ 
     have ha' : (5 : ℤ) * (2 * b + 1) < p := by exact_mod_cast ha
     nlinarith
 
-/-- **Factor `t + 1 = a·p`** (divide a `n + 2`): si `p ≥ 7` es primo y `2a < p`,
+/-- Factor `t + 1 = a·p` (divide a `n + 2`): si `p ≥ 7` es primo y `2a < p`,
 entonces `p² ∣ C(2n, n)` para `n = F t`. -/
 theorem sq_dvd_of_dvd_add_one {t a p : ℕ} (hp : p.Prime) (hp7 : 7 ≤ p)
     (ht : t + 1 = a * p) (ha : 2 * a < p) : p ^ 2 ∣ (2 * F t).choose (F t) := by
@@ -96,7 +90,7 @@ theorem sq_dvd_of_dvd_add_one {t a p : ℕ} (hp : p.Prime) (hp7 : 7 ≤ p)
       · exact_mod_cast h
     nlinarith
 
-/-- **Factor `3t + 4 = a·p`** (divide a `n + 1`): si `p ≥ 7` es primo y `10a < p`,
+/-- Factor `3t + 4 = a·p` (divide a `n + 1`): si `p ≥ 7` es primo y `10a < p`,
 entonces `p² ∣ C(2n, n)` para `n = F t`. -/
 theorem sq_dvd_of_dvd_three_mul_add_four {t a p : ℕ} (hp : p.Prime) (hp7 : 7 ≤ p)
     (ht : 3 * t + 4 = a * p) (ha : 10 * a < p) : p ^ 2 ∣ (2 * F t).choose (F t) := by
@@ -124,7 +118,7 @@ theorem sq_dvd_of_dvd_three_mul_add_four {t a p : ℕ} (hp : p.Prime) (hp7 : 7 �
       linear_combination h3F + (p : ℤ) ^ 2 * hK
     nlinarith
 
-/-- **Factor `6t + 5 = a·p`** (divide a `n + 2`): si `p ≥ 7` es primo y `a < p`, **no** hay
+/-- Factor `6t + 5 = a·p` (divide a `n + 2`): si `p ≥ 7` es primo y `a < p`, no hay
 acarreo en la posición 2 (`{n/p²} ≈ 1/6`). Este es el único factor cuyos primos grandes
 pueden fallar; el argumento analítico acota cuántas veces ocurre. -/
 theorem no_carry_two_of_dvd_six_mul_add_five {t a p : ℕ} (hp : p.Prime) (hp7 : 7 ≤ p)
