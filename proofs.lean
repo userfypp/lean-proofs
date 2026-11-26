@@ -11,3 +11,5 @@ public import proofs.erdos727.analytic.weylSum
 public import proofs.erdos727.analytic.boxCount
 public import proofs.erdos727.digits
 public import proofs.erdos727.fixedPrimes
+public import proofs.erdos727.smallPrimes
+public import proofs.erdos727.analytic.primeSums
