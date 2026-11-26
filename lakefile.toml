@@ -1,0 +1,6 @@
+name = "lean-ia-demostraciones"
+version = "0.1.0"
+defaultTargets = ["LeanIaDemostraciones"]
+
+[[lean_lib]]
+name = "LeanIaDemostraciones"
