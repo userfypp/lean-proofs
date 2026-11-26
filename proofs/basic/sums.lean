@@ -13,15 +13,12 @@ Sirven para ver la anatomía de una prueba en Lean:
 
 @[expose] public section
 
-namespace Demostraciones
+namespace Proofs
 
 /-- `suma n = 0 + 1 + 2 + ⋯ + n`, definida por recursión. -/
 def suma : Nat → Nat
   | 0     => 0
   | n + 1 => suma n + (n + 1)
-
--- Comprobación numérica (esto NO es una prueba, solo un cálculo):
-#eval suma 100   -- 5050
 
 /-- **Fórmula de Gauss**: `2 · (0 + 1 + ⋯ + n) = n · (n + 1)`. -/
 theorem gauss (n : Nat) : 2 * suma n = n * (n + 1) := by
@@ -44,6 +41,6 @@ theorem suma_impares (n : Nat) : impares n = n * n := by
     simp only [impares, ih]
     grind
 
-end Demostraciones
+end Proofs
 
 end

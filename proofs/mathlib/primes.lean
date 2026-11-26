@@ -2,19 +2,19 @@ module
 
 public import Mathlib.Data.Nat.Prime.Infinite
 public import Mathlib.NumberTheory.Real.Irrational
-public import Demostraciones.Basico.Euclides
+public import proofs.basic.euclid
 
 /-!
 # Primos e irracionalidad con Mathlib
 
-* Lo que en `Basico/Euclides.lean` nos costó unas 60 líneas, en Mathlib es un lema.
+* Lo que en `basic/euclid.lean` nos costó unas 60 líneas, en Mathlib es un lema.
 * **Puente**: nuestra `Primo` coincide con `Nat.Prime`, así que el Euclides
   "casero" vale también para la definición oficial.
 -/
 
 @[expose] public section
 
-namespace Demostraciones
+namespace Proofs
 
 /-! ## Ya están en Mathlib -/
 
@@ -35,6 +35,6 @@ theorem infinitos_primos' (n : ℕ) : ∃ p, n < p ∧ p.Prime := by
   obtain ⟨p, hnp, hp⟩ := infinitos_primos n
   exact ⟨p, hnp, (primo_iff_prime p).mp hp⟩
 
-end Demostraciones
+end Proofs
 
 end

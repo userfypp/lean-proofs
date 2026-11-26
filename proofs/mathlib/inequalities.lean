@@ -1,7 +1,10 @@
 module
 
-public import Mathlib.Analysis.SpecialFunctions.Pow.Real
-public import Mathlib.Tactic
+public import Mathlib.Basic.Real.Basic
+public import Mathlib.Tactic.FieldSimp
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.Positivity
+public import Mathlib.Tactic.Ring
 
 /-!
 # Desigualdades en los reales
@@ -12,7 +15,7 @@ Tácticas de Mathlib que automatizan mucho trabajo:
 
 @[expose] public section
 
-namespace Demostraciones
+namespace Proofs
 
 /-- **Desigualdad entre medias** (dos variables): `ab ≤ ((a+b)/2)²`.
     `nlinarith` encuentra la prueba con la pista `(a - b)² ≥ 0`. -/
@@ -27,6 +30,6 @@ theorem x_mas_inverso (x : ℝ) (hx : 0 < x) : 2 ≤ x + 1 / x := by
   have : 0 ≤ (x - 1) ^ 2 / x := by positivity
   linarith
 
-end Demostraciones
+end Proofs
 
 end

@@ -13,7 +13,7 @@ absurdo. Así que `p > n`.
 
 @[expose] public section
 
-namespace Demostraciones
+namespace Proofs
 
 /-- Factorial. -/
 def fact : Nat → Nat
@@ -77,6 +77,6 @@ theorem infinitos_primos (n : Nat) : ∃ p, n < p ∧ Primo p := by
 -- Lean puede decirnos de qué axiomas depende la prueba:
 #print axioms infinitos_primos
 
-end Demostraciones
+end Proofs
 
 end

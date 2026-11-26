@@ -14,7 +14,7 @@ Repetir eternamente es imposible: inducción fuerte sobre `b`.
 
 @[expose] public section
 
-namespace Demostraciones
+namespace Proofs
 
 /-- Si `2 ∣ a²` entonces `2 ∣ a`. -/
 theorem dos_dvd_de_cuadrado {a : Nat} (h : 2 ∣ a * a) : 2 ∣ a := by
@@ -40,6 +40,6 @@ theorem raiz_dos_irracional : ∀ b a : Nat, 0 < b → a * a ≠ 2 * (b * b) := 
     -- `(c, d)` es una solución más pequeña: contradicción con la hipótesis de inducción
     exact ih d (by omega) c (by omega) h''
 
-end Demostraciones
+end Proofs
 
 end

@@ -1,9 +1,8 @@
-name = "demostraciones-lean"
-version = "0.1.0"
-defaultTargets = ["Demostraciones"]
+name = "lean-proofs"
+defaultTargets = ["proofs"]
 
 [[lean_lib]]
-name = "Demostraciones"
+name = "proofs"
 
 [[require]]
 name = "mathlib"

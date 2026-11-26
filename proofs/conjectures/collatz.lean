@@ -14,7 +14,7 @@ que Lean marca explícitamente como "prueba pendiente".
 
 @[expose] public section
 
-namespace Demostraciones
+namespace Proofs
 
 def collatz (n : Nat) : Nat := if n % 2 = 0 then n / 2 else 3 * n + 1
 
@@ -32,9 +32,8 @@ theorem collatz_hasta_1000 :
 theorem conjetura_collatz (n : Nat) (hn : 1 ≤ n) : ∃ k, llegaAUno k n = true := by
   sorry
 
-#print axioms collatz_hasta_1000
 #print axioms conjetura_collatz   -- aparecerá `sorryAx`: Lean sabe que es trampa
 
-end Demostraciones
+end Proofs
 
 end

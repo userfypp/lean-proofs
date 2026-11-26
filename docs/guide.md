@@ -41,7 +41,7 @@ theorem gauss (n : Nat) : 2 * suma n = n * (n + 1) := by
 5. **Auditar.** `#print axioms` muestra de qué depende la prueba (aquí solo
    `propext`, `Classical.choice` y `Quot.sound`: los estándar, sin `sorry`).
 
-Ejemplo de error real (`Ejemplos/TeoremaFalso.lean`, que intenta probar algo falso):
+Ejemplo de error real, al intentar probar el enunciado falso `2 · suma n = n · n`:
 
 ```text
 error: `grind` failed
@@ -65,17 +65,21 @@ Ese mensaje es el *feedback* con el que se alimenta a la IA en los sistemas real
 - **Colaboración a escala.** El *Equational Theories Project* de Terence Tao o la
   formalización del último teorema de Fermat (Kevin Buzzard) reparten miles de
   lemas entre humanos e IA sin tener que fiarse de nadie.
-- **Problemas abiertos de "cola larga".** La IA empieza a resolver o formalizar
-  algunos (p. ej. ciertos problemas de Erdős), con Lean como garantía.
+- **Problemas abiertos.** Entre 2025 y 2026 la IA ha resuelto decenas de
+  problemas de Erdős y ha refutado la conjetura de distancias unitarias. En
+  noviembre de 2026 se anunció una prueba de la hipótesis de Riemann hecha con
+  Claude y verificada en Lean. Detalles y estado en [el mapa](openProblems.md).
 
 **Límites:**
 - **El enunciado sigue siendo humano.** Lean garantiza la prueba, no que el
   enunciado formal diga lo que querías (*autoformalización*).
 - **Formalizar cuesta.** Lo "obvio" en papel pueden ser decenas de líneas.
-  Compara `Basico/Euclides.lean` (≈60 líneas) con `ConMathlib/Primos.lean` (1 línea).
-- **Sin magia con grandes conjeturas.** La IA es fuerte en olimpiadas y lemas
-  técnicos; Collatz, Riemann o Goldbach requieren ideas nuevas.
-  `Conjeturas/Collatz.lean` lo ilustra: comprobar mil casos no es probar.
+  Compara `proofs/basic/euclid.lean` (≈60 líneas) con `proofs/mathlib/primes.lean` (1 línea).
+- **Verificado no es lo mismo que entendido.** Una prueba formal gigantesca puede ser
+  correcta sin que nadie la comprenda todavía. Es el caso de la prueba de la hipótesis
+  de Riemann anunciada en noviembre de 2026 (ver [el mapa](openProblems.md)).
+- **Comprobar no es probar.** `proofs/conjectures/collatz.lean` verifica mil casos
+  de Collatz, pero el caso general sigue abierto.
 - **Versiones.** Lean y Mathlib cambian rápido (aquí: Lean 4.36.0 y Mathlib
   `v4.36.0`, fijados en `lean-toolchain` y `lakefile.toml`).
 
