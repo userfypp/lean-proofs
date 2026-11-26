@@ -13,3 +13,4 @@ public import proofs.mathlib.inequalities
 
 -- Problemas de Erdős (resultados parciales)
 public import proofs.erdos.erdos727
+public import proofs.erdos.erdos727Family
