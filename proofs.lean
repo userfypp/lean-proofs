@@ -10,3 +10,6 @@ public import proofs.conjectures.collatz
 public import proofs.mathlib.primes
 public import proofs.mathlib.sums
 public import proofs.mathlib.inequalities
+
+-- Problemas de Erdős (resultados parciales)
+public import proofs.erdos.erdos727
