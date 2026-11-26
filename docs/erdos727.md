@@ -92,12 +92,13 @@ proofs/erdos727/
   digits.lean             lema 3: equidistribución de las cifras, ecuación (22)
   fixedPrimes.lean        lema 1: primos fijos
   smallPrimes.lean        lema 2: primos pequeños que crecen con T
+  largePrimes.lean        sección 8: primos por encima de √T
 ```
 
 Pendiente, por orden:
 
-1. Demostrar los enunciados ya escritos (con `sorry`, aún fuera de `proofs.lean`):
-   `largePrimes.lean` (sección 8) y `bands.lean` (secciones 5 y 9).
+1. Demostrar `bands.lean` (secciones 5 y 9; enunciados escritos, con `sorry`, aún
+   fuera de `proofs.lean`).
 2. Ensamblaje (sección 10): `MertensSecond → DensityClaim`, por cota de unión con el
    orden de límites de la nota (P, luego δ, luego las bandas y η).
 3. Traer `MertensSecond` desde PrimeNumberTheoremAnd (fija otra revisión de Mathlib).

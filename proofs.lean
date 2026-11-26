@@ -13,3 +13,4 @@ public import proofs.erdos727.digits
 public import proofs.erdos727.fixedPrimes
 public import proofs.erdos727.smallPrimes
 public import proofs.erdos727.analytic.primeSums
+public import proofs.erdos727.largePrimes
