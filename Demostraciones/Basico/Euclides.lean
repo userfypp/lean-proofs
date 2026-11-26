@@ -1,5 +1,7 @@
+module
+
 /-!
-# 02 · Teorema de Euclides: hay infinitos primos
+# Teorema de Euclides: hay infinitos primos
 
 Prueba "desde cero", sin Mathlib: definimos nosotros el factorial y la noción
 de primo, y demostramos cada lema auxiliar.
@@ -9,7 +11,9 @@ primo `p`. Si fuera `p ≤ n`, entonces `p ∣ n!` y `p ∣ n! + 1`, luego `p �
 absurdo. Así que `p > n`.
 -/
 
-namespace Demo
+@[expose] public section
+
+namespace Demostraciones
 
 /-- Factorial. -/
 def fact : Nat → Nat
@@ -73,4 +77,6 @@ theorem infinitos_primos (n : Nat) : ∃ p, n < p ∧ Primo p := by
 -- Lean puede decirnos de qué axiomas depende la prueba:
 #print axioms infinitos_primos
 
-end Demo
+end Demostraciones
+
+end

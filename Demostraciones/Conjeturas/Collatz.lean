@@ -1,5 +1,7 @@
+module
+
 /-!
-# 04 · Comprobar ≠ demostrar: la conjetura de Collatz
+# Comprobar ≠ demostrar: la conjetura de Collatz
 
 Conjetura (abierta desde 1937): partiendo de cualquier `n ≥ 1` y aplicando
 `n ↦ n/2` si es par, `n ↦ 3n+1` si es impar, siempre se llega a `1`.
@@ -10,7 +12,9 @@ escribir, pero nadie —humano o IA— sabe probarlo. Lo dejamos con `sorry`,
 que Lean marca explícitamente como "prueba pendiente".
 -/
 
-namespace Demo
+@[expose] public section
+
+namespace Demostraciones
 
 def collatz (n : Nat) : Nat := if n % 2 = 0 then n / 2 else 3 * n + 1
 
@@ -31,4 +35,6 @@ theorem conjetura_collatz (n : Nat) (hn : 1 ≤ n) : ∃ k, llegaAUno k n = true
 #print axioms collatz_hasta_1000
 #print axioms conjetura_collatz   -- aparecerá `sorryAx`: Lean sabe que es trampa
 
-end Demo
+end Demostraciones
+
+end

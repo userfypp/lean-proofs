@@ -1,5 +1,7 @@
+module
+
 /-!
-# 03 · La raíz cuadrada de 2 es irracional
+# La raíz cuadrada de 2 es irracional
 
 Enunciado en números naturales: **no existen `a, b` con `b > 0` y `a² = 2·b²`**.
 (Si `√2 = a/b`, elevando al cuadrado `a² = 2b²`; por eso esto equivale a la
@@ -10,7 +12,9 @@ de donde `b² = 2c²`; así `b` es par, `b = 2d`, y `c² = 2d²` con `d < b`.
 Repetir eternamente es imposible: inducción fuerte sobre `b`.
 -/
 
-namespace Demo
+@[expose] public section
+
+namespace Demostraciones
 
 /-- Si `2 ∣ a²` entonces `2 ∣ a`. -/
 theorem dos_dvd_de_cuadrado {a : Nat} (h : 2 ∣ a * a) : 2 ∣ a := by
@@ -36,4 +40,6 @@ theorem raiz_dos_irracional : ∀ b a : Nat, 0 < b → a * a ≠ 2 * (b * b) := 
     -- `(c, d)` es una solución más pequeña: contradicción con la hipótesis de inducción
     exact ih d (by omega) c (by omega) h''
 
-end Demo
+end Demostraciones
+
+end

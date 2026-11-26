@@ -1,5 +1,7 @@
+module
+
 /-!
-# 01 · Primeros pasos: inducción
+# Sumas por inducción
 
 Dos teoremas clásicos sobre sumas, probados por inducción.
 Sirven para ver la anatomía de una prueba en Lean:
@@ -9,7 +11,9 @@ Sirven para ver la anatomía de una prueba en Lean:
 * Si el fichero compila, el núcleo (kernel) de Lean ha comprobado la prueba entera.
 -/
 
-namespace Demo
+@[expose] public section
+
+namespace Demostraciones
 
 /-- `suma n = 0 + 1 + 2 + ⋯ + n`, definida por recursión. -/
 def suma : Nat → Nat
@@ -40,4 +44,6 @@ theorem suma_impares (n : Nat) : impares n = n * n := by
     simp only [impares, ih]
     grind
 
-end Demo
+end Demostraciones
+
+end

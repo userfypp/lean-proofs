@@ -1,6 +1,11 @@
-name = "lean-ia-demostraciones"
+name = "demostraciones-lean"
 version = "0.1.0"
-defaultTargets = ["LeanIaDemostraciones"]
+defaultTargets = ["Demostraciones"]
 
 [[lean_lib]]
-name = "LeanIaDemostraciones"
+name = "Demostraciones"
+
+[[require]]
+name = "mathlib"
+scope = "leanprover-community"
+rev = "v4.36.0"
