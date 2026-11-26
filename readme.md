@@ -8,6 +8,7 @@ Lean ha comprobado cada teorema.
 
 - 📖 [Guía: qué es, cómo funciona y valoración](docs/guide.md)
 - 🗺️ [Mapa de problemas abiertos de enunciado elemental](docs/openProblems.md)
+- 🎯 [Problemas de Erdős abiertos y comprensibles](docs/erdosProblems.md)
 
 ## Contenido
 
