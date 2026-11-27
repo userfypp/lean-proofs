@@ -9,8 +9,8 @@ public import Mathlib.Data.Set.Finite.Basic
 # Erdős #727, k = 2: de la densidad a la infinitud
 
 La nota candidata afirma (su ecuación (1)) que, para `T` grande, al menos `(ρ − ε)·T` de
-los `t ∈ [T, 2T]` hacen bueno a `n = F t`. Esa afirmación es `DensityClaim` y no está
-demostrada. Aquí se demuestra, sin `sorry`, que implica el enunciado del problema.
+los `t ∈ [T, 2T]` hacen bueno a `n = F t`. Esa afirmación es `DensityClaim`; se
+demuestra en `main.lean`. Aquí se ve que implica el enunciado del problema.
 -/
 
 @[expose] public section

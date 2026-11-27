@@ -11,11 +11,15 @@ hecha con ChatGPT y sin revisar, en
 Este repositorio formaliza ese argumento en Lean 4 con Mathlib, sin `sorry` y sin
 hipótesis: `Proofs.Erdos727.statement` demuestra que hay infinitos `n` buenos, y
 `erdos_727_k_2` (en `formalConjectures.lean`) demuestra el enunciado de
-formal-conjectures copiado literalmente. Ambos dependen solo de los axiomas estándar
+formal-conjectures copiado literalmente (solo cambia el namespace). Ambos dependen solo de los axiomas estándar
 `propext`, `Classical.choice` y `Quot.sound`. Si la compilación es correcta, el caso
 k = 2 queda resuelto. Antes de anunciarlo conviene que alguien independiente compile
 el repositorio desde cero y lea los enunciados de `statement.lean` y
-`formalConjectures.lean`, que son lo único que hay que creerse.
+`formalConjectures.lean`, que son lo único que hay que creerse. El CI compila todo y
+comprueba los axiomas con `scripts/axioms.lean`.
+
+La demostración completa en lenguaje matemático, con la referencia al teorema de Lean
+de cada paso, está en [erdos727Proof.md](erdos727Proof.md).
 
 ## Reducción
 

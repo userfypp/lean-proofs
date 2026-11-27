@@ -1,11 +1,12 @@
 # lean-proofs
 
 Demostraciones en Lean 4 con Mathlib. Ahora mismo el trabajo es el problema de
-Erdős #727 para k = 2: ver [docs/erdos727.md](docs/erdos727.md).
+Erdős #727 para k = 2: ver [docs/erdos727.md](docs/erdos727.md) y la
+demostración escrita en [docs/erdos727Proof.md](docs/erdos727Proof.md).
 
 ```
 proofs/erdos727/     formalización (estructura en docs/erdos727.md)
-scripts/             búsquedas numéricas en C
+scripts/             búsquedas numéricas en C y comprobación de axiomas
 docs/                notas y listas de problemas
 ```
 
