@@ -2,13 +2,20 @@
 
 ¿Hay infinitos `n` con `((n+2)!)² ∣ (2n)!`?
 
-Estado a 26-11-2026: abierto según la base de datos de Tao. Hay una prueba candidata,
+Estado a 27-11-2026: abierto según la base de datos de Tao. Hay una prueba candidata,
 hecha con ChatGPT y sin revisar, en
 [Rexyysilent/erdos-727-k2-candidate](https://github.com/Rexyysilent/erdos-727-k2-candidate)
 (septiembre de 2026). Afirma que al menos un 25,9 % de los `t` hacen bueno a
-`n = 6t² + 11t + 3`. La revisé paso a paso y no encontré errores, pero eso no
-sustituye a una revisión experta. No existe ninguna formalización del argumento (la de
-formal-conjectures solo tiene el enunciado, con `sorry`).
+`n = 6t² + 11t + 3`.
+
+Este repositorio formaliza ese argumento en Lean 4 con Mathlib, sin `sorry` y sin
+hipótesis: `Proofs.Erdos727.statement` demuestra que hay infinitos `n` buenos, y
+`erdos_727_k_2` (en `formalConjectures.lean`) demuestra el enunciado de
+formal-conjectures copiado literalmente. Ambos dependen solo de los axiomas estándar
+`propext`, `Classical.choice` y `Quot.sound`. Si la compilación es correcta, el caso
+k = 2 queda resuelto. Antes de anunciarlo conviene que alguien independiente compile
+el repositorio desde cero y lea los enunciados de `statement.lean` y
+`formalConjectures.lean`, que son lo único que hay que creerse.
 
 ## Reducción
 
@@ -63,18 +70,13 @@ logarítmicos.
 
 ## Formalización
 
-Lo que se usa y si existe en Lean:
-
 | Herramienta | Dónde |
 |---|---|
 | Kummer (`Nat.factorization_choose`) | Mathlib |
-| Hensel en `ℤ_p` | Mathlib (`NumberTheory/Padics/Hensel`) |
-| Mertens, `Σ 1/p = log log x + M + o(1)` | PrimeNumberTheoremAnd, sin `sorry` |
-| Van der Corput, segunda derivada | no existía; aquí, versión con pérdida de √log |
-| Weyl / Erdős–Turán para equidistribución | no existía; aquí, la cota superior en cajas |
-
-Las piezas que faltan entran como hipótesis con nombre (`MertensSecond`,
-`DensityClaim`), no como `sorry`, para que quede claro qué depende de qué.
+| θ(x) ~ x (PNT) y sumación de Abel | Mathlib |
+| Σ 1/p en rangos `X^α < p ≤ X^β` | aquí, desde el PNT (`primeRecip.lean`) |
+| Van der Corput, segunda derivada | aquí, versión con pérdida de √log |
+| Weyl / Erdős–Turán para equidistribución | aquí, la cota superior en cajas |
 
 ```
 proofs/erdos727/
@@ -84,7 +86,8 @@ proofs/erdos727/
   rho.lean                la constante ρ y ρ > 0
   density.lean            DensityClaim → Statement
   analytic/
-    mertens.lean          MertensSecond → ecuación (26) de la nota
+    mertens.lean          primeRecipSum; MertensSecond (ya no se usa)
+    primeRecip.lean       ecuación (26) desde θ(x) ~ x
     vanDerCorput.lean     e(x) y cota trivial
     weylSum.lean          suma geométrica, diferenciación de Weyl, cota cuadrática
     boxCount.lean         mayorante trigonométrico y conteo en cajas
@@ -94,15 +97,20 @@ proofs/erdos727/
   smallPrimes.lean        lema 2: primos pequeños que crecen con T
   largePrimes.lean        sección 8: primos por encima de √T
   bands.lean              secciones 5 y 9: cuadrados y bandas J ≥ 4
-  main.lean               sección 10: ensamblaje (en curso)
+  main.lean               sección 10: DensityClaim y statement
+  formalConjectures.lean  el enunciado de formal-conjectures
 ```
 
-Pendiente, por orden:
+Diferencias con la nota: la cota de van der Corput pierde un factor √log, que no
+afecta; los rangos de primos se escriben con `T` en vez de `X ≍ 6T`; y la ecuación (26)
+sale del PNT en lugar de Mertens.
 
-1. Ensamblaje (sección 10, `main.lean`, con `sorry` y aún fuera de `proofs.lean`):
-   `MertensSecond → DensityClaim`, por cota de unión con el orden de límites de la
-   nota (P, luego δ, luego las bandas y η).
-2. Traer `MertensSecond` desde PrimeNumberTheoremAnd (fija otra revisión de Mathlib).
+Comprobar los axiomas:
+
+```bash
+echo 'import proofs
+#print axioms Proofs.Erdos727.erdos_727_k_2' > /tmp/ax.lean && lake env lean /tmp/ax.lean
+```
 
 Compilar y buscar ejemplos:
 

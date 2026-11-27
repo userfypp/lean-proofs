@@ -291,7 +291,7 @@ theorem cardBadPrime {T p : ℕ} (hp : p.Prime) (hp7 : 7 ≤ p) (hpT : p ≤ T) 
     _ ≤ _ := hno t₀ S L hLge
 
 open Classical in
-theorem card_bad_middle_le (hM : MertensSecond) {ε η : ℝ} (hε : 0 < ε) (hη : 0 < η)
+theorem card_bad_middle_le {ε η : ℝ} (hε : 0 < ε) (hη : 0 < η)
     (hη' : η < 1 / 12) :
     ∀ᶠ T : ℕ in atTop, (((Icc T (2 * T)).filter fun t =>
       ∃ p : ℕ, p.Prime ∧ (T : ℝ) ^ (1 / 2 + η) < p ∧ (p : ℝ) ≤ (T : ℝ) ^ (2 / 3 - η) ∧
@@ -313,7 +313,7 @@ theorem card_bad_middle_le (hM : MertensSecond) {ε η : ℝ} (hε : 0 < ε) (h�
       _ = ε / 2 := by field_simp
   obtain ⟨T₀, hT₀⟩ := card_no_carry_three_le hε₁pos hη
   have hcomb : (1 / 2 + ε₁) * (Λ + ε / 3) ≤ 1 / 2 * Λ + ε := by nlinarith
-  filter_upwards [sum_primes_Ioc_rpow_le hM (α := 1 / 2 + η) (β := 2 / 3 - η) (ε := ε / 3) hα
+  filter_upwards [sum_primes_Ioc_rpow_le (α := 1 / 2 + η) (β := 2 / 3 - η) (ε := ε / 3) hα
       hαβ hβ (by linarith),
     ((tendsto_rpow_atTop (by norm_num : (0 : ℝ) < 1 / 2)).comp
       tendsto_natCast_atTop_atTop).eventually_ge_atTop 7,
@@ -388,15 +388,15 @@ theorem card_bad_middle_le (hM : MertensSecond) {ε η : ℝ} (hε : 0 < ε) (h�
     _ ≤ _ := mul_le_mul_of_nonneg_right hcomb hT0
 
 open Classical in
-theorem card_bad_top_le (hM : MertensSecond) {ε η : ℝ} (hε : 0 < ε) (hη : 0 < η)
+theorem card_bad_top_le {ε η : ℝ} (hε : 0 < ε) (hη : 0 < η)
     (hη' : η < 2 / 3) :
     ∀ᶠ T : ℕ in atTop, (((Icc T (2 * T)).filter fun t =>
       ∃ p : ℕ, p.Prime ∧ (T : ℝ) ^ (2 / 3 - η) < p ∧ p ∣ 6 * t + 5).card : ℝ)
       ≤ (log (1 / (2 / 3 - η)) + ε) * T := by
   have hα : 0 < 2 / 3 - η := by linarith
-  filter_upwards [sum_primes_Ioc_rpow_le hM (α := 2 / 3 - η) (β := 1) (ε := ε / 2) hα
+  filter_upwards [sum_primes_Ioc_rpow_le (α := 2 / 3 - η) (β := 1) (ε := ε / 2) hα
       (by linarith) le_rfl (by linarith),
-    sum_primes_Ioc_linear_le hM (C := 13) (ε := ε / 2) (by norm_num) (by linarith),
+    sum_primes_Ioc_linear_le (C := 13) (ε := ε / 2) (by norm_num) (by linarith),
     eventually_ge_atTop 5] with T h1 h2 hT5
   have hT0 : (0 : ℝ) ≤ T := Nat.cast_nonneg T
   have hdiv : ∀ p : ℕ, p.Prime →

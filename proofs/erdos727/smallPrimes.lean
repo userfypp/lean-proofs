@@ -1,7 +1,8 @@
 module
 
 public import proofs.erdos727.family
-public import proofs.erdos727.analytic.mertens
+public import proofs.erdos727.analytic.primeRecip
+public import proofs.erdos727.analytic.primeSums
 public import Mathlib.Analysis.SpecialFunctions.Pow.Continuity
 
 /-!
@@ -16,7 +17,7 @@ como mucho `ε(δ)·T`, con `ε(δ) → 0`.
 * `card_no_carry_class_le`: en una clase fija módulo `p`, hay como mucho
   `((p+1)/2)^(L−1)` residuos `r mod p^L` sin acarreo en las posiciones `2, …, L`.
 * `sum_inv_primes_Ioc_sq_le`: `Σ_{y < p ≤ y²} 1/p` está acotada uniformemente en `y`
-  (de Mertens).
+  (de la ecuación (26)).
 * `small_primes_bad`: el lema 2.
 -/
 
@@ -111,33 +112,17 @@ theorem card_no_carry_class_le (p L a : ℕ) (hp : 2 ≤ p) :
         _ = ((p + 1) / 2) ^ (L + 1 - 1) := by
           rw [← pow_succ]; congr 1; omega
 
-theorem primeRecipSum_nonneg (x : ℝ) : 0 ≤ primeRecipSum x :=
-  Finset.sum_nonneg fun p _ => by positivity
-
-theorem primeRecipSum_mono {x y : ℝ} (_hx : 0 ≤ x) (hxy : x ≤ y) :
-    primeRecipSum x ≤ primeRecipSum y := by
-  unfold primeRecipSum
-  refine Finset.sum_le_sum_of_subset_of_nonneg ?_ fun p _ _ => by positivity
-  intro p hp
-  simp only [mem_filter, mem_Iic] at hp ⊢
-  exact ⟨hp.1.trans (Nat.floor_le_floor hxy), hp.2⟩
-
-theorem sum_inv_primes_Ioc_sq_le (hM : MertensSecond) :
+theorem sum_inv_primes_Ioc_sq_le :
     ∃ C : ℝ, ∀ y : ℝ, 2 ≤ y → primeRecipSum (y ^ 2) - primeRecipSum y ≤ C := by
-  obtain ⟨M, hM⟩ := hM
-  obtain ⟨x₀, hx₀⟩ := eventually_atTop.1 (hM.eventually (Metric.ball_mem_nhds M one_pos))
-  refine ⟨max (2 + Real.log 2) (primeRecipSum ((max x₀ 2) ^ 2)), fun y hy => ?_⟩
+  have hlim := tendsto_primeRecipSum_rpow' (α := 1) (β := 2) one_pos (by norm_num)
+  obtain ⟨x₀, hx₀⟩ := eventually_atTop.1 (hlim.eventually (gt_mem_nhds
+    (show Real.log (2 / 1) < Real.log (2 / 1) + 1 by linarith)))
+  refine ⟨max (Real.log (2 / 1) + 1) (primeRecipSum ((max x₀ 2) ^ 2)), fun y hy => ?_⟩
   by_cases hyx : max x₀ 2 ≤ y
   · refine (le_max_left _ _).trans' ?_
-    have hy0 : x₀ ≤ y := (le_max_left _ _).trans hyx
-    have hy1 : x₀ ≤ y ^ 2 := hy0.trans (by nlinarith)
-    have h1 := hx₀ y hy0
-    have h2 := hx₀ (y ^ 2) hy1
-    rw [Real.dist_eq, abs_lt] at h1 h2
-    have hlog : 0 < Real.log y := Real.log_pos (by linarith)
-    have hl2 : Real.log (Real.log (y ^ 2)) = Real.log 2 + Real.log (Real.log y) := by
-      rw [Real.log_pow, Nat.cast_ofNat, Real.log_mul (by norm_num) hlog.ne']
-    linarith [h1.1, h1.2, h2.1, h2.2]
+    have := hx₀ y ((le_max_left _ _).trans hyx)
+    rw [Real.rpow_two, Real.rpow_one] at this
+    exact this.le
   · push Not at hyx
     refine (le_max_right _ _).trans' ?_
     have := primeRecipSum_mono (x := y ^ 2) (y := (max x₀ 2) ^ 2) (by positivity)
@@ -464,11 +449,11 @@ theorem exists_block {a : ℕ → ℝ} {x : ℝ} (K : ℕ) (h0 : x ≤ a 0) (hK 
       exact ⟨k, by omega, hk'⟩
 
 open Classical in
-theorem small_primes_bad (hM : MertensSecond) {ε : ℝ} (hε : 0 < ε) :
+theorem small_primes_bad {ε : ℝ} (hε : 0 < ε) :
     ∃ δ : ℝ, 0 < δ ∧ ∀ᶠ T : ℕ in atTop, (((Icc T (2 * T)).filter fun t =>
       ∃ p : ℕ, p.Prime ∧ 7 ≤ p ∧ (p : ℝ) ≤ (T : ℝ) ^ δ ∧ p ∣ (F t + 1) * (F t + 2) ∧
         ((2 * F t).choose (F t)).factorization p < 2).card : ℝ) ≤ ε * T := by
-  obtain ⟨C, hC⟩ := sum_inv_primes_Ioc_sq_le hM
+  obtain ⟨C, hC⟩ := sum_inv_primes_Ioc_sq_le
   have hC'0 : 0 ≤ max C 0 := le_max_right _ _
   have hC' : ∀ y : ℝ, 2 ≤ y → primeRecipSum (y ^ 2) - primeRecipSum y ≤ max C 0 :=
     fun y hy => (hC y hy).trans (le_max_left _ _)

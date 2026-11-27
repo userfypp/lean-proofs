@@ -1,6 +1,6 @@
 module
 
-public import proofs.erdos727.analytic.mertens
+public import proofs.erdos727.analytic.primeRecip
 public import Mathlib.NumberTheory.PrimeCounting
 public import Mathlib.NumberTheory.LSeries.WeakPNT
 
@@ -90,12 +90,23 @@ theorem sumPrimesIoc_le {y z : ℝ} (hyz : ⌊y⌋₊ ≤ ⌊z⌋₊) (T : ℕ) 
         rw [hrec, sum_add_distrib, ← mul_sum]; simp
     _ ≤ _ := by linarith
 
-theorem sum_primes_Ioc_rpow_le (hM : MertensSecond) {α β ε : ℝ} (hα : 0 < α) (hαβ : α < β)
+theorem primeRecipSum_nonneg (x : ℝ) : 0 ≤ primeRecipSum x :=
+  Finset.sum_nonneg fun p _ => by positivity
+
+theorem primeRecipSum_mono {x y : ℝ} (_hx : 0 ≤ x) (hxy : x ≤ y) :
+    primeRecipSum x ≤ primeRecipSum y := by
+  unfold primeRecipSum
+  refine Finset.sum_le_sum_of_subset_of_nonneg ?_ fun p _ _ => by positivity
+  intro p hp
+  simp only [mem_filter, mem_Iic] at hp ⊢
+  exact ⟨hp.1.trans (Nat.floor_le_floor hxy), hp.2⟩
+
+theorem sum_primes_Ioc_rpow_le {α β ε : ℝ} (hα : 0 < α) (hαβ : α < β)
     (hβ : β ≤ 1) (hε : 0 < ε) :
     ∀ᶠ T : ℕ in atTop,
       sumPrimesIoc ((T : ℝ) ^ α) ((T : ℝ) ^ β) (fun p => ((T / p + 1 : ℕ) : ℝ)) ≤
         (log (β / α) + ε) * T := by
-  have hm := (tendsto_primeRecipSum_rpow hM hα hαβ).comp
+  have hm := (tendsto_primeRecipSum_rpow' hα hαβ).comp
     (tendsto_natCast_atTop_atTop (R := ℝ))
   have h1 : ∀ᶠ T : ℕ in atTop, primeRecipSum ((T : ℝ) ^ β) - primeRecipSum ((T : ℝ) ^ α) <
       log (β / α) + ε / 2 :=
@@ -117,41 +128,38 @@ theorem sum_primes_Ioc_rpow_le (hM : MertensSecond) {α β ε : ℝ} (hα : 0 < 
   have := sumPrimesIoc_le (Nat.floor_le_floor hab) T
   nlinarith
 
-theorem sum_primes_Ioc_linear_le (hM : MertensSecond) {C ε : ℝ} (hC : 1 ≤ C) (hε : 0 < ε) :
+theorem sum_primes_Ioc_linear_le {C ε : ℝ} (hC : 1 ≤ C) (hε : 0 < ε) :
     ∀ᶠ T : ℕ in atTop,
       sumPrimesIoc (T : ℝ) (C * T) (fun p => ((T / p + 1 : ℕ) : ℝ)) ≤ ε * T := by
-  obtain ⟨M, hM⟩ := hM
   have hC0 : 0 < C := by linarith
-  have hlim : Tendsto (fun x : ℝ => primeRecipSum (C * x) - primeRecipSum x) atTop (𝓝 0) := by
-    have hCx : Tendsto (fun x : ℝ => C * x) atTop atTop := tendsto_id.const_mul_atTop hC0
-    have h := (hM.comp hCx).sub hM
-    have hl : Tendsto (fun x : ℝ => Real.log (1 + Real.log C / Real.log x)) atTop (𝓝 0) := by
-      have : Tendsto (fun x : ℝ => 1 + Real.log C / Real.log x) atTop (𝓝 (1 + 0)) :=
-        tendsto_const_nhds.add (tendsto_const_nhds.div_atTop Real.tendsto_log_atTop)
-      have := (Real.continuousAt_log (by norm_num : (1 + 0 : ℝ) ≠ 0)).tendsto.comp this
-      simpa [Function.comp_def] using this
-    have h' := (h.add hl)
-    rw [show (0 : ℝ) = M - M + 0 by ring]
-    refine h'.congr' ?_
-    filter_upwards [eventually_gt_atTop 1] with x hx
-    have hx0 : 0 < Real.log x := Real.log_pos hx
-    have hxp : 0 < x := by linarith
-    simp only [Function.comp]
-    have hlC : 0 ≤ Real.log C := Real.log_nonneg hC
-    have e : Real.log (C * x) = Real.log x * (1 + Real.log C / Real.log x) := by
-      rw [Real.log_mul hC0.ne' hxp.ne']; field_simp; ring
-    have : 0 < 1 + Real.log C / Real.log x := by positivity
-    rw [e, Real.log_mul hx0.ne' this.ne']
-    ring
+  set γ : ℝ := min 1 (ε / 4) with hγ
+  have hγ0 : 0 < γ := lt_min one_pos (by linarith)
+  have hγε : γ ≤ ε / 4 := min_le_right _ _
+  have hlog : Real.log (1 + γ) ≤ γ := by
+    have := Real.log_le_sub_one_of_pos (show 0 < 1 + γ by linarith)
+    linarith
+  have hlim := (tendsto_primeRecipSum_rpow' (α := 1) (β := 1 + γ) one_pos
+    (by linarith)).comp (tendsto_natCast_atTop_atTop (R := ℝ))
+  have h1 : ∀ᶠ T : ℕ in atTop,
+      primeRecipSum ((T : ℝ) ^ (1 + γ)) - primeRecipSum ((T : ℝ) ^ (1 : ℝ)) < ε / 2 := by
+    refine hlim.eventually (gt_mem_nhds ?_)
+    rw [div_one]
+    linarith
+  have h3 : ∀ᶠ T : ℕ in atTop, C ≤ (T : ℝ) ^ γ :=
+    ((tendsto_rpow_atTop hγ0).comp (tendsto_natCast_atTop_atTop (R := ℝ))).eventually
+      (eventually_ge_atTop C)
   have hπ := tendsto_primeCounting_floor_div.comp (tendsto_id.const_mul_atTop hC0 |>.comp
     (tendsto_natCast_atTop_atTop (R := ℝ)))
-  have h1 : ∀ᶠ T : ℕ in atTop, primeRecipSum (C * T) - primeRecipSum T < ε / 2 :=
-    (hlim.comp (tendsto_natCast_atTop_atTop (R := ℝ))).eventually (gt_mem_nhds (by linarith))
   have h2 : ∀ᶠ T : ℕ in atTop, (Nat.primeCounting ⌊C * T⌋₊ : ℝ) / (C * T) < ε / (2 * C) :=
     hπ.eventually (gt_mem_nhds (by positivity))
-  filter_upwards [h1, h2, eventually_ge_atTop 1] with T hT1 hT2 hT
+  filter_upwards [h1, h2, h3, eventually_ge_atTop 1] with T hT1 hT2 hT3 hT
   have hT' : (1 : ℝ) ≤ T := by exact_mod_cast hT
   have hTpos : (0 : ℝ) < T := by linarith
+  have hCle : C * T ≤ (T : ℝ) ^ (1 + γ) := by
+    rw [Real.rpow_add hTpos, Real.rpow_one]
+    nlinarith
+  have hmono := primeRecipSum_mono (x := C * T) (y := (T : ℝ) ^ (1 + γ)) (by positivity) hCle
+  rw [Real.rpow_one] at hT1
   have hCT : (0 : ℝ) < C * T := by positivity
   have hle : ⌊(T : ℝ)⌋₊ ≤ ⌊C * (T : ℝ)⌋₊ := Nat.floor_le_floor (by nlinarith)
   have hπ2 : (Nat.primeCounting ⌊C * T⌋₊ : ℝ) ≤ ε / 2 * T := by

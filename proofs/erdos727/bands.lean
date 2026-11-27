@@ -9,7 +9,7 @@ public import proofs.erdos727.fixedPrimes
 
 * `card_bad_band_le`: en la banda `T^(2/(J+1)+η) < p ≤ T^(2/J−η)`, `J ≥ 4`, los `t` que
   fallan en algún primo `p ≥ 7` de `(n+1)(n+2)` son como mucho
-  `(4·2^(1−J)·log((2/J−η)/(2/(J+1)+η)) + ε)·T` (lema 3 y Mertens).
+  `(4·2^(1−J)·log((2/J−η)/(2/(J+1)+η)) + ε)·T` (lema 3 y ecuación (26)).
 * `card_divisible_range_le`: en cualquier rango `T^a < p ≤ T^b`, los `t` con algún
   primo del rango en `(n+1)(n+2)` son como mucho `(4·log(b/a) + ε)·T`. Sirve para los
   bordes entre bandas.
@@ -266,7 +266,7 @@ theorem card_dvd_form_le {p T : ℕ} (hp : p.Prime) (hp7 : 7 ≤ p) {ab : ℕ ×
   exact card_dvd_linear_le hp h T a b (fun hd => absurd hd (not_dvd_leading hp7 hab))
 
 open Classical in
-theorem card_bad_band_le (hM : MertensSecond) {J : ℕ} (hJ : 4 ≤ J) {ε η : ℝ} (hε : 0 < ε)
+theorem card_bad_band_le {J : ℕ} (hJ : 4 ≤ J) {ε η : ℝ} (hε : 0 < ε)
     (hη : 0 < η) (hηJ : 2 / (J + 1 : ℝ) + η < 2 / J - η) :
     ∀ᶠ T : ℕ in atTop, (((Icc T (2 * T)).filter fun t =>
       ∃ p : ℕ, p.Prime ∧ 7 ≤ p ∧ (T : ℝ) ^ (2 / (J + 1 : ℝ) + η) < p ∧
@@ -291,7 +291,7 @@ theorem card_bad_band_le (hM : MertensSecond) {J : ℕ} (hJ : 4 ≤ J) {ε η : 
   have hε₁ : 0 < min 1 (ε / (16 * (Λ + 1))) := lt_min one_pos (by positivity)
   set ε₁ := min 1 (ε / (16 * (Λ + 1))) with hε₁def
   obtain ⟨X₀, hX₀⟩ := card_no_carry_le d hε₁ (δ₀ := 2 / (J + 1 : ℝ)) (by positivity) hη
-  have hsum := sum_primes_Ioc_rpow_le hM hα hηJ hβ2 (ε := ε / 16) (by positivity)
+  have hsum := sum_primes_Ioc_rpow_le hα hηJ hβ2 (ε := ε / 16) (by positivity)
   filter_upwards [hsum, eventually_ge_atTop ⌈X₀⌉₊, eventually_ge_atTop 1] with T hT hTX hT1
   have hTr : (1 : ℝ) ≤ T := by exact_mod_cast hT1
   have hXT : X₀ ≤ (T : ℝ) := (Nat.le_ceil _).trans (by exact_mod_cast hTX)
@@ -377,12 +377,12 @@ theorem card_bad_band_le (hM : MertensSecond) {J : ℕ} (hJ : 4 ≤ J) {ε η : 
     _ ≤ _ := by nlinarith
 
 open Classical in
-theorem card_divisible_range_le (hM : MertensSecond) {a b ε : ℝ} (ha : 0 < a) (hab : a < b)
+theorem card_divisible_range_le {a b ε : ℝ} (ha : 0 < a) (hab : a < b)
     (hb : b ≤ 1) (hε : 0 < ε) :
     ∀ᶠ T : ℕ in atTop, (((Icc T (2 * T)).filter fun t =>
       ∃ p : ℕ, p.Prime ∧ 7 ≤ p ∧ (T : ℝ) ^ a < p ∧ (p : ℝ) ≤ (T : ℝ) ^ b ∧
         p ∣ (F t + 1) * (F t + 2)).card : ℝ) ≤ (4 * log (b / a) + ε) * T := by
-  have hsum := sum_primes_Ioc_rpow_le hM ha hab hb (ε := ε / 4) (by positivity)
+  have hsum := sum_primes_Ioc_rpow_le ha hab hb (ε := ε / 4) (by positivity)
   filter_upwards [hsum, eventually_ge_atTop 1] with T hT hT1
   have hTr : (1 : ℝ) ≤ T := by exact_mod_cast hT1
   set S0 := (Ioc ⌊(T : ℝ) ^ a⌋₊ ⌊(T : ℝ) ^ b⌋₊).filter Nat.Prime with hS0

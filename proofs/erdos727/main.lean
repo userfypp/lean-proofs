@@ -288,7 +288,7 @@ private lemma rhoTermNonneg (j : ℕ) : 0 ≤ rhoTerm j := by
 /-! ### Cota de unión -/
 
 open Classical in
-private lemma badDensityLe (hM : MertensSecond) {P n : ℕ} {δ η ε₀ ε₁ : ℝ} (hP : 7 ≤ P)
+private lemma badDensityLe {P n : ℕ} {δ η ε₀ ε₁ : ℝ} (hP : 7 ≤ P)
     (hε₀ : 0 < ε₀) (hε₁ : 0 < ε₁) (hη : 0 < η) (hη12 : η < 1 / 12)
     (hηJ : ∀ j : ℕ, j ≤ n → 2 / (((j + 4 : ℕ) : ℝ) + 1) + η < 2 / ((j + 4 : ℕ) : ℝ) - η)
     (hlow : 2 / ((n : ℝ) + 5) + η ≤ δ)
@@ -312,7 +312,7 @@ private lemma badDensityLe (hM : MertensSecond) {P n : ℕ} {δ η ε₀ ε₁ :
       (4 * (1 / 2 : ℝ) ^ (j + 4 - 1) *
         log ((2 / ((j + 4 : ℕ) : ℝ) - η) / (2 / (((j + 4 : ℕ) : ℝ) + 1) + η)) + ε₁) * T :=
     (eventually_all_finset _).2 fun j hj =>
-      card_bad_band_le hM (J := j + 4) (by omega) hε₁ hη
+      card_bad_band_le (J := j + 4) (by omega) hε₁ hη
         (hηJ j (by have := mem_range.1 hj; omega))
   have h5 : ∀ᶠ T : ℕ in atTop, ∀ j ∈ range (n + 1), ((sBorder T (j + 4) η).card : ℝ) ≤
       (4 * log ((2 / ((j + 4 : ℕ) : ℝ) + η) / (2 / ((j + 4 : ℕ) : ℝ) - η)) + ε₁) * T := by
@@ -323,10 +323,10 @@ private lemma badDensityLe (hM : MertensSecond) {P n : ℕ} {δ η ε₀ ε₁ :
       have : 2 / ((j + 4 : ℕ) : ℝ) ≤ 1 / 2 := by
         rw [div_le_iff₀ (by positivity)]; push_cast; linarith [(Nat.cast_nonneg j : (0 : ℝ) ≤ j)]
       linarith
-    exact card_divisible_range_le hM (a := 2 / ((j + 4 : ℕ) : ℝ) - η)
+    exact card_divisible_range_le (a := 2 / ((j + 4 : ℕ) : ℝ) - η)
       (b := 2 / ((j + 4 : ℕ) : ℝ) + η) (by linarith) (by linarith) hb hε₁
-  have h6 := card_bad_middle_le hM hε₀ hη hη12
-  have h7 := card_bad_top_le hM hε₀ hη (by linarith)
+  have h6 := card_bad_middle_le hε₀ hη hη12
+  have h7 := card_bad_top_le hε₀ hη (by linarith)
   have h8 := large_primes_good_shift hη
   filter_upwards [h1, h2, hsmall, h4, h5, h6, h7, h8, eventually_ge_atTop 2] with
     T t1 t2 t3 t4 t5 t6 t7 t8 hT
@@ -351,11 +351,11 @@ private lemma badDensityLe (hM : MertensSecond) {P n : ℕ} {δ η ε₀ ε₁ :
   have u7 : ((sTop T η).card : ℝ) ≤ (log (1 / (2 / 3 - η)) + ε₀) * T := t7
   linarith
 
-theorem densityClaim_of_mertens (hM : MertensSecond) : DensityClaim := by
+theorem densityClaim : DensityClaim := by
   intro ε hε
   set ε₀ : ℝ := ε / 100 with hε₀def
   have hε₀ : 0 < ε₀ := by positivity
-  obtain ⟨δ, hδ, hsmall⟩ := small_primes_bad hM hε₀
+  obtain ⟨δ, hδ, hsmall⟩ := small_primes_bad hε₀
   set P : ℕ := max 7 ⌈4 / ε₀⌉₊ with hPdef
   have hP7 : 7 ≤ P := le_max_left _ _
   have hP0 : (0 : ℝ) < P := by exact_mod_cast (by omega : 0 < P)
@@ -404,7 +404,7 @@ theorem densityClaim_of_mertens (hM : MertensSecond) : DensityClaim := by
   have hn1 : (0 : ℝ) < (n : ℝ) + 1 := by positivity
   set ε₁ : ℝ := ε₀ / ((n : ℝ) + 1) with hε₁def
   have hε₁ : 0 < ε₁ := by positivity
-  have hev := badDensityLe hM hP7 hε₀ hε₁ hη0 hη12 hηJ hlow hsmall
+  have hev := badDensityLe hP7 hε₀ hε₁ hη0 hη12 hηJ hlow hsmall
   -- constants
   have hS1 : ∑ _p ∈ (range (P + 1)).filter Nat.Prime, ε₀ / ((P : ℝ) + 1) ≤ ε₀ := by
     rw [Finset.sum_const, nsmul_eq_mul]
@@ -475,9 +475,8 @@ theorem densityClaim_of_mertens (hM : MertensSecond) : DensityClaim := by
   have := rho_pos
   nlinarith
 
-/-- Erdős #727 para `k = 2`, condicionado al segundo teorema de Mertens. -/
-theorem statement_of_mertens (hM : MertensSecond) : Statement :=
-  statement_of_densityClaim (densityClaim_of_mertens hM)
+/-- Erdős #727 para `k = 2`: hay infinitos n con ((n+2)!)² ∣ (2n)!. -/
+theorem statement : Statement := statement_of_densityClaim densityClaim
 
 end Proofs.Erdos727
 

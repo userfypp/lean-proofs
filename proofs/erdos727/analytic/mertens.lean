@@ -11,7 +11,8 @@ public import Mathlib.Topology.Instances.Real.Lemmas
 `Σ_{p ≤ x} 1/p = log log x + M + o(1)`. No está en Mathlib. Está demostrado sin `sorry`
 en PrimeNumberTheoremAnd (`Real.sum_prime_div_eq` y `Real.E₂p.bound'`, en
 `PrimeNumberTheoremAnd/IEANTN/Mertens.lean`), con la misma versión de Lean pero otra
-revisión de Mathlib. De momento entra como hipótesis, `MertensSecond`.
+revisión de Mathlib. La cadena principal ya no usa `MertensSecond`; la ecuación (26) se obtiene en
+`primeRecip.lean` a partir del PNT de Mathlib.
 
 La nota candidata usa la consecuencia (26): `Σ_{X^α < p ≤ X^β} 1/p → log(β/α)`.
 -/
