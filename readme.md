@@ -9,6 +9,10 @@ Demostraciones en Lean 4 con Mathlib de problemas de Erdős.
 | #203 | Recubrimiento 2D estudiado; descartado | [notas de trabajo](docs/erdos203/notes.md) |
 | #686 (cuadrados) | Búsqueda sin soluciones para 4, 25, 49 | [notas de #261, §4](docs/erdos261/notes.md) |
 | #195 | Búsqueda de permutación sin 4-PA monótonas; descartado | [notas de trabajo](docs/erdos195/notes.md) |
+| #835 | Reducción a *large sets* de Steiner S(k−1,k,2k); descartado | [notas de trabajo](docs/erdos835/notes.md) |
+| #647 | Búsqueda hasta 10⁹ sin ejemplos | [notas de trabajo](docs/erdos647/notes.md) |
+| #488 | Búsqueda sin contraejemplo; el extremo es A = {a} | [notas de trabajo](docs/erdos488/notes.md) |
+| #677 | Búsqueda sin colisiones (k ≤ 12, n < 2·10⁶) | [notas de trabajo](docs/erdos677/notes.md) |
 
 ## Estructura
 
