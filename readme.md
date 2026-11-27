@@ -1,23 +1,34 @@
 # lean-proofs
 
-Demostraciones en Lean 4 con Mathlib. Ahora mismo el trabajo es el problema de
-Erdős #727 para k = 2: ver [docs/erdos727.md](docs/erdos727.md) y la
-demostración escrita en [docs/erdos727Proof.md](docs/erdos727Proof.md) (en español) y en
-[paper/erdos727.pdf](paper/erdos727.pdf) (artículo en inglés).
+Demostraciones en Lean 4 con Mathlib de problemas de Erdős.
+
+| Problema | Estado | Documentación |
+|---|---|---|
+| #727, k = 2 | Formalizado por completo (sin `sorry`) | [resumen](docs/erdos727/overview.md), [demostración en español](docs/erdos727/proof.md), [artículo en inglés](docs/erdos727/paper/erdos727.pdf) |
+| #261 (iii) | En curso: reducción propia, sin demostración | [notas de trabajo](docs/erdos261/notes.md) |
+
+## Estructura
 
 ```
-proofs/erdos727/     formalización (estructura en docs/erdos727.md)
-scripts/             búsquedas numéricas en C y comprobación de axiomas
-docs/                notas y listas de problemas
-paper/               artículo en inglés (LaTeX; compila con `tectonic paper/erdos727.tex`)
+proofs/<problema>/      formalización en Lean (un módulo por paso)
+docs/<problema>/        resumen, demostración en lenguaje natural, notas y artículo (paper/)
+docs/surveys/           listas y mapas de problemas abiertos
+scripts/<problema>/     búsquedas y comprobaciones numéricas (C, Python)
+scripts/axioms.lean     comprobación de axiomas que ejecuta el CI
 ```
 
-Para compilar hace falta [elan](https://github.com/leanprover/elan) (`brew install elan-init`):
+## Compilar
+
+Hace falta [elan](https://github.com/leanprover/elan) (`brew install elan-init`):
 
 ```bash
 lake exe cache get   # Mathlib precompilada, solo la primera vez
 lake build
 ```
 
-Otras notas: [problemas de Erdős abiertos](docs/erdosProblems.md) y
-[problemas abiertos de enunciado elemental](docs/openProblems.md).
+El artículo se compila con `tectonic docs/erdos727/paper/erdos727.tex`.
+
+## Mapas de problemas
+
+- [Problemas de Erdős abiertos](docs/surveys/erdosProblems.md)
+- [Problemas abiertos de enunciado elemental](docs/surveys/openProblems.md)

@@ -8,7 +8,7 @@ public import Mathlib.Tactic.Zify
 /-!
 # Erdős #727, k = 2: la familia `n = 6t² + 11t + 3`
 
-Parte algebraica del argumento candidato (ver `docs/erdos727.md`).
+Parte algebraica del argumento candidato (ver `docs/erdos727/overview.md`).
 
 * `family_succ`, `family_add_two`: `n + 1 = (2t+1)(3t+4)` y `n + 2 = (t+1)(6t+5)`.
 * `sq_dvd_of_dvd_two_mul_add_one`, `sq_dvd_of_dvd_three_mul_add_four`,

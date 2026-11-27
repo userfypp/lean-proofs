@@ -39,7 +39,7 @@ $$z_1=0,\qquad z_{k+1}=\begin{cases}-k & z_k=0\\ 2z_k-k & z_k>0\\ 2z_k+k & z_k<0
 $\Omega$ tiene infinitos ceros. Además, cada cero en el tiempo $v$ da una ventana
 "equilibrada" $[u,v)$: $\sum_{k\in[u,v)}\pm f(k)=0$.
 
-Ceros de $\Omega$ calculados hasta $k=8\cdot10^9$ (programa `omega.c`):
+Ceros de $\Omega$ calculados hasta $k=8\cdot10^9$ (programa `scripts/erdos261/omega.c`):
 1, 3, 79, 235, 431, 1503, 2943, 6059, 6619, 18911, 54223, 302467995, 1772665631,
 2148845167, 5145362667.
 

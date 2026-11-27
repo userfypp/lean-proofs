@@ -19,8 +19,8 @@ el repositorio desde cero y lea los enunciados de `statement.lean` y
 comprueba los axiomas con `scripts/axioms.lean`.
 
 La demostración completa en lenguaje matemático, con la referencia al teorema de Lean
-de cada paso, está en [erdos727Proof.md](erdos727Proof.md). La versión en inglés, en forma de artículo,
-está en [paper/erdos727.pdf](../paper/erdos727.pdf).
+de cada paso, está en [proof.md](proof.md). La versión en inglés, en forma de artículo,
+está en [paper/erdos727.pdf](paper/erdos727.pdf).
 
 ## Reducción
 
@@ -47,7 +47,7 @@ Por cota de unión, fallan como mucho `½·log 3 + 4·Σ_{J≥4} 2^(1−J)·log(
 
 ## Datos
 
-Programa en C (`scripts/search727.c`) validado contra OEIS A389396.
+Programa en C (`scripts/erdos727/search727.c`) validado contra OEIS A389396.
 
 | x | n ≤ x buenos | proporción |
 |---:|---:|---:|
@@ -58,7 +58,7 @@ Programa en C (`scripts/search727.c`) validado contra OEIS A389396.
 | 10⁷ | 126 468 | 1,26 % |
 | 10⁸ | 1 364 676 | 1,36 % |
 
-Proporción de `t` buenos en la familia (`scripts/family727.c`):
+Proporción de `t` buenos en la familia (`scripts/erdos727/family727.c`):
 
 | t | proporción |
 |---|---:|
@@ -124,9 +124,9 @@ lake build
 ```
 
 ```bash
-cc -O2 -o search727 scripts/search727.c && ./search727 1000000
+cc -O2 -o search727 scripts/erdos727/search727.c && ./search727 1000000
 ```
 
 ```bash
-cc -O2 -o family727 scripts/family727.c && ./family727 100000 200000
+cc -O2 -o family727 scripts/erdos727/family727.c && ./family727 100000 200000
 ```
