@@ -5,7 +5,9 @@ Demostraciones en Lean 4 con Mathlib de problemas de Erdős.
 | Problema | Estado | Documentación |
 |---|---|---|
 | #727, k = 2 | Formalizado por completo (sin `sorry`) | [resumen](docs/erdos727/overview.md), [demostración en español](docs/erdos727/proof.md), [artículo en inglés](docs/erdos727/paper/erdos727.pdf) |
-| #261 (iii) | En curso: reducción propia, sin demostración | [notas de trabajo](docs/erdos261/notes.md) |
+| #261 (iii) | Reducción propia a una sucesión entera; sin demostración | [notas de trabajo](docs/erdos261/notes.md) |
+| #203 | Recubrimiento 2D estudiado; descartado | [notas de trabajo](docs/erdos203/notes.md) |
+| #686 (cuadrados) | Búsqueda sin soluciones para 4, 25, 49 | [notas de #261, §4](docs/erdos261/notes.md) |
 
 ## Estructura
 
