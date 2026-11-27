@@ -3,11 +3,11 @@ module
 public import problems.erdos_0727.lean.main
 
 /-!
-# El enunciado de formal-conjectures
+# The formal-conjectures statement
 
-Copia literal de `erdos_727.variants.k_2` de
+Verbatim copy of `erdos_727.variants.k_2` from
 [formal-conjectures](https://github.com/google-deepmind/formal-conjectures/blob/main/FormalConjectures/ErdosProblems/727.lean),
-demostrado a partir de `statement`.
+proved from `statement`.
 -/
 
 @[expose] public section

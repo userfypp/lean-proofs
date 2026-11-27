@@ -1,11 +1,23 @@
-# Erdős #488: notas de trabajo
+# Erdős #488
 
-**Enunciado.** Sea A finito y B el conjunto de sus múltiplos. ¿Se cumple |B∩[1,m]|/m < 2·|B∩[1,n]|/n para todo m > n ≥ max A?
+Let A be a finite set and B the set of its multiples. Does |B ∩ [1, m]| / m < 2 · |B ∩ [1, n]| / n hold for all m > n ≥ max A?
 
-**Estado: búsqueda sin contraejemplo.**
+**Status: explored.** No counterexample was found, and single-element sets come closest.
 
-- El caso extremo es A = {a} con n = 2a − 1: el cociente vale (2a−1)/a → 2, sin llegar a 2.
-- `scripts/erdos488/s488.py`: búsqueda exhaustiva sobre los A primitivos ⊆ [2,18] con 2–5 elementos, más hill-climbing con elementos < 60. Ningún A con varios elementos supera a los de un solo elemento; el mejor es {17,18} con 1,884.
-- Dos ideas de prueba que fallan:
-  1. Descomponer por el menor generador da conjuntos cribados con cociente local > 2 (por ejemplo, coprimos con 6 en x → 5⁻, y = 7).
-  2. Usar el mayor divisor en B∩[1,n] cuenta en exceso del orden de log log n.
+## What was tried
+
+- The extreme case is A = {a} with n = 2a − 1: the ratio is (2a−1)/a → 2, without reaching 2.
+- Exhaustive search over the primitive sets A ⊆ [2, 18] with 2 to 5 elements, plus hill climbing with elements below 60: no set with several elements beats the single-element ones. The best is {17, 18}, with ratio 1.884.
+
+Two proof ideas fail:
+
+1. Decomposing by the smallest generator gives sifted sets whose local ratio exceeds 2. For example, the integers coprime to 6 have density 3/7 up to 7 but only 1/x up to x < 5, a ratio that tends to 15/7.
+2. Using the largest divisor in B ∩ [1, n] overcounts by an amount of order log log n.
+
+## Scripts
+
+`scripts/search.py` is the hill-climbing search. SEED seeds the random generator, L bounds the elements of A (they are drawn from [2, L)), and ITERS is the number of restarts. Each improvement prints the ratio, the set A and the n where it is attained.
+
+```bash
+python3 scripts/search.py 1 60 200
+```

@@ -5,23 +5,23 @@ public import Mathlib.Analysis.SpecificLimits.Basic
 public import Mathlib.Analysis.SpecificLimits.Normed
 
 /-!
-# Lema 1 de la nota: primos fijos
+# Lemma 1 of the note: fixed primes
 
-Para un primo fijo `p`, casi todo `t` cumple la condición en `p`:
-`#{t ∈ [T, 2T] : v_p(C(2n, n)) < 2·v_p((n+1)(n+2))} = o(T)` con `n = F(t)`.
+For a fixed prime `p`, almost every `t` satisfies the condition at `p`:
+`#{t ∈ [T, 2T] : v_p(C(2n, n)) < 2·v_p((n+1)(n+2))} = o(T)` with `n = F(t)`.
 
-* `carries p n L`: acarreos en las posiciones `1, …, L` al sumar `n + n` en base `p`.
-  Solo depende de `n mod p^L` (`carries_mod`) y es una cota inferior de
-  `v_p(C(2n, n))` si `p^L ≤ 2n` (`carries_le_factorization`).
-* `tendsto_card_few_carries`: la proporción de residuos `r mod p^L` con menos de `K`
-  acarreos tiende a 0 (ecuación (11)). Una cifra `≥ ⌈p/2⌉` fuerza acarreo, así que hay
-  como mucho `Σ_{k<K} C(L, k)·p^k·⌈p/2⌉^(L−k)` residuos así.
-* `card_fiber_F_le`: fuera de la clase `p^H ∣ 12t + 11`, las fibras de `F mod p^L`
-  tienen como mucho `2p^H` elementos. Para `p = 2, 3` sale de
-  `F(t) − F(t') = (t − t')(6t + 6t' + 11)`; para `p ≥ 5`, de `24F + 49 = (12t + 11)²`.
-* `card_valuation_large_le`: `t` con `v_p((n+1)(n+2)) > 4h` caen en a lo sumo cuatro
-  clases módulo `p^(h+1)`.
-* `fixed_prime_bad_density`: el lema 1.
+* `carries p n L`: carries at positions `1, …, L` when adding `n + n` in base `p`.
+  It depends only on `n mod p^L` (`carries_mod`) and is a lower bound for
+  `v_p(C(2n, n))` if `p^L ≤ 2n` (`carries_le_factorization`).
+* `tendsto_card_few_carries`: the proportion of residues `r mod p^L` with fewer than `K`
+  carries tends to 0 (equation (11)). A digit `≥ ⌈p/2⌉` forces a carry, so there are
+  at most `Σ_{k<K} C(L, k)·p^k·⌈p/2⌉^(L−k)` such residues.
+* `card_fiber_F_le`: outside the class `p^H ∣ 12t + 11`, the fibers of `F mod p^L`
+  have at most `2p^H` elements. For `p = 2, 3` this comes from
+  `F(t) − F(t') = (t − t')(6t + 6t' + 11)`; for `p ≥ 5`, from `24F + 49 = (12t + 11)²`.
+* `card_valuation_large_le`: the `t` with `v_p((n+1)(n+2)) > 4h` fall in at most four
+  classes modulo `p^(h+1)`.
+* `fixed_prime_bad_density`: Lemma 1.
 -/
 
 @[expose] public section
@@ -30,7 +30,7 @@ namespace Erdos727
 
 open Finset Filter Topology
 
-/-- Acarreos en las posiciones `1, …, L` al sumar `n + n` en base `p`. -/
+/-- Carries at positions `1, …, L` when adding `n + n` in base `p`. -/
 def carries (p n L : ℕ) : ℕ := ((Icc 1 L).filter fun i => p ^ i ≤ 2 * (n % p ^ i)).card
 
 theorem carries_mod (p n L : ℕ) : carries p (n % p ^ L) L = carries p n L := by

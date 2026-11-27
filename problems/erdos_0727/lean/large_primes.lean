@@ -6,19 +6,19 @@ public import problems.erdos_0727.lean.fixed_primes
 public import problems.erdos_0727.lean.kummer
 
 /-!
-# Sección 8 de la nota: primos por encima de `√T`
+# Section 8 of the note: primes above `√T`
 
-Con `t ∈ [T, 2T]` (la nota usa `m = 6t + 5 ∈ [X, 2X]`, así que `X ≍ 6T`).
+With `t ∈ [T, 2T]` (the note uses `m = 6t + 5 ∈ [X, 2X]`, so `X ≍ 6T`).
 
-* `large_primes_good_shift`: si `p > T^(1/2+η)` divide a `2t+1`, `3t+4` o `t+1`, el
-  cofactor es pequeño y `p² ∣ C(2n, n)` (ecuación (25), casos `c = −2, 3, 1`).
-* `card_no_carry_three_le`: para `√T ≤ p ≤ T^(2/3−η)`, `{F(t)/p³}` se equidistribuye en
-  cada clase `t ≡ t₀ (mod p)` (ecuación (24)); así hay como mucho `(1/2 + ε)·L` valores
-  de `s` sin acarreo en la posición 3.
-* `card_bad_middle_le`: los `t` que fallan en algún `p ∈ (T^(1/2+η), T^(2/3−η)]` que
-  divide a `6t + 5` son como mucho `(½·log((2/3−η)/(1/2+η)) + ε)·T` (ecuación (28)).
-* `card_bad_top_le`: los `t` con algún primo `p > T^(2/3−η)` en `6t + 5` son como mucho
-  `(log(1/(2/3−η)) + ε)·T` (ecuación (27)).
+* `large_primes_good_shift`: if `p > T^(1/2+η)` divides `2t+1`, `3t+4` or `t+1`, the
+  cofactor is small and `p² ∣ C(2n, n)` (equation (25), cases `c = −2, 3, 1`).
+* `card_no_carry_three_le`: for `√T ≤ p ≤ T^(2/3−η)`, `{F(t)/p³}` equidistributes in
+  each class `t ≡ t₀ (mod p)` (equation (24)); so at most `(1/2 + ε)·L` values
+  of `s` have no carry at position 3.
+* `card_bad_middle_le`: the `t` that fail at some `p ∈ (T^(1/2+η), T^(2/3−η)]` dividing
+  `6t + 5` number at most `(½·log((2/3−η)/(1/2+η)) + ε)·T` (equation (28)).
+* `card_bad_top_le`: the `t` with some prime `p > T^(2/3−η)` in `6t + 5` number at most
+  `(log(1/(2/3−η)) + ε)·T` (equation (27)).
 -/
 
 @[expose] public section

@@ -6,19 +6,19 @@ public import problems.erdos_0727.lean.analytic.prime_sums
 public import Mathlib.Analysis.SpecialFunctions.Pow.Continuity
 
 /-!
-# Lema 2 de la nota: primos pequeños que crecen
+# Lemma 2 of the note: small growing primes
 
-Los `t ∈ [T, 2T]` que fallan en algún primo `7 ≤ p ≤ T^δ` que divide a `(n+1)(n+2)` son
-como mucho `ε(δ)·T`, con `ε(δ) → 0`.
+The `t ∈ [T, 2T]` that fail at some prime `7 ≤ p ≤ T^δ` dividing `(n+1)(n+2)` number
+at most `ε(δ)·T`, with `ε(δ) → 0`.
 
-* `F_mod_injective`: en una clase `t ≡ t' (mod p)` con `p ∤ 12t + 11`, `F` es inyectiva
-  módulo `p^L`, porque `F(t) − F(t') = (t − t')(6t + 6t' + 11)` y el segundo factor es
-  `≡ 12t + 11 (mod p)`. En las raíces de los cuatro factores, `12t + 11 ≡ 5, −5, −1, 1`.
-* `card_no_carry_class_le`: en una clase fija módulo `p`, hay como mucho
-  `((p+1)/2)^(L−1)` residuos `r mod p^L` sin acarreo en las posiciones `2, …, L`.
-* `sum_inv_primes_Ioc_sq_le`: `Σ_{y < p ≤ y²} 1/p` está acotada uniformemente en `y`
-  (de la ecuación (26)).
-* `small_primes_bad`: el lema 2.
+* `F_mod_injective`: on a class `t ≡ t' (mod p)` with `p ∤ 12t + 11`, `F` is injective
+  modulo `p^L`, because `F(t) − F(t') = (t − t')(6t + 6t' + 11)` and the second factor is
+  `≡ 12t + 11 (mod p)`. At the roots of the four factors, `12t + 11 ≡ 5, −5, −1, 1`.
+* `card_no_carry_class_le`: in a fixed class modulo `p`, there are at most
+  `((p+1)/2)^(L−1)` residues `r mod p^L` with no carry at positions `2, …, L`.
+* `sum_inv_primes_Ioc_sq_le`: `Σ_{y < p ≤ y²} 1/p` is bounded uniformly in `y`
+  (from equation (26)).
+* `small_primes_bad`: Lemma 2.
 -/
 
 @[expose] public section

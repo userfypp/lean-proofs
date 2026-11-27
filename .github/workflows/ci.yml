@@ -1,9 +1,7 @@
-name: Lean
+name: CI
 
 on:
   push:
-    branches: [main]
-  pull_request:
   workflow_dispatch:
 
 jobs:
@@ -14,5 +12,8 @@ jobs:
       - uses: leanprover/lean-action@v1
       - name: Check axioms
         run: |
-          lake env lean scripts/axioms.lean | tee axioms.txt
-          test "$(grep -c 'depends on axioms: \[propext, Classical.choice, Quot.sound\]$' axioms.txt)" -eq 5
+          lake env lean .github/axioms.lean | tee axioms.txt
+          expected=$(grep -c '^#print axioms' .github/axioms.lean)
+          found=$(grep -c 'depends on axioms: \[propext, Classical.choice, Quot.sound\]$' axioms.txt)
+          echo "$found of $expected theorems use only the standard axioms"
+          test "$found" -eq "$expected"

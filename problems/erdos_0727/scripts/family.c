@@ -1,4 +1,4 @@
-// Proporción de t en [T1,T2) con n=6t^2+11t+3 bueno: (n+1)^2(n+2)^2 | C(2n,n).
+// Share of t in [T1,T2) for which n=6t^2+11t+3 is good: (n+1)^2(n+2)^2 | C(2n,n).
 #include <stdio.h>
 #include <stdlib.h>
 #include <stdint.h>

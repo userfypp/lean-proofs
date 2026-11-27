@@ -5,16 +5,16 @@ public import problems.erdos_0727.lean.analytic.prime_sums
 public import problems.erdos_0727.lean.fixed_primes
 
 /-!
-# Sección 9 de la nota: primos por debajo de `√T`, y sección 5
+# Section 9 of the note: primes below `√T`, and section 5
 
-* `card_bad_band_le`: en la banda `T^(2/(J+1)+η) < p ≤ T^(2/J−η)`, `J ≥ 4`, los `t` que
-  fallan en algún primo `p ≥ 7` de `(n+1)(n+2)` son como mucho
-  `(4·2^(1−J)·log((2/J−η)/(2/(J+1)+η)) + ε)·T` (lema 3 y ecuación (26)).
-* `card_divisible_range_le`: en cualquier rango `T^a < p ≤ T^b`, los `t` con algún
-  primo del rango en `(n+1)(n+2)` son como mucho `(4·log(b/a) + ε)·T`. Sirve para los
-  bordes entre bandas.
-* `card_sq_dvd_le`: los `t` con `p² ∣ (n+1)(n+2)` para algún primo `p > P ≥ 7` son como
-  mucho `4T/P + o(T)` (sección 5).
+* `card_bad_band_le`: in the band `T^(2/(J+1)+η) < p ≤ T^(2/J−η)`, `J ≥ 4`, the `t` that
+  fail at some prime `p ≥ 7` of `(n+1)(n+2)` number at most
+  `(4·2^(1−J)·log((2/J−η)/(2/(J+1)+η)) + ε)·T` (Lemma 3 and equation (26)).
+* `card_divisible_range_le`: in any range `T^a < p ≤ T^b`, the `t` with some prime of the
+  range dividing `(n+1)(n+2)` number at most `(4·log(b/a) + ε)·T`. Used for the
+  edges between bands.
+* `card_sq_dvd_le`: the `t` with `p² ∣ (n+1)(n+2)` for some prime `p > P ≥ 7` number at
+  most `4T/P + o(T)` (section 5).
 -/
 
 @[expose] public section

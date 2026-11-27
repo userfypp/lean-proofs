@@ -1,31 +1,22 @@
-# Erdős #203: notas de trabajo (descartado por ahora)
+# Erdős #203
 
-Pregunta: ¿existe $m$ con $(m,6)=1$ tal que $2^k3^\ell m+1$ no es primo para ningún $k,\ell\ge0$?
+Is there an m with gcd(m, 6) = 1 such that 2^k · 3^ℓ · m + 1 is not prime for any k, ℓ ≥ 0?
 
-## Enfoque probado: recubrimiento por congruencias en 2D
+**Status: explored.** A covering by congruences in two dimensions, using powers of 2 and 3, falls short of covering everything.
 
-Para un primo $p\ge5$, sea $G_p=\langle 2,3\rangle\subseteq(\mathbb Z/p)^\times$ y $d_p=|G_p|$.
+## What was tried
 
-- $p$ divide a $2^k3^\ell m+1$ exactamente cuando $(k,\ell)$ está en una clase lateral de un
-  retículo $L_p\subset\mathbb Z^2$ de índice $d_p$.
-- Esa condición equivale a una forma lineal: $\alpha_p k+\beta_p\ell\equiv c_p\pmod{d_p}$.
+For a prime p ≥ 5, let G_p = ⟨2, 3⟩ ⊆ (ℤ/p)^× and d_p = |G_p|. Then p divides 2^k · 3^ℓ · m + 1 exactly when (k, ℓ) lies in a coset of a lattice L_p ⊂ ℤ² of index d_p. Equivalently, α_p·k + β_p·ℓ ≡ c_p (mod d_p) for a linear form.
 
-Para cada $M$, sumamos $\sum 1/d_p$ sobre los primos $p<10^7$ en los que los órdenes de 2 y de 3
-dividen a $M$:
+For each M, the sum of 1/d_p was taken over the primes p < 10⁷ for which the orders of 2 and 3 both divide M:
 
-| $M$ | 2520 | 5040 | 55440 | 720720 | 12252240 |
+| M | 2520 | 5040 | 55440 | 720720 | 12252240 |
 |---|---|---|---|---|---|
-| $\sum 1/d_p$ | 0.917 | 1.021 | 1.163 | 1.249 | 1.316 |
+| Σ 1/d_p | 0.917 | 1.021 | 1.163 | 1.249 | 1.316 |
 
-En 1D (números de Sierpiński), una densidad poco mayor que 1 basta porque los módulos se
-anidan. En 2D, en cambio, las clases de primos distintos se cortan casi siempre: las formas
-lineales no son compatibles módulo los mcd. Por ejemplo:
+In one dimension (Sierpiński numbers) a density slightly above 1 is enough, because the moduli nest. In two dimensions the classes of different primes almost always intersect, since the linear forms are not compatible modulo the gcds. For example:
 
-- $p=5$: $k+3\ell \bmod 4$.
-- $p=13$: $k+4\ell \bmod 12$.
+- p = 5: k + 3ℓ mod 4.
+- p = 13: k + 4ℓ mod 12.
 
-Así, la cobertura real se parece a $1-\prod(1-1/d_p)\approx0.7$, lejos de 1. Las factorizaciones
-algebraicas ($m=x^3$, o $m=x^4$ con $4y^4+1$) solo añaden en torno a $0.2$ de densidad. Además,
-obligan a usar residuos de potencias módulo $p$, lo que resta libertad.
-
-**Conclusión:** sin una idea nueva, el recubrimiento no llega. Se descarta.
+The real coverage is therefore closer to 1 − Π(1 − 1/d_p) ≈ 0.7, far from 1. The algebraic factorizations (m = x³, or m = x⁴ with 4y⁴ + 1) add only about 0.2 of density, and they force the use of power residues modulo p, which removes freedom.

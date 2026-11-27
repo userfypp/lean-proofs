@@ -8,25 +8,25 @@ public import Mathlib.Data.Nat.Prime.Int
 public import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
 
 /-!
-# Lema 3 de la nota: las cifras de `F(t)` en base `p` se equidistribuyen
+# Lemma 3 of the note: the base-`p` digits of `F(t)` equidistribute
 
-Se fija un primo `p` y una clase `t ≡ t₀ (mod p)`, y se recorre `t = t₀ + p·s`. Entonces
-`n = F(t) = 6p²s² + (12t₀ + 11)p·s + F(t₀)` y las fracciones `n/p^j`, `j = 2, …, d+1`,
-son polinomios cuadráticos en `s`. La nota exige que `p` divida a uno de los cuatro
-factores; lo único que se usa es `p ∤ 12t₀ + 11`, que se sigue de ello para `p ≥ 7`.
+Fix a prime `p` and a class `t ≡ t₀ (mod p)`, and run over `t = t₀ + p·s`. Then
+`n = F(t) = 6p²s² + (12t₀ + 11)p·s + F(t₀)` and the fractions `n/p^j`, `j = 2, …, d+1`,
+are quadratic polynomials in `s`. The note requires `p` to divide one of the four
+factors; all we use is `p ∤ 12t₀ + 11`, which follows from that for `p ≥ 7`.
 
-* `two_mul_mod_lt_iff`: no hay acarreo en la posición `j` si y solo si
+* `two_mul_mod_lt_iff`: there is no carry at position `j` if and only if
   `{n/p^j} < 1/2`.
-* `norm_sum_e_digitPhase_le`: las sumas exponenciales con frecuencias fijas `h ≠ 0`
-  son `o(L)`, uniformemente en el rango de primos (17) de la nota. Usa
-  `norm_sum_e_quadratic_le` si algún `h_j` con `j ≥ 3` es no nulo, y la suma
-  geométrica si solo lo es `h_2`.
-* `card_no_carry_le`: la ecuación (22): la proporción de `s` sin acarreo en las
-  posiciones `2, …, d+1` es como mucho `2^(−d) + ε`.
+* `norm_sum_e_digitPhase_le`: exponential sums with fixed frequencies `h ≠ 0`
+  are `o(L)`, uniformly over the prime range (17) of the note. Uses
+  `norm_sum_e_quadratic_le` if some `h_j` with `j ≥ 3` is nonzero, and the geometric
+  sum if only `h_2` is.
+* `card_no_carry_le`: equation (22): the proportion of `s` with no carry at
+  positions `2, …, d+1` is at most `2^(−d) + ε`.
 
-El rango de la nota es `X^δ ≤ p ≤ X^(1/2−η)`, `p ≤ X^(2/J−η)` con `J = d + 1`, y la
-longitud es `L ≍ X/p`. Aquí se pide `p^(d+1) ≤ X^(2−η)` (equivale salvo cambiar `η`) y
-`X/(7p) ≤ L`.
+The range in the note is `X^δ ≤ p ≤ X^(1/2−η)`, `p ≤ X^(2/J−η)` with `J = d + 1`, and
+the length is `L ≍ X/p`. Here we ask for `p^(d+1) ≤ X^(2−η)` (equivalent up to changing
+`η`) and `X/(7p) ≤ L`.
 -/
 
 @[expose] public section
@@ -35,7 +35,7 @@ namespace Erdos727
 
 open Finset Real
 
-/-- Fase `Σ_j h_j·F(t₀ + p·s)/p^(j+2)`, con `j : Fin d` (posiciones `2, …, d+1`). -/
+/-- Phase `Σ_j h_j·F(t₀ + p·s)/p^(j+2)`, with `j : Fin d` (positions `2, …, d+1`). -/
 noncomputable def digitPhase (d p t₀ : ℕ) (h : Fin d → ℤ) (s : ℕ) : ℝ :=
   ∑ j : Fin d, (h j : ℝ) * ((F (t₀ + p * s) : ℝ) / (p : ℝ) ^ ((j : ℕ) + 2))
 

@@ -6,15 +6,15 @@ public import Mathlib.Order.Filter.AtTopBot.Basic
 public import Mathlib.Topology.Instances.Real.Lemmas
 
 /-!
-# Segundo teorema de Mertens
+# Mertens' second theorem
 
-`Σ_{p ≤ x} 1/p = log log x + M + o(1)`. No está en Mathlib. Está demostrado sin `sorry`
-en PrimeNumberTheoremAnd (`Real.sum_prime_div_eq` y `Real.E₂p.bound'`, en
-`PrimeNumberTheoremAnd/IEANTN/Mertens.lean`), con la misma versión de Lean pero otra
-revisión de Mathlib. La cadena principal ya no usa `MertensSecond`; la ecuación (26) se obtiene en
-`primeRecip.lean` a partir del PNT de Mathlib.
+`Σ_{p ≤ x} 1/p = log log x + M + o(1)`. Not in Mathlib. It is proved without `sorry` in
+PrimeNumberTheoremAnd (`Real.sum_prime_div_eq` and `Real.E₂p.bound'`, in
+`PrimeNumberTheoremAnd/IEANTN/Mertens.lean`), with the same Lean version but a different
+Mathlib revision. The main chain no longer uses `MertensSecond`; equation (26) is obtained
+in `prime_recip.lean` from Mathlib's PNT.
 
-La nota candidata usa la consecuencia (26): `Σ_{X^α < p ≤ X^β} 1/p → log(β/α)`.
+The candidate note uses the consequence (26): `Σ_{X^α < p ≤ X^β} 1/p → log(β/α)`.
 -/
 
 @[expose] public section
@@ -23,15 +23,15 @@ namespace Erdos727
 
 open Filter Finset Real Topology
 
-/-- Suma de `1/p` sobre los primos `p ≤ x`. -/
+/-- Sum of `1/p` over the primes `p ≤ x`. -/
 noncomputable def primeRecipSum (x : ℝ) : ℝ :=
   ∑ p ∈ (Iic ⌊x⌋₊).filter Nat.Prime, (1 : ℝ) / p
 
-/-- Segundo teorema de Mertens. -/
+/-- Mertens' second theorem. -/
 def MertensSecond : Prop :=
   ∃ M : ℝ, Tendsto (fun x => primeRecipSum x - log (log x)) atTop (𝓝 M)
 
-/-- Ecuación (26) de la nota, a partir de Mertens. -/
+/-- Equation (26) of the note, from Mertens. -/
 theorem tendsto_primeRecipSum_rpow (hM : MertensSecond) {α β : ℝ} (hα : 0 < α)
     (hαβ : α < β) :
     Tendsto (fun X : ℝ => primeRecipSum (X ^ β) - primeRecipSum (X ^ α)) atTop

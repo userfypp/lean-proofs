@@ -6,11 +6,11 @@ public import Mathlib.Order.Filter.AtTopBot.Basic
 public import Mathlib.Data.Set.Finite.Basic
 
 /-!
-# Erdős #727, k = 2: de la densidad a la infinitud
+# Erdős #727, k = 2: from density to infinitude
 
-La nota candidata afirma (su ecuación (1)) que, para `T` grande, al menos `(ρ − ε)·T` de
-los `t ∈ [T, 2T]` hacen bueno a `n = F t`. Esa afirmación es `DensityClaim`; se
-demuestra en `main.lean`. Aquí se ve que implica el enunciado del problema.
+The candidate note claims (its equation (1)) that, for large `T`, at least `(ρ − ε)·T` of
+the `t ∈ [T, 2T]` make `n = F t` good. That claim is `DensityClaim`; it is proved in
+`main.lean`. Here we show it implies the statement of the problem.
 -/
 
 @[expose] public section
@@ -21,7 +21,7 @@ open Filter Finset
 
 instance : DecidablePred Good := fun _ => inferInstanceAs (Decidable (_ ∣ _))
 
-/-- La afirmación central de la nota candidata. Abierta. -/
+/-- The central claim of the candidate note. Open. -/
 def DensityClaim : Prop :=
   ∀ ε > 0, ∀ᶠ T in atTop,
     (rho - ε) * T ≤ (((Icc T (2 * T)).filter fun t => Good (F t)).card : ℝ)
@@ -32,7 +32,7 @@ theorem F_strictMono : StrictMono F := by
   have : a ^ 2 < b ^ 2 := Nat.pow_lt_pow_left hab (by norm_num)
   omega
 
-/-- Infinitos `t` buenos dan infinitos `n` buenos. -/
+/-- Infinitely many good `t` give infinitely many good `n`. -/
 theorem statement_of_family (h : {t | Good (F t)}.Infinite) : Statement := by
   exact (h.image F_strictMono.injective.injOn).mono (by
     rintro _ ⟨t, ht, rfl⟩

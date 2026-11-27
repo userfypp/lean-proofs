@@ -9,11 +9,11 @@ public import Mathlib.Data.Fintype.Fin
 public import Mathlib.Data.Fintype.Powerset
 
 /-!
-# Erdős #835: sistemas de Steiner
+# Erdős #835: Steiner systems
 
-Definición de sistema de Steiner `S(t, K, v)`, transporte por equivalencias y
-diseño derivado: `S(t+1, K+1, v+1)` implica `S(t, K, v)`. Iterando, `SteinerExists
-(t+j) (t+1+j) (v+j)` implica `SteinerExists t (t+1) v`.
+Definition of a Steiner system `S(t, K, v)`, transport along equivalences, and the
+derived design: `S(t+1, K+1, v+1)` implies `S(t, K, v)`. Iterating, `SteinerExists
+(t+j) (t+1+j) (v+j)` implies `SteinerExists t (t+1) v`.
 -/
 
 @[expose] public section
@@ -22,16 +22,16 @@ namespace Erdos835
 
 open Finset
 
-/-- `S` es un sistema de Steiner `S(t, K, ·)`: bloques de tamaño `K` y todo
-`t`-subconjunto está en exactamente un bloque. -/
+/-- `S` is a Steiner system `S(t, K, ·)`: blocks of size `K` and every
+`t`-subset lies in exactly one block. -/
 def IsSteiner {α : Type*} (S : Finset (Finset α)) (t K : ℕ) : Prop :=
   (∀ B ∈ S, B.card = K) ∧ ∀ T : Finset α, T.card = t → ∃! B, B ∈ S ∧ T ⊆ B
 
-/-- Existe un sistema de Steiner `S(t, K, v)` sobre `Fin v`. -/
+/-- A Steiner system `S(t, K, v)` exists on `Fin v`. -/
 def SteinerExists (t K v : ℕ) : Prop :=
   ∃ S : Finset (Finset (Fin v)), IsSteiner S t K
 
-/-- Transporte de un sistema de Steiner por una equivalencia. -/
+/-- Transport of a Steiner system along an equivalence. -/
 theorem IsSteiner.map {α β : Type*} [DecidableEq β] {S : Finset (Finset α)} {t K : ℕ}
     (h : IsSteiner S t K) (e : α ≃ β) :
     IsSteiner (S.image (Finset.map e.toEmbedding)) t K := by
@@ -58,14 +58,14 @@ theorem IsSteiner.map {α β : Type*} [DecidableEq β] {S : Finset (Finset α)} 
         simpa [this] using hz
       rw [this]
 
-/-- Existencia de un sistema de Steiner sobre cualquier tipo finito de cardinal `v`
-da `SteinerExists t K v`. -/
+/-- A Steiner system on any finite type of cardinality `v`
+gives `SteinerExists t K v`. -/
 theorem steinerExists_of_equiv {α : Type*} [Fintype α] {S : Finset (Finset α)} {t K v : ℕ}
     (h : IsSteiner S t K) (hv : Fintype.card α = v) : SteinerExists t K v := by
   classical
   exact ⟨_, h.map (Fintype.equivFinOfCardEq hv)⟩
 
-/-- Diseño derivado en un punto `a`. -/
+/-- Derived design at a point `a`. -/
 theorem IsSteiner.derived {α : Type*} [DecidableEq α] {S : Finset (Finset α)} {t K : ℕ}
     (h : IsSteiner S (t + 1) (K + 1)) (a : α) :
     IsSteiner ((S.filter (a ∈ ·)).image (fun B => B.subtype (· ≠ a))) t K := by
@@ -98,7 +98,7 @@ theorem IsSteiner.derived {α : Type*} [DecidableEq α] {S : Finset (Finset α)}
           exact Finset.mem_subtype.1 (hTB2' hy)
       rw [this]
 
-/-- Paso derivado sobre `Fin`. -/
+/-- Derived step on `Fin`. -/
 theorem steinerExists_derived {t K v : ℕ} (h : SteinerExists (t + 1) (K + 1) (v + 1)) :
     SteinerExists t K v := by
   classical
@@ -106,7 +106,7 @@ theorem steinerExists_derived {t K v : ℕ} (h : SteinerExists (t + 1) (K + 1) (
   refine steinerExists_of_equiv (hS.derived (0 : Fin (v + 1))) ?_
   simp [Fintype.card_subtype_compl]
 
-/-- Iteración del diseño derivado. -/
+/-- Iteration of the derived design. -/
 theorem steinerExists_iterate {t v : ℕ} (j : ℕ) (h : SteinerExists (t + j) (t + 1 + j) (v + j)) :
     SteinerExists t (t + 1) v := by
   induction j with

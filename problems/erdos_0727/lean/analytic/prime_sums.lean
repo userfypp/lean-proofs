@@ -5,18 +5,18 @@ public import Mathlib.NumberTheory.PrimeCounting
 public import Mathlib.NumberTheory.LSeries.WeakPNT
 
 /-!
-# Sumas sobre rangos de primos
+# Sums over ranges of primes
 
-Herramientas para la cota de unión de las secciones 8–10 de la nota. Para cada primo `p`
-de un rango, los `t ∈ [T, 2T]` con `p ∣ a·t + b` son como mucho `T/p + 1`; estas son las
-sumas de esas cotas.
+Tools for the union bound of sections 8–10 of the note. For each prime `p` in a range,
+the `t ∈ [T, 2T]` with `p ∣ a·t + b` number at most `T/p + 1`; these are the sums of
+those bounds.
 
-* `tendsto_primeCounting_div`: `π(x) = o(x)` (de `Nat.primeCounting'_add_le` con un
+* `tendsto_primeCounting_div`: `π(x) = o(x)` (from `Nat.primeCounting'_add_le` with a
   primorial).
-* `sum_primes_Ioc_rpow_le`: `Σ_{T^α < p ≤ T^β} (T/p + 1) ≤ (log(β/α) + ε)·T` para `T`
-  grande, si `0 < α < β ≤ 1`.
-* `sum_primes_Ioc_linear_le`: `Σ_{T < p ≤ C·T} (T/p + 1) ≤ ε·T` para `T` grande.
-* `sum_inv_sq_primes_le`: `Σ_{p > P} T/p² ≤ T/P`, para el caso `p² ∣ m + c` (sección 5).
+* `sum_primes_Ioc_rpow_le`: `Σ_{T^α < p ≤ T^β} (T/p + 1) ≤ (log(β/α) + ε)·T` for large
+  `T`, if `0 < α < β ≤ 1`.
+* `sum_primes_Ioc_linear_le`: `Σ_{T < p ≤ C·T} (T/p + 1) ≤ ε·T` for large `T`.
+* `sum_inv_sq_primes_le`: `Σ_{p > P} T/p² ≤ T/P`, for the case `p² ∣ m + c` (section 5).
 -/
 
 @[expose] public section
@@ -25,7 +25,7 @@ namespace Erdos727
 
 open Finset Filter Real Topology
 
-/-- `Σ_{y < p ≤ z} f(p)` sobre primos, con `y, z` reales. -/
+/-- `Σ_{y < p ≤ z} f(p)` over primes, with `y, z` real. -/
 noncomputable def sumPrimesIoc (y z : ℝ) (f : ℕ → ℝ) : ℝ :=
   ∑ p ∈ (Ioc ⌊y⌋₊ ⌊z⌋₊).filter Nat.Prime, f p
 

@@ -1,8 +1,19 @@
-# Erdős #677: notas de trabajo
+# Erdős #677
 
-**Enunciado.** Sea M(n,k) = mcm(n+1,…,n+k). ¿Es M(m,k) ≠ M(n,k) para todo m ≥ n+k?
+Let M(n, k) = lcm(n+1, …, n+k). Is M(m, k) ≠ M(n, k) for all m ≥ n + k?
 
-**Estado: búsqueda sin colisiones.**
+**Status: explored.** No collision was found for 2 ≤ k ≤ 12 and n, m < 2·10⁶.
 
-- `scripts/erdos677/s677.c` compara las firmas de potencias de primos (con hash de 64 bits): no hay colisiones con m ≥ n + k para 2 ≤ k ≤ 12 y n, m < 2·10⁶.
-- Observación: la ventana de m no puede contener ningún primo mayor que n+k. Por tanto, sus k elementos deben ser (n+k)-lisos, lo que lleva a problemas de tipo Størmer.
+## What was tried
+
+The search compares prime-power signatures (with a 64-bit hash). There are no collisions with m ≥ n + k for 2 ≤ k ≤ 12 and n, m < 2·10⁶.
+
+If a collision exists, the window of m cannot contain a prime larger than n + k. Its k elements must then all be (n+k)-smooth, which leads to Størmer-type problems.
+
+## Scripts
+
+`scripts/search.c` takes N, the range n < N, and K, the largest k. For each k from 2 to K it prints any collision as `k=... n=... m=...`, followed by the number of collisions found.
+
+```bash
+cc -O2 -o search scripts/search.c && ./search 2000000 12
+```

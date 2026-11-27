@@ -5,16 +5,16 @@ public import Mathlib.Analysis.Fourier.AddCircle
 public import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 
 /-!
-# De sumas exponenciales a conteo en cajas
+# From exponential sums to box counts
 
-Versión cuantitativa del criterio de Weyl, solo la cota superior que usa la nota (22):
-si las sumas `Σ_b e(k·x_b)` son pequeñas para un conjunto finito de frecuencias `k ≠ 0`,
-la proporción de `b` con todas las coordenadas de `x_b` en `[0, 1/2)` módulo 1 es como
-mucho `2^(−d) + ε`. La cota es uniforme: no depende de `B` ni de `x`.
+Quantitative Weyl criterion, only the upper bound used by note (22): if the sums
+`Σ_b e(k·x_b)` are small for a finite set of frequencies `k ≠ 0`, the proportion of `b`
+with all coordinates of `x_b` in `[0, 1/2)` mod 1 is at most `2^(−d) + ε`. The bound is
+uniform: it depends on neither `B` nor `x`.
 
-La prueba usa un polinomio trigonométrico real `g ≥ 0` que mayora la indicatriz de
-`[0, 1/2)` módulo 1 con media `≤ 1/2 + ε` (`exists_trig_majorant`), y el producto
-`g(y_1)⋯g(y_d)` como mayorante de la caja.
+The proof uses a real trigonometric polynomial `g ≥ 0` that majorizes the indicator of
+`[0, 1/2)` mod 1 with mean `≤ 1/2 + ε` (`exists_trig_majorant`), and the product
+`g(y_1)⋯g(y_d)` as a majorant of the box.
 -/
 
 @[expose] public section

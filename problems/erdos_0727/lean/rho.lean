@@ -4,12 +4,12 @@ public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 public import Mathlib.Analysis.SpecificLimits.Basic
 
 /-!
-# Erdős #727, k = 2: la constante ρ
+# Erdős #727, k = 2: the constant ρ
 
-`ρ = 1 − ½·log 3 − 4·Σ_{J ≥ 4} 2^(1−J)·log((J+1)/J) ≈ 0,2592`, la proporción mínima de
-`t` buenos que afirma la nota candidata. Aquí solo se demuestra que `ρ > 0`, con el mismo
-argumento que la nota: `log((J+1)/J) ≤ 1/4` para `J ≥ 4`, así que la suma es `≤ 1/4`.
-El índice `j = J − 4` evita restas en `ℕ`.
+`ρ = 1 − ½·log 3 − 4·Σ_{J ≥ 4} 2^(1−J)·log((J+1)/J) ≈ 0.2592`, the minimum proportion of
+good `t` claimed by the candidate note. Here we only prove `ρ > 0`, with the same
+argument as the note: `log((J+1)/J) ≤ 1/4` for `J ≥ 4`, so the sum is `≤ 1/4`.
+The index `j = J − 4` avoids subtraction in `ℕ`.
 -/
 
 @[expose] public section
@@ -18,7 +18,7 @@ namespace Erdos727
 
 open Real
 
-/-- Término `j`-ésimo de la suma, con `J = j + 4`: `2^(1−J)·log((J+1)/J)`. -/
+/-- The `j`-th term of the sum, with `J = j + 4`: `2^(1−J)·log((J+1)/J)`. -/
 noncomputable def rhoTerm (j : ℕ) : ℝ := (1 / 2) ^ (j + 3) * log ((j + 5) / (j + 4))
 
 noncomputable def rho : ℝ := 1 - log 3 / 2 - 4 * ∑' j : ℕ, rhoTerm j

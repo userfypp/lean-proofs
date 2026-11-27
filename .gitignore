@@ -1,1 +1,7 @@
-/.lake
+.lake/
+.DS_Store
+
+# compiled scripts: files without an extension under problems/
+problems/**/*
+!problems/**/
+!problems/**/*.*

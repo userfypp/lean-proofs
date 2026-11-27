@@ -1,73 +1,62 @@
-# Erdős #261 (iii): notas de trabajo (enfoque propio, sin demostración todavía)
+# Erdős #261
 
-Pregunta abierta: ¿existe un racional $x$ con al menos $2^{\aleph_0}$ representaciones
-$x=\sum_k a_k/2^{a_k}$ con $a_k$ enteros positivos distintos (sucesión infinita)?
+Part (iii), open: is there a rational x with at least 2^ℵ₀ representations x = Σ a_k / 2^(a_k), with the a_k distinct positive integers (an infinite sequence)?
 
-No se ha leído el foro de erdosproblems ni propuestas de otros. La familia
-$n_m=2^{m+1}-m-2$, con $f(n_m)=\sum_{n_m<k\le n_m+m}f(k)$ y $f(k)=k2^{-k}$, la dedujimos aquí
-por nuestra cuenta. Después vimos que es la de Borwein–Loring (1990), citada en
-formal-conjectures.
+**Status: explored.** Part (iii) for x = 1 reduces to one integer orbit returning to 0 infinitely often; no proof of that is known.
 
-## 1. Reducción a una dinámica entera
+## What was tried
 
-Sea $A$ una representación de $y$ y sea $r_k=y-\sum_{a\in A,\,a<k}f(a)$. Definimos
-$z_k=2^k r_k-(k+1)$ (desviación respecto de "la mitad de la cola"). Entonces:
+The family n_m = 2^(m+1) − m − 2, with f(n_m) = Σ_{n_m<k≤n_m+m} f(k) and f(k) = k·2^(−k), was found independently. It turned out to be the Borwein–Loring family (1990), cited in formal-conjectures.
 
-- $z_{k+1}=2z_k-k\,s_k$, con $s_k=+1$ si $k\in A$ y $s_k=-1$ si no.
-- Toda representación cumple $|z_k|\le k+1$ para todo $k$. Recíprocamente, cada sucesión con
-  esa cota define una representación.
-- Si $|z_k|\ge 2$, la elección está forzada: $s_k=\operatorname{sign} z_k$. Solo hay
-  bifurcación cuando $|z_k|\le 1$.
-- $z=\pm(k+1)$ son estados absorbentes (cola completa o representación finita), y no se
-  entra en ellos desde fuera sin elegirlo.
-- Si $y$ es diádico, los $z_k$ son enteros a partir de cierto punto.
+### Reduction to integer dynamics
 
-El conjunto de representaciones es un cerrado de $\{0,1\}^{\mathbb N}$. Por tanto es numerable
-o tiene cardinal $2^{\aleph_0}$.
+Let A be a representation of y, and let r_k = y − Σ_{a∈A, a<k} f(a). Define z_k = 2^k·r_k − (k+1), the deviation from "half of the tail". Then:
 
-## 2. El caso $y=1$
+- z_(k+1) = 2z_k − k·s_k, with s_k = +1 if k ∈ A and s_k = −1 otherwise.
+- Every representation satisfies |z_k| ≤ k+1 for all k. Conversely, every sequence with that bound defines a representation.
+- If |z_k| ≥ 2, the choice is forced: s_k = sign z_k. There is a branching only when |z_k| ≤ 1.
+- z = ±(k+1) are absorbing states (full tail or finite representation), and they are not entered from outside without choosing to.
+- If y is dyadic, the z_k are integers from some point on.
 
-Para $y=1$ se tiene $z_1=0$ ("centro"). Desde un centro, las dos elecciones dan órbitas simétricas
-($z\leftrightarrow -z$). Esas dos órbitas no se separan de nuevo hasta volver juntas al centro,
-porque las bifurcaciones en $|z|=1$ solo dan una rama no trivial. Por eso las representaciones
-infinitas no triviales de $1$ son exactamente $2^{Z}$, donde $Z$ es el número de ceros de la
-órbita canónica $\Omega$:
+The set of representations is closed in {0,1}^ℕ, so it is countable or has cardinality 2^ℵ₀.
 
-$$z_1=0,\qquad z_{k+1}=\begin{cases}-k & z_k=0\\ 2z_k-k & z_k>0\\ 2z_k+k & z_k<0.\end{cases}$$
+### The case y = 1
 
-**Equivalencia (demostrable):** $1$ tiene $2^{\aleph_0}$ representaciones si y solo si
-$\Omega$ tiene infinitos ceros. Además, cada cero en el tiempo $v$ da una ventana
-"equilibrada" $[u,v)$: $\sum_{k\in[u,v)}\pm f(k)=0$.
+For y = 1, z_1 = 0 (the "center"). From a center, the two choices give symmetric orbits (z ↔ −z). These two orbits do not separate again until they return together to the center, because the branchings at |z| = 1 give only one nontrivial branch. Hence the nontrivial infinite representations of 1 are exactly 2^Z, where Z is the number of zeros of the canonical orbit Ω:
 
-Ceros de $\Omega$ calculados hasta $k=8\cdot10^9$ (programa `scripts/erdos261/omega.c`):
-1, 3, 79, 235, 431, 1503, 2943, 6059, 6619, 18911, 54223, 302467995, 1772665631,
-2148845167, 5145362667.
+z_1 = 0, and z_(k+1) = −k if z_k = 0; 2z_k − k if z_k > 0; 2z_k + k if z_k < 0.
 
-En consecuencia, $1$ tiene al menos $2^{15}$ representaciones infinitas distintas.
+Equivalence (provable): 1 has 2^ℵ₀ representations if and only if Ω has infinitely many zeros. Also, each zero at time v gives a balanced window [u, v): Σ_{k∈[u,v)} ±f(k) = 0.
 
-Observaciones:
+Zeros of Ω computed up to k = 8·10⁹: 1, 3, 79, 235, 431, 1503, 2943, 6059, 6619, 18911, 54223, 302467995, 1772665631, 2148845167, 5145362667. So 1 has at least 2^15 distinct infinite representations.
 
-- Las órbitas que salen del centro en cualquier $u\le300$ confluyen en $\Omega$ antes de su
-  siguiente cero.
-- Los tiempos de retorno tienen cola pesada, compatible con una probabilidad de retorno
-  $\approx 1/(2k)$ por paso. Ese heurístico predice infinitos ceros.
-- Lo que falta es demostrarlo. Es un problema de tipo "objetivo que encoge" para una órbita
-  determinista concreta, y ahora mismo no hay vía de prueba.
+Observations:
 
-## 3. Otros intentos descartados
+- Orbits leaving the center at any u ≤ 300 merge into Ω before its next zero.
+- Return times have a heavy tail, consistent with a return probability of about 1/(2k) per step. That heuristic predicts infinitely many zeros.
+- What is missing is a proof. It is a "shrinking target" problem for one specific deterministic orbit, and there is currently no route to a proof.
 
-- **Gadgets de Borwein–Loring solos.** Exigen $z_{n_m}=0$ exacto, lo que equivale a ventanas
-  equilibradas. Para un racional fijo, el heurístico da solo finitos aciertos.
-- **Conjuntos periódicos.** Todo par $(B,C)$ con sumas iguales necesita un tramo de
-  $\approx\log_2 n$ enteros consecutivos cerca de su mínimo. Por eso no cabe en un conjunto
-  periódico.
+### Dead ends
 
-## 4. Erdős #686 (cuadrados), búsqueda
+- **Borwein–Loring gadgets alone.** They require z_(n_m) = 0 exactly, which is equivalent to balanced windows. For a fixed rational, the heuristic gives only finitely many hits.
+- **Periodic sets.** Every pair (B, C) with equal sums needs a run of about log₂ n consecutive integers near its minimum. So it cannot fit in a periodic set.
 
-Se buscó $\prod_{i\le k}(m+i)=N\prod_{i\le k}(n+i)$ con $m\ge n+k$:
+## Scripts
 
-- Para $N=4,25,49$: ninguna solución con $4\le k\le120$ y $n\le2\cdot10^7$.
-- Para $N=4,9,25$: ninguna otra con $2\le k\le60$ y $n\le3\cdot10^6$. Solo apareció la ya
-  conocida $9$ ($k=3$, $n=11$, $m=25$).
-- Para $k=4$, la identidad $(x+1)(x+2)(x+3)(x+4)=(x^2+5x+5)^2-1$ reduce el caso a
-  $X^2-NY^2=1-N$. Para $N=t^2$ solo deja finitas soluciones pequeñas; para $N=4$, ninguna.
+`scripts/orbit_zeros.c` prints the zeros of Ω below N, one per line.
+
+```bash
+cc -O2 -o orbit_zeros scripts/orbit_zeros.c && ./orbit_zeros 8000000000
+```
+
+`scripts/orbit_returns.c` follows the canonical orbit from the center at each u = 1, …, U (starting with z_(u+1) = −u) and prints the first six return times below N for each u.
+
+```bash
+cc -O2 -o orbit_returns scripts/orbit_returns.c && ./orbit_returns 300 1000000
+```
+
+`scripts/z_dynamics.py` runs the dynamics for a dyadic y, keeping every branch. From the starting step K0 and the integer z0, it goes up to N and prints the branching events (step, number of live states, the states with |z| ≤ 1, total multiplicity), then the number of live states at the end.
+
+```bash
+python3 scripts/z_dynamics.py 1 0 60
+```

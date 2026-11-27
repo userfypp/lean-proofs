@@ -5,21 +5,21 @@ public import Mathlib.NumberTheory.Harmonic.Bounds
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Bounds
 
 /-!
-# Sumas de Weyl cuadráticas
+# Quadratic Weyl sums
 
-Cota para `S = Σ_{N ≤ b < N+L} e(α·b² + β·b)` con `λ = 2|α| ≤ 1/4`:
+Bound for `S = Σ_{N ≤ b < N+L} e(α·b² + β·b)` with `λ = 2|α| ≤ 1/4`:
 
 `‖S‖ ≤ 6·(L·√(λ·(1 + log(1/λ))) + √((1 + log(1/λ))/λ))`.
 
-Es el test de la segunda derivada de van der Corput (ecuación (16) de la nota) con una
-pérdida de `√log`, que no afecta al lema 3. Esquema:
+This is van der Corput's second-derivative test (equation (16) of the note) with a
+`√log` loss, which does not affect Lemma 3. Outline:
 
-1. `norm_sum_e_linear_le`: suma geométrica, `‖Σ e(θ·b)‖ ≤ 1/(2|θ|)` si `0 < |θ| ≤ 1/2`.
-2. `norm_sq_sum_le`: diferenciación de Weyl,
-   `‖Σ u_b‖² ≤ M + 2·Σ_{1 ≤ h < M} ‖Σ_b u_{b+h}·conj(u_b)‖` si `‖u_b‖ = 1`.
-3. `norm_sq_sum_e_quadratic_le_of_short`: en bloques de longitud `M ≤ 1/(2λ)`,
+1. `norm_sum_e_linear_le`: geometric sum, `‖Σ e(θ·b)‖ ≤ 1/(2|θ|)` if `0 < |θ| ≤ 1/2`.
+2. `norm_sq_sum_le`: Weyl differencing,
+   `‖Σ u_b‖² ≤ M + 2·Σ_{1 ≤ h < M} ‖Σ_b u_{b+h}·conj(u_b)‖` if `‖u_b‖ = 1`.
+3. `norm_sq_sum_e_quadratic_le_of_short`: on blocks of length `M ≤ 1/(2λ)`,
    `‖S_M‖² ≤ M + (1 + log M)/λ`.
-4. `norm_sum_e_quadratic_le`: se parte `[N, N+L)` en bloques de longitud `⌊1/(2λ)⌋`.
+4. `norm_sum_e_quadratic_le`: split `[N, N+L)` into blocks of length `⌊1/(2λ)⌋`.
 -/
 
 @[expose] public section

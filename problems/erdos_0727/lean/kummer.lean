@@ -4,15 +4,15 @@ public import problems.erdos_0727.lean.statement
 public import Mathlib.Data.Nat.Squarefree
 
 /-!
-# Erdős #727, k = 2: acarreos
+# Erdős #727, k = 2: carries
 
-Consecuencias del teorema de Kummer que usa el argumento:
+Consequences of Kummer's theorem used by the argument:
 
-* `prime_sq_le`: si `n` es bueno, todo primo de `(n+1)(n+2)` cumple `p² ≤ 2n`.
-* `two_le_factorization_choose`: dos acarreos dan `p² ∣ C(2n, n)`.
-* `carry_one_of_dvd_succ`, `carry_one_of_dvd_add_two`: si `p` divide a `n+1` o `n+2`,
-  el primer acarreo es automático.
-* `good_of_squarefree`: criterio suficiente cuando `(n+1)(n+2)` es libre de cuadrados.
+* `prime_sq_le`: if `n` is good, every prime of `(n+1)(n+2)` satisfies `p² ≤ 2n`.
+* `two_le_factorization_choose`: two carries give `p² ∣ C(2n, n)`.
+* `carry_one_of_dvd_succ`, `carry_one_of_dvd_add_two`: if `p` divides `n+1` or `n+2`,
+  the first carry is automatic.
+* `good_of_squarefree`: sufficient criterion when `(n+1)(n+2)` is squarefree.
 -/
 
 @[expose] public section
@@ -21,8 +21,8 @@ namespace Erdos727
 
 open Nat Finset
 
-/-- Condición necesaria. si `n` es bueno, todo primo que divide a `(n+1)(n+2)`
-cumple `p² ≤ 2n`. Motivo: los primos `p > √(2n)` dividen a `C(2n, n)` como mucho una vez. -/
+/-- Necessary condition: if `n` is good, every prime dividing `(n+1)(n+2)`
+satisfies `p² ≤ 2n`. Reason: primes `p > √(2n)` divide `C(2n, n)` at most once. -/
 theorem prime_sq_le {n p : ℕ} (hn : Good n) (hp : p.Prime) (hd : p ∣ (n + 1) * (n + 2)) :
     p ^ 2 ≤ 2 * n := by
   rw [good_iff] at hn
@@ -33,18 +33,18 @@ theorem prime_sq_le {n p : ℕ} (hn : Good n) (hp : p.Prime) (hd : p ∣ (n + 1)
   have := Nat.factorization_choose_le_one (k := n) (show 2 * n < p ^ 2 by omega)
   omega
 
-/-- Consecuencia: si `n ≥ 1` es bueno, `n + 1` no es primo. -/
+/-- Consequence: if `n ≥ 1` is good, `n + 1` is not prime. -/
 theorem not_prime_succ {n : ℕ} (hn : Good n) : ¬ (n + 1).Prime := fun hp => by
   have := prime_sq_le hn hp (dvd_mul_right _ _)
   nlinarith
 
-/-- Consecuencia: si `n` es bueno, `n + 2` no es primo. -/
+/-- Consequence: if `n` is good, `n + 2` is not prime. -/
 theorem not_prime_add_two {n : ℕ} (hn : Good n) : ¬ (n + 2).Prime := fun hp => by
   have := prime_sq_le hn hp (dvd_mul_left _ _)
   nlinarith
 
-/-- Kummer con dos acarreos. si al sumar `n + n` en base `p` hay acarreo en las
-posiciones `i < j` (con `p^j ≤ 2n`), entonces `p² ∣ C(2n, n)`. -/
+/-- Kummer with two carries: if adding `n + n` in base `p` has carries at positions
+`i < j` (with `p^j ≤ 2n`), then `p² ∣ C(2n, n)`. -/
 theorem two_le_factorization_choose {n p i j : ℕ} (hp : p.Prime) (hi : 1 ≤ i) (hij : i < j)
     (hj : p ^ j ≤ 2 * n) (ci : p ^ i ≤ 2 * (n % p ^ i)) (cj : p ^ j ≤ 2 * (n % p ^ j)) :
     p ^ 2 ∣ (2 * n).choose n := by
@@ -63,7 +63,7 @@ theorem two_le_factorization_choose {n p i j : ℕ} (hp : p.Prime) (hi : 1 ≤ i
   rw [Finset.card_pair hij.ne] at this
   exact this
 
-/-- Primer acarreo si `p ∣ n + 1`: la última cifra de `n` en base `p` es `p − 1`. -/
+/-- First carry if `p ∣ n + 1`: the last digit of `n` in base `p` is `p − 1`. -/
 theorem carry_one_of_dvd_succ {n p : ℕ} (hp : 2 ≤ p) (h : p ∣ n + 1) : p ≤ 2 * (n % p) := by
   have : n % p = p - 1 := by
     have h1 := Nat.mod_add_div n p
@@ -76,7 +76,7 @@ theorem carry_one_of_dvd_succ {n p : ℕ} (hp : 2 ≤ p) (h : p ∣ n + 1) : p �
     · omega
   omega
 
-/-- Primer acarreo si `p ∣ n + 2` y `p ≥ 4`: la última cifra es `p − 2`. -/
+/-- First carry if `p ∣ n + 2` and `p ≥ 4`: the last digit is `p − 2`. -/
 theorem carry_one_of_dvd_add_two {n p : ℕ} (hp : 4 ≤ p) (h : p ∣ n + 2) :
     p ≤ 2 * (n % p) := by
   have : n % p = p - 2 := by
@@ -89,9 +89,9 @@ theorem carry_one_of_dvd_add_two {n p : ℕ} (hp : 4 ≤ p) (h : p ∣ n + 2) :
     · rw [Nat.mod_eq_sub_mod h4, Nat.mod_eq_of_lt (by omega)] at h3; omega
   omega
 
-/-- Criterio suficiente. si `(n+1)(n+2)` es libre de cuadrados y cada primo `p` que lo
-divide cumple `p² ∣ C(2n, n)` (p. ej. con dos acarreos, `two_le_factorization_choose`),
-entonces `n` es bueno. -/
+/-- Sufficient criterion: if `(n+1)(n+2)` is squarefree and every prime `p` dividing it
+satisfies `p² ∣ C(2n, n)` (e.g. via two carries, `two_le_factorization_choose`),
+then `n` is good. -/
 theorem good_of_squarefree {n : ℕ} (hsq : Squarefree ((n + 1) * (n + 2)))
     (h : ∀ p, p.Prime → p ∣ (n + 1) * (n + 2) → p ^ 2 ∣ (2 * n).choose n) : Good n := by
   have hC : (2 * n).choose n ≠ 0 := (Nat.choose_pos (by omega)).ne'

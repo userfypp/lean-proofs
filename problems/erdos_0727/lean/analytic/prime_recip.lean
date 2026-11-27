@@ -5,16 +5,16 @@ public import Mathlib.NumberTheory.LSeries.WeakPNT
 public import Mathlib.NumberTheory.AbelSummation
 
 /-!
-# Ecuación (26) sin Mertens
+# Equation (26) without Mertens
 
-`Σ_{X^α < p ≤ X^β} 1/p → log(β/α)` se deduce del teorema del número primo en la forma
-`θ(x) ~ x` (`Chebyshev.isEquivalent_theta_id`, en Mathlib), por sumación de Abel con
-pesos `log p` y la función `1/(t·log t)`:
+`Σ_{X^α < p ≤ X^β} 1/p → log(β/α)` follows from the prime number theorem in the form
+`θ(x) ~ x` (`Chebyshev.isEquivalent_theta_id`, in Mathlib), by Abel summation with
+weights `log p` and the function `1/(t·log t)`:
 
 `Σ_{y < p ≤ z} 1/p = θ(z)/(z log z) − θ(y)/(y log y) + ∫_y^z θ(t)·(1 + log t)/(t log t)² dt`,
 
-y con `θ(t) = (1 + o(1))·t` la integral es `(1 + o(1))·log(log z/log y) + O(1/log y)`.
-Así la hipótesis `MertensSecond` no hace falta para lo que usa la nota.
+and with `θ(t) = (1 + o(1))·t` the integral is `(1 + o(1))·log(log z/log y) + O(1/log y)`.
+So the note does not need the hypothesis `MertensSecond`.
 -/
 
 @[expose] public section

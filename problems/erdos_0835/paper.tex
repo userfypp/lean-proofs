@@ -17,10 +17,10 @@
 
 \begin{abstract}
 Erd\H{o}s asked whether there is some $k>2$ for which the $k$-subsets of
-$\{1,\dots,2k\}$ can be coloured with $k+1$ colours so that every
-$(k+1)$-subset sees all $k+1$ colours; equivalently, whether
+$\{1,\dots,2k\}$ can be colored with $k+1$ colors so that every
+$(k+1)$-subset sees all $k+1$ colors; equivalently, whether
 $\chi(J(2k,k))=k+1$. The open cases are $k\ge 10$ with $k+1$ prime. We
-observe that every colour class of such a colouring is a Steiner system
+observe that every color class of such a coloring is a Steiner system
 $S(k-1,k,2k)$, so that taking derived designs produces a Steiner system
 $S(4,5,k+5)$. Since neither $S(4,5,15)$ nor $S(4,5,17)$ exists, the two
 smallest open cases $k=10$ and $k=12$ are impossible. The reduction has been
@@ -32,9 +32,9 @@ checked in Lean~4.
 \section{The problem}
 
 For $k\ge1$ say that $k$ has \emph{property $P(k)$} if there is a map
-$c$ from the $k$-subsets of $[2k]=\{1,\dots,2k\}$ to a set of $k+1$ colours
+$c$ from the $k$-subsets of $[2k]=\{1,\dots,2k\}$ to a set of $k+1$ colors
 such that, for every $(k+1)$-subset $A\subseteq[2k]$, the $k$-subsets of $A$
-receive all $k+1$ colours. Erd\H{o}s asked whether $P(k)$ holds for some
+receive all $k+1$ colors. Erd\H{o}s asked whether $P(k)$ holds for some
 $k>2$ (Problem \#835 on erdosproblems.com). Two $k$-subsets lie in a common
 $(k+1)$-set exactly when they meet in $k-1$ points, so $P(k)$ says precisely
 that the Johnson graph $J(2k,k)$ has chromatic number $k+1$, its clique
@@ -52,7 +52,7 @@ $\chi(J(24,12))\ge 14$.
 A Steiner system $S(t,K,v)$ is a family of $K$-subsets (blocks) of a
 $v$-set such that every $t$-subset lies in exactly one block.
 
-\section{Colour classes are Steiner systems}
+\section{Color classes are Steiner systems}
 
 \begin{lemma}\label{lem:adjacent}
 Assume $P(k)$, witnessed by $c$. If $S\ne T$ are $k$-subsets with
@@ -61,26 +61,26 @@ $|S\cup T|=k+1$, then $c(S)\ne c(T)$.
 
 \begin{proof}
 The set $A=S\cup T$ has exactly $k+1$ subsets of size $k$, and by $P(k)$
-they receive all $k+1$ colours. Hence $c$ is injective on them, and in
+they receive all $k+1$ colors. Hence $c$ is injective on them, and in
 particular $c(S)\ne c(T)$.
 \end{proof}
 
 \begin{proposition}\label{prop:steiner}
-Assume $P(k)$, witnessed by $c$. For every colour $i$ the class
+Assume $P(k)$, witnessed by $c$. For every color $i$ the class
 $\mathcal C_i=\{S : c(S)=i\}$ is a Steiner system $S(k-1,k,2k)$.
 \end{proposition}
 
 \begin{proof}
 Let $U$ be a $(k-1)$-subset of $[2k]$. The $k$-sets containing $U$ are the
 sets $U\cup\{y\}$ with $y\notin U$, and there are $k+1$ of them. Any two of
-them have union of size $k+1$, so by Lemma~\ref{lem:adjacent} their colours
-are pairwise distinct. Thus these $k+1$ sets carry $k+1$ distinct colours,
+them have union of size $k+1$, so by Lemma~\ref{lem:adjacent} their colors
+are pairwise distinct. Thus these $k+1$ sets carry $k+1$ distinct colors,
 which must be all of them, each exactly once. In particular exactly one
 member of $\mathcal C_i$ contains $U$.
 \end{proof}
 
 Conversely, a partition of the $k$-subsets of $[2k]$ into $k+1$ Steiner
-systems $S(k-1,k,2k)$ (a \emph{large set}) gives a colouring with property
+systems $S(k-1,k,2k)$ (a \emph{large set}) gives a coloring with property
 $P(k)$, by the same argument read backwards. So $P(k)$ is equivalent to the
 existence of a large set of $S(k-1,k,2k)$.
 
@@ -140,18 +140,18 @@ an $S(6,7,25)$. As far as we know, these existence questions are open.
 \section{Computation and formal verification}\label{sec:computation}
 
 We searched for an $S(4,5,15)$ as an exact cover problem, using dancing
-links, after the following normalisations. We may assume that
+links, after the following normalizations. We may assume that
 $\{0,1,2,3,4\}$ is a block. The blocks through $\{0,1,2\}$ other than this
 one pair up the remaining ten points, so we may assume they are
 $\{0,1,2,5,6\},\{0,1,2,7,8\},\dots,\{0,1,2,13,14\}$. The block through
 $\{0,1,3,5\}$ has its fifth point outside $\{0,\dots,6\}$; using the
 symmetries that preserve the previous blocks, we may assume it is $7$. The
 search found no completion. The same program, run with the same
-normalisations, finds the expected systems $S(2,3,7)$, $S(3,4,8)$ and
+normalizations, finds the expected systems $S(2,3,7)$, $S(3,4,8)$ and
 $S(4,5,11)$.
 
 Proposition~\ref{prop:steiner}, Lemma~\ref{lem:derived} and
-Corollary~\ref{cor:chain} are formalised in Lean~4 with Mathlib, with no
+Corollary~\ref{cor:chain} are formalized in Lean~4 with Mathlib, with no
 \texttt{sorry} and no axioms beyond the standard ones. The definition of
 $P(k)$ is copied verbatim from the \texttt{formal-conjectures} repository.
 The two nonexistence results enter only as explicit hypotheses.

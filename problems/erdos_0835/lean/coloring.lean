@@ -7,12 +7,12 @@ public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 public import problems.erdos_0835.lean.steiner
 
 /-!
-# Erdős #835: cada clase de color es un sistema de Steiner
+# Erdős #835: each color class is a Steiner system
 
-Si `Property k` se cumple (con `k ≥ 1`), cada clase de color es un sistema de Steiner
-`S(k-1, k, 2k)`. Dos `k`-conjuntos distintos contenidos en un `(k+1)`-conjunto tienen
-colores distintos; fijados un `(k-1)`-conjunto `U` y un color, los `k+1` conjuntos
-`U ∪ {y}` tienen colores distintos, luego uno exacto tiene el color dado.
+If `Property k` holds (with `k ≥ 1`), each color class is a Steiner system
+`S(k-1, k, 2k)`. Two distinct `k`-sets contained in a `(k+1)`-set have
+distinct colors; given a `(k-1)`-set `U` and a color, the `k+1` sets
+`U ∪ {y}` have distinct colors, so exactly one has the given color.
 -/
 
 @[expose] public section
@@ -21,19 +21,19 @@ namespace Erdos835
 
 open Finset
 
-/-- Propiedad `k` (copiada literalmente de google-deepmind/formal-conjectures). -/
+/-- Property `k` (copied verbatim from google-deepmind/formal-conjectures). -/
 def Property (k : ℕ) : Prop :=
   let K := {s : Finset (Fin (2 * k)) // s.card = k}
   ∃ c : K → Fin (k + 1),
     ∀ A : Finset (Fin (2 * k)), A.card = k + 1 →
       (Finset.image c {s : K | s.val ⊂ A}) = (Finset.univ : Finset (Fin (k+1)))
 
-/-- Extiende el coloreado a todos los subconjuntos (color `0` fuera de los `k`-conjuntos). -/
+/-- Extends the coloring to all subsets (color `0` outside the `k`-sets). -/
 noncomputable def colExt {k : ℕ} (c : {s : Finset (Fin (2 * k)) // s.card = k} → Fin (k + 1))
     (s : Finset (Fin (2 * k))) : Fin (k + 1) :=
   open Classical in if h : s.card = k then c ⟨s, h⟩ else 0
 
-/-- Dos `k`-conjuntos distintos dentro de un `(k+1)`-conjunto tienen colores distintos. -/
+/-- Two distinct `k`-sets inside a `(k+1)`-set have distinct colors. -/
 theorem colExt_ne {k : ℕ}
     {c : {s : Finset (Fin (2 * k)) // s.card = k} → Fin (k + 1)}
     (hc : ∀ A : Finset (Fin (2 * k)), A.card = k + 1 →
@@ -76,7 +76,7 @@ theorem colExt_ne {k : ℕ}
   have := hinj (Finset.mem_coe.2 mS) (Finset.mem_coe.2 mT) (by simpa [colExt, hS, hT] using heq)
   exact hne (congrArg Subtype.val this)
 
-/-- Cada clase de color de `Property k` (con `k ≥ 1`) es un sistema de Steiner `S(k-1, k, 2k)`. -/
+/-- Each color class of `Property k` (with `k ≥ 1`) is a Steiner system `S(k-1, k, 2k)`. -/
 theorem steiner_of_property_aux {k : ℕ} (hk : 1 ≤ k) (h : Property k) :
     SteinerExists (k - 1) k (2 * k) := by
   classical
@@ -99,14 +99,14 @@ theorem steiner_of_property_aux {k : ℕ} (hk : 1 ≤ k) (h : Property k) :
       rw [this, Finset.card_insert_of_notMem, Finset.card_insert_of_notMem hy', hU]
       · omega
       · simp only [Finset.mem_insert, not_or]; exact ⟨hyy, hy⟩
-  -- las clases de color
+  -- the color classes
   have key : ∀ (i : Fin (k + 1)),
       IsSteiner (Finset.univ.filter (fun s : Finset (Fin (2 * k)) => s.card = k ∧ colExt c s = i))
         (k - 1) k := by
     intro i
     refine ⟨fun B hB => (Finset.mem_filter.1 hB).2.1, ?_⟩
     intro U hU
-    -- cualquier bloque que contiene a U es `insert y U`
+    -- any block containing U is `insert y U`
     have hblock : ∀ B : Finset (Fin (2 * k)), B.card = k → U ⊆ B →
         ∃ y, y ∉ U ∧ insert y U = B := by
       intro B hB hUB

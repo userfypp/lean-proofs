@@ -1,4 +1,4 @@
-// Busca n <= N con (n+1)^2 (n+2)^2 | C(2n,n), usando Kummer: v_p(C(2n,n)) = #{i>=1 : 2*(n mod p^i) >= p^i}.
+// Finds n <= N with (n+1)^2 (n+2)^2 | C(2n,n), using Kummer: v_p(C(2n,n)) = #{i>=1 : 2*(n mod p^i) >= p^i}.
 #include <stdio.h>
 #include <stdlib.h>
 #include <stdint.h>

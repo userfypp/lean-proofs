@@ -7,23 +7,23 @@ public import problems.erdos_0727.lean.large_primes
 public import problems.erdos_0727.lean.bands
 
 /-!
-# Sección 10 de la nota: ensamblaje
+# Section 10 of the note: assembly
 
-Si `t` es malo, hay un primo `p ∣ (n+1)(n+2)` con `v_p(C(2n, n)) < 2·v_p((n+1)(n+2))`.
-Según `p`:
+If `t` is bad, there is a prime `p ∣ (n+1)(n+2)` with `v_p(C(2n, n)) < 2·v_p((n+1)(n+2))`.
+By `p`:
 
-1. `p ≤ P`: lema 1 (`fixed_prime_bad_density`), un `o(T)` por primo.
-2. `p > P` y `p² ∣ (n+1)(n+2)`: `card_sq_dvd_le`, coste `4/P`.
-3. `p > P` y `v_p = 1`, así que `v_p(C) < 2`:
-   * `p ≤ T^δ`: lema 2 (`small_primes_bad`), coste `ε(δ)`;
-   * `T^δ < p ≤ T^(1/2+η)`: bandas `J = 4, …, J_max` (`card_bad_band_le`) y sus bordes
-     (`card_divisible_range_le`), coste `≤ 4·Σ_J 2^(1−J)·log((J+1)/J) + O(η)`;
-   * `p > T^(1/2+η)`: solo puede fallar el factor `6t + 5` (`large_primes_good_shift`),
-     con coste `½·log((2/3−η)/(1/2+η)) + log(1/(2/3−η)) → ½·log 3`
+1. `p ≤ P`: Lemma 1 (`fixed_prime_bad_density`), an `o(T)` per prime.
+2. `p > P` and `p² ∣ (n+1)(n+2)`: `card_sq_dvd_le`, cost `4/P`.
+3. `p > P` and `v_p = 1`, so `v_p(C) < 2`:
+   * `p ≤ T^δ`: Lemma 2 (`small_primes_bad`), cost `ε(δ)`;
+   * `T^δ < p ≤ T^(1/2+η)`: bands `J = 4, …, J_max` (`card_bad_band_le`) and their edges
+     (`card_divisible_range_le`), cost `≤ 4·Σ_J 2^(1−J)·log((J+1)/J) + O(η)`;
+   * `p > T^(1/2+η)`: only the factor `6t + 5` can fail (`large_primes_good_shift`),
+     with cost `½·log((2/3−η)/(1/2+η)) + log(1/(2/3−η)) → ½·log 3`
      (`card_bad_middle_le`, `card_bad_top_le`).
 
-Total: `1 − ρ + ε`, así que hay al menos `(ρ − ε)·T` valores buenos en `[T, 2T]`.
-El orden de elección es el de la nota: `P`, luego `δ`, luego `J_max`, luego `η`.
+Total: `1 − ρ + ε`, so there are at least `(ρ − ε)·T` good values in `[T, 2T]`.
+The order of choice is that of the note: `P`, then `δ`, then `J_max`, then `η`.
 -/
 
 @[expose] public section
@@ -32,7 +32,7 @@ namespace Erdos727
 
 open Finset Filter Real
 
-/-! ### Conjuntos de `t` malos, por tipo de primo -/
+/-! ### Sets of bad `t`, by type of prime -/
 
 open Classical in
 private noncomputable def sFix (T p : ℕ) : Finset ℕ := (Icc T (2 * T)).filter fun t =>
@@ -67,7 +67,7 @@ open Classical in
 private noncomputable def sTop (T : ℕ) (η : ℝ) : Finset ℕ := (Icc T (2 * T)).filter fun t =>
   ∃ p : ℕ, p.Prime ∧ (T : ℝ) ^ (2 / 3 - η) < p ∧ p ∣ 6 * t + 5
 
-/-! ### Cobertura de exponentes -/
+/-! ### Coverage of exponents -/
 
 private lemma coverExp (η x : ℝ) : ∀ n : ℕ, 2 / ((n : ℝ) + 5) + η < x → x ≤ 1 / 2 + η →
     ∃ j : ℕ, j ≤ n ∧
@@ -99,7 +99,7 @@ private lemma coverExp (η x : ℝ) : ∀ n : ℕ, 2 / ((n : ℝ) + 5) + η < x 
       · exact Or.inl ⟨h1, h'⟩
       · exact Or.inr ⟨lt_of_not_ge h', h⟩
 
-/-! ### Inclusión del conjunto malo en la unión -/
+/-! ### The bad set is contained in the union -/
 
 open Classical in
 private lemma badSubset {T P n : ℕ} {δ η : ℝ} (hT : 2 ≤ T) (hP : 7 ≤ P)
@@ -214,7 +214,7 @@ private lemma badCardLe {T P n : ℕ} {δ η : ℝ} (hT : 2 ≤ T) (hP : 7 ≤ P
   refine (card_union_le _ _).trans (add_le_add ?_ le_rfl)
   exact card_biUnion_le
 
-/-! ### Aritmética de constantes -/
+/-! ### Arithmetic of constants -/
 
 private lemma bandTermLe (j : ℕ) {η : ℝ} (hη : 0 < η)
     (hηJ : 2 / (((j + 4 : ℕ) : ℝ) + 1) + η < 2 / ((j + 4 : ℕ) : ℝ) - η) :
@@ -285,7 +285,7 @@ private lemma rhoTermNonneg (j : ℕ) : 0 ≤ rhoTerm j := by
   rw [le_div_iff₀ (by positivity)]
   linarith
 
-/-! ### Cota de unión -/
+/-! ### Union bound -/
 
 open Classical in
 private lemma badDensityLe {P n : ℕ} {δ η ε₀ ε₁ : ℝ} (hP : 7 ≤ P)
@@ -475,7 +475,7 @@ theorem densityClaim : DensityClaim := by
   have := rho_pos
   nlinarith
 
-/-- Erdős #727 para `k = 2`: hay infinitos n con ((n+2)!)² ∣ (2n)!. -/
+/-- Erdős #727 for `k = 2`: there are infinitely many n with ((n+2)!)² ∣ (2n)!. -/
 theorem statement : Statement := statement_of_densityClaim densityClaim
 
 end Erdos727

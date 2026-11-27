@@ -1,132 +1,72 @@
-# Erdős #727, caso k = 2
+# Erdős #727
 
-¿Hay infinitos `n` con `((n+2)!)² ∣ (2n)!`?
+Let k ≥ 2. Are there infinitely many n with ((n+k)!)² ∣ (2n)!? The question is open for every k.
 
-Estado a 27-11-2026: abierto según la base de datos de Tao. Hay una prueba candidata,
-hecha con ChatGPT y sin revisar, en
-[Rexyysilent/erdos-727-k2-candidate](https://github.com/Rexyysilent/erdos-727-k2-candidate)
-(septiembre de 2026). Afirma que al menos un 25,9 % de los `t` hacen bueno a
-`n = 6t² + 11t + 3`.
+**Status: partial.** The case k = 2 is proved in Lean, with no `sorry` and only the standard axioms. Nobody independent has reviewed it yet.
 
-Este repositorio formaliza ese argumento en Lean 4 con Mathlib, sin `sorry` y sin
-hipótesis: `Proofs.Erdos727.statement` demuestra que hay infinitos `n` buenos, y
-`erdos_727_k_2` (en `formalConjectures.lean`) demuestra el enunciado de
-formal-conjectures copiado literalmente (solo cambia el namespace). Ambos dependen solo de los axiomas estándar
-`propext`, `Classical.choice` y `Quot.sound`. Si la compilación es correcta, el caso
-k = 2 queda resuelto. Antes de anunciarlo conviene que alguien independiente compile
-el repositorio desde cero y lea los enunciados de `statement.lean` y
-`formalConjectures.lean`, que son lo único que hay que creerse. El CI compila todo y
-comprueba los axiomas con `scripts/axioms.lean`.
+## Result
 
-La demostración completa en lenguaje matemático, con la referencia al teorema de Lean
-de cada paso, está en [proof.md](proof.md). La versión en inglés, en forma de artículo,
-está en [paper/erdos727.pdf](paper/erdos727.pdf).
+`Erdos727.statement` says that infinitely many n satisfy ((n+2)!)² ∣ (2n)!. `Erdos727.erdos_727_k_2` is the formal-conjectures statement, copied verbatim and derived from it. These two statements, in `lean/statement.lean` and `lean/formal_conjectures.lean`, are all you have to trust.
 
-## Reducción
+The proof formalizes the candidate argument of [Rexyysilent/erdos-727-k2-candidate](https://github.com/Rexyysilent/erdos-727-k2-candidate) (September 2026). That note claims that n = 6t² + 11t + 3 works for at least 25.9% of t. [paper.pdf](paper.pdf) gives the full proof.
 
-`((n+2)!)² = ((n+1)(n+2))²·(n!)²`, así que la condición equivale a
-`((n+1)(n+2))² ∣ C(2n, n)`. Por Kummer, `v_p(C(2n, n))` es el número de acarreos al
-sumar `n + n` en base `p`. Si `p` divide a `n+1` (o a `n+2` con `p ≥ 5`), el primer
-acarreo es automático y hace falta un segundo. Si `p² > 2n` solo cabe un acarreo, luego
-todo primo de `(n+1)(n+2)` cumple `p² ≤ 2n`.
+## Idea
 
-## El argumento candidato
+Since ((n+2)!)² = ((n+1)(n+2))²·(n!)², the condition is ((n+1)(n+2))² ∣ C(2n, n). By Kummer's theorem, v_p(C(2n, n)) is the number of carries when n + n is added in base p. A prime p dividing n+1, or n+2 with p ≥ 5, gives one carry for free and needs a second one.
 
-Con `n = F(t) = 6t² + 11t + 3` se tiene `n+1 = (2t+1)(3t+4)` y `n+2 = (t+1)(6t+5)`.
-Si un primo grande `p` divide a uno de los cuatro factores con cofactor `a` pequeño,
-`{n/p²}` es casi constante: cerca de 1/2, 2/3 o 1 para `2t+1`, `3t+4` y `t+1` (hay
-segundo acarreo) y cerca de 1/6 para `6t+5` (no lo hay). El resto es análisis:
+For n = 6t² + 11t + 3 we have n+1 = (2t+1)(3t+4) and n+2 = (t+1)(6t+5). Four kinds of primes need different arguments:
 
-1. Primos fijos: casi todo `t` da muchos acarreos (lema 1, Hensel y conteo de cifras).
-2. Primos pequeños que crecen con `X`: contribución despreciable (lema 2).
-3. Primos medianos: las cifras `{n/p^j}` se equidistribuyen (lema 3, sumas de Weyl con el
-   test de la segunda derivada de van der Corput). Probabilidad de fallo `2^(1−J)`.
-4. Primos grandes de `6t+5`: se cuentan con Mertens; cuestan `½·log 3`.
+1. Fixed primes: almost every t gives enough carries (Lemma 1, by Hensel lifting and counting digits).
+2. Small primes that grow with t contribute almost nothing (Lemma 2).
+3. Medium primes: the digits of n in base p are equidistributed (Lemma 3, via Weyl sums and van der Corput's second-derivative test).
+4. Large primes dividing 6t+5: counted with prime sums; they cost ½·log 3.
 
-Por cota de unión, fallan como mucho `½·log 3 + 4·Σ_{J≥4} 2^(1−J)·log((J+1)/J) ≈ 0,741`.
+A union bound shows that at most ½·log 3 + 4·Σ_{J≥4} 2^(1−J)·log((J+1)/J) ≈ 0.741 of the t fail.
 
-## Datos
+The formal proof differs from the note in three harmless ways. Its van der Corput bound loses a factor √log. Prime ranges are written in T rather than X ≍ 6T. Equation (26) comes from the prime number theorem instead of Mertens.
 
-Programa en C (`scripts/erdos727/search727.c`) validado contra OEIS A389396.
+## Lean files
 
-| x | n ≤ x buenos | proporción |
-|---:|---:|---:|
-| 10³ | 3 | 0,30 % |
-| 10⁴ | 55 | 0,55 % |
-| 10⁵ | 913 | 0,91 % |
-| 10⁶ | 11 205 | 1,12 % |
-| 10⁷ | 126 468 | 1,26 % |
-| 10⁸ | 1 364 676 | 1,36 % |
-
-Proporción de `t` buenos en la familia (`scripts/erdos727/family727.c`):
-
-| t | proporción |
-|---|---:|
-| [0, 10³) | 0,120 |
-| [10³, 2·10³) | 0,159 |
-| [10⁴, 2·10⁴) | 0,188 |
-| [10⁵, 2·10⁵) | 0,217 |
-| [10⁶, 10⁶ + 10⁵) | 0,231 |
-| [10⁷, 10⁷ + 10⁵) | 0,247 |
-| [10⁸, 10⁸ + 2·10⁴) | 0,254 |
-
-Sube despacio hacia 0,259, como cabe esperar de una cota asintótica con errores
-logarítmicos.
-
-## Formalización
-
-| Herramienta | Dónde |
+| File | Contents |
 |---|---|
-| Kummer (`Nat.factorization_choose`) | Mathlib |
-| θ(x) ~ x (PNT) y sumación de Abel | Mathlib |
-| Σ 1/p en rangos `X^α < p ≤ X^β` | aquí, desde el PNT (`primeRecip.lean`) |
-| Van der Corput, segunda derivada | aquí, versión con pérdida de √log |
-| Weyl / Erdős–Turán para equidistribución | aquí, la cota superior en cajas |
+| `statement.lean` | the statement, and its reduction to C(2n, n) |
+| `kummer.lean` | carries, p² ≤ 2n, the squarefree criterion |
+| `family.lean` | n = F(t) and its four factors |
+| `rho.lean` | the constant ρ and ρ > 0 |
+| `density.lean` | a density bound implies the statement |
+| `digits.lean` | Lemma 3: equidistribution of digits |
+| `fixed_primes.lean` | Lemma 1: fixed primes |
+| `small_primes.lean` | Lemma 2: small primes that grow with T |
+| `large_primes.lean` | primes above √T |
+| `bands.lean` | squares and the bands J ≥ 4 |
+| `main.lean` | the assembly: the density bound and the statement |
+| `formal_conjectures.lean` | the formal-conjectures statement |
+| `analytic/` | prime sums from θ(x) ~ x, Weyl differencing, van der Corput, counting in boxes |
 
-```
-proofs/erdos727/
-  statement.lean          Good, Statement, reducción a C(2n, n), casos 208 y 458
-  kummer.lean             acarreos, p² ≤ 2n, criterio libre de cuadrados
-  family.lean             F(t) y los cuatro factores
-  rho.lean                la constante ρ y ρ > 0
-  density.lean            DensityClaim → Statement
-  analytic/
-    mertens.lean          primeRecipSum; MertensSecond (ya no se usa)
-    primeRecip.lean       ecuación (26) desde θ(x) ~ x
-    vanDerCorput.lean     e(x) y cota trivial
-    weylSum.lean          suma geométrica, diferenciación de Weyl, cota cuadrática
-    boxCount.lean         mayorante trigonométrico y conteo en cajas
-    primeSums.lean        π(x) = o(x) y sumas de T/p sobre rangos de primos
-  digits.lean             lema 3: equidistribución de las cifras, ecuación (22)
-  fixedPrimes.lean        lema 1: primos fijos
-  smallPrimes.lean        lema 2: primos pequeños que crecen con T
-  largePrimes.lean        sección 8: primos por encima de √T
-  bands.lean              secciones 5 y 9: cuadrados y bandas J ≥ 4
-  main.lean               sección 10: DensityClaim y statement
-  formalConjectures.lean  el enunciado de formal-conjectures
-```
+## Numbers
 
-Diferencias con la nota: la cota de van der Corput pierde un factor √log, que no
-afecta; los rangos de primos se escriben con `T` en vez de `X ≍ 6T`; y la ecuación (26)
-sale del PNT en lugar de Mertens.
+`scripts/search.c` counts good n ≤ x and matches OEIS A389396:
 
-Comprobar los axiomas:
+| x | 10³ | 10⁴ | 10⁵ | 10⁶ | 10⁷ | 10⁸ |
+|---|---:|---:|---:|---:|---:|---:|
+| good n ≤ x | 3 | 55 | 913 | 11 205 | 126 468 | 1 364 676 |
 
-```bash
-echo 'import proofs
-#print axioms Proofs.Erdos727.erdos_727_k_2' > /tmp/ax.lean && lake env lean /tmp/ax.lean
-```
+`scripts/family.c` gives the share of good t in the family. It climbs slowly toward 0.259, as you would expect from an asymptotic bound with logarithmic error terms:
 
-Compilar y buscar ejemplos:
+| t in | share |
+|---|---:|
+| [0, 10³) | 0.120 |
+| [10³, 2·10³) | 0.159 |
+| [10⁴, 2·10⁴) | 0.188 |
+| [10⁵, 2·10⁵) | 0.217 |
+| [10⁶, 10⁶ + 10⁵) | 0.231 |
+| [10⁷, 10⁷ + 10⁵) | 0.247 |
+| [10⁸, 10⁸ + 2·10⁴) | 0.254 |
 
 ```bash
-lake build
+cc -O2 -o search scripts/search.c && ./search 1000000
 ```
 
 ```bash
-cc -O2 -o search727 scripts/erdos727/search727.c && ./search727 1000000
-```
-
-```bash
-cc -O2 -o family727 scripts/erdos727/family727.c && ./family727 100000 200000
+cc -O2 -o family scripts/family.c && ./family 100000 200000
 ```
