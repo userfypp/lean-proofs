@@ -1,0 +1,167 @@
+\documentclass[11pt]{amsart}
+\usepackage{amssymb}
+\usepackage[margin=1.2in]{geometry}
+\usepackage[hidelinks]{hyperref}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\title{Erd\H{o}s Problem \#835: the cases $k=10$ and $k=12$}
+\date{\today}
+
+\begin{document}
+
+\begin{abstract}
+Erd\H{o}s asked whether there is some $k>2$ for which the $k$-subsets of
+$\{1,\dots,2k\}$ can be coloured with $k+1$ colours so that every
+$(k+1)$-subset sees all $k+1$ colours; equivalently, whether
+$\chi(J(2k,k))=k+1$. The open cases are $k\ge 10$ with $k+1$ prime. We
+observe that every colour class of such a colouring is a Steiner system
+$S(k-1,k,2k)$, so that taking derived designs produces a Steiner system
+$S(4,5,k+5)$. Since neither $S(4,5,15)$ nor $S(4,5,17)$ exists, the two
+smallest open cases $k=10$ and $k=12$ are impossible. The reduction has been
+checked in Lean~4.
+\end{abstract}
+
+\maketitle
+
+\section{The problem}
+
+For $k\ge1$ say that $k$ has \emph{property $P(k)$} if there is a map
+$c$ from the $k$-subsets of $[2k]=\{1,\dots,2k\}$ to a set of $k+1$ colours
+such that, for every $(k+1)$-subset $A\subseteq[2k]$, the $k$-subsets of $A$
+receive all $k+1$ colours. Erd\H{o}s asked whether $P(k)$ holds for some
+$k>2$ (Problem \#835 on erdosproblems.com). Two $k$-subsets lie in a common
+$(k+1)$-set exactly when they meet in $k-1$ points, so $P(k)$ says precisely
+that the Johnson graph $J(2k,k)$ has chromatic number $k+1$, its clique
+number.
+
+It is known that $P(k)$ fails for $3\le k\le 9$, for every odd $k$, and, by a
+result of Ma and Tang, whenever $k+1$ is composite. The remaining cases are
+$k\ge 10$ with $k+1$ prime, the first two being $k=10$ and $k=12$.
+
+\begin{theorem}\label{thm:main}
+$P(10)$ and $P(12)$ are false. Equivalently, $\chi(J(20,10))\ge 12$ and
+$\chi(J(24,12))\ge 14$.
+\end{theorem}
+
+A Steiner system $S(t,K,v)$ is a family of $K$-subsets (blocks) of a
+$v$-set such that every $t$-subset lies in exactly one block.
+
+\section{Colour classes are Steiner systems}
+
+\begin{lemma}\label{lem:adjacent}
+Assume $P(k)$, witnessed by $c$. If $S\ne T$ are $k$-subsets with
+$|S\cup T|=k+1$, then $c(S)\ne c(T)$.
+\end{lemma}
+
+\begin{proof}
+The set $A=S\cup T$ has exactly $k+1$ subsets of size $k$, and by $P(k)$
+they receive all $k+1$ colours. Hence $c$ is injective on them, and in
+particular $c(S)\ne c(T)$.
+\end{proof}
+
+\begin{proposition}\label{prop:steiner}
+Assume $P(k)$, witnessed by $c$. For every colour $i$ the class
+$\mathcal C_i=\{S : c(S)=i\}$ is a Steiner system $S(k-1,k,2k)$.
+\end{proposition}
+
+\begin{proof}
+Let $U$ be a $(k-1)$-subset of $[2k]$. The $k$-sets containing $U$ are the
+sets $U\cup\{y\}$ with $y\notin U$, and there are $k+1$ of them. Any two of
+them have union of size $k+1$, so by Lemma~\ref{lem:adjacent} their colours
+are pairwise distinct. Thus these $k+1$ sets carry $k+1$ distinct colours,
+which must be all of them, each exactly once. In particular exactly one
+member of $\mathcal C_i$ contains $U$.
+\end{proof}
+
+Conversely, a partition of the $k$-subsets of $[2k]$ into $k+1$ Steiner
+systems $S(k-1,k,2k)$ (a \emph{large set}) gives a colouring with property
+$P(k)$, by the same argument read backwards. So $P(k)$ is equivalent to the
+existence of a large set of $S(k-1,k,2k)$.
+
+\section{Derived designs}
+
+\begin{lemma}\label{lem:derived}
+If an $S(t+1,K+1,v+1)$ exists, then so does an $S(t,K,v)$.
+\end{lemma}
+
+\begin{proof}
+Fix a point $x$ and keep the blocks through $x$, with $x$ removed. A
+$t$-set $T$ avoiding $x$ lies in such a derived block $B\setminus\{x\}$ if
+and only if $T\cup\{x\}\subseteq B$, and $T\cup\{x\}$ lies in exactly one
+block.
+\end{proof}
+
+\begin{corollary}\label{cor:chain}
+If $P(k)$ holds and $0\le t\le k-1$, then a Steiner system
+$S(t,t+1,k+1+t)$ exists.
+\end{corollary}
+
+\begin{proof}
+Start from the system $S(k-1,k,2k)$ given by
+Proposition~\ref{prop:steiner} and apply Lemma~\ref{lem:derived}
+$k-1-t$ times.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Take $t=4$ in Corollary~\ref{cor:chain}. Property $P(10)$ would give an
+$S(4,5,15)$ and $P(12)$ an $S(4,5,17)$. Neither exists. The nonexistence of
+$S(4,5,17)$ is a theorem of \"Osterg\aa rd and Pottonen~\cite{OP}. The
+nonexistence of $S(4,5,15)$ is classical, and we confirmed it with an
+independent exhaustive search (Section~\ref{sec:computation}).
+\end{proof}
+
+\section{Remarks}
+
+\begin{remark}
+The divisibility conditions for an $S(k-1,k,2k)$ read
+$\binom{k+j}{j}\big/(k+1)\in\mathbb Z$ for $1\le j\le k$, and these hold if
+and only if $k+1$ is prime. Together with Proposition~\ref{prop:steiner}
+this gives another proof that $P(k)$ fails when $k+1$ is composite.
+\end{remark}
+
+\begin{remark}
+Deriving a large set gives a large set again. For $k=4$, deriving twice
+produces a large set of Steiner triple systems of order $7$, which does not
+exist; this is another proof that $P(4)$ fails.
+\end{remark}
+
+\begin{remark}
+The method stops at $k=16$, which would need an $S(4,5,21)$, and at $k=18$,
+where $S(4,5,23)$ and $S(5,6,24)$ both exist and one would need to rule out
+an $S(6,7,25)$. As far as we know, these existence questions are open.
+\end{remark}
+
+\section{Computation and formal verification}\label{sec:computation}
+
+We searched for an $S(4,5,15)$ as an exact cover problem, using dancing
+links, after the following normalisations. We may assume that
+$\{0,1,2,3,4\}$ is a block. The blocks through $\{0,1,2\}$ other than this
+one pair up the remaining ten points, so we may assume they are
+$\{0,1,2,5,6\},\{0,1,2,7,8\},\dots,\{0,1,2,13,14\}$. The block through
+$\{0,1,3,5\}$ has its fifth point outside $\{0,\dots,6\}$; using the
+symmetries that preserve the previous blocks, we may assume it is $7$. The
+search found no completion. The same program, run with the same
+normalisations, finds the expected systems $S(2,3,7)$, $S(3,4,8)$ and
+$S(4,5,11)$.
+
+Proposition~\ref{prop:steiner}, Lemma~\ref{lem:derived} and
+Corollary~\ref{cor:chain} are formalised in Lean~4 with Mathlib, with no
+\texttt{sorry} and no axioms beyond the standard ones. The definition of
+$P(k)$ is copied verbatim from the \texttt{formal-conjectures} repository.
+The two nonexistence results enter only as explicit hypotheses.
+
+\begin{thebibliography}{9}
+\bibitem{OP} P.~R.~J.~\"Osterg\aa rd and O.~Pottonen, \emph{There exists no
+Steiner system $S(4,5,17)$}, J. Combin. Theory Ser. A \textbf{115} (2008),
+1570--1573.
+\bibitem{MT} J.~Ma and Q.~Tang, \emph{A note on Erd\H{o}s Problem \#835},
+preprint.
+\end{thebibliography}
+
+\end{document}

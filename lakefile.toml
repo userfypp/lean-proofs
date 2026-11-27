@@ -1,8 +1,9 @@
 name = "lean-proofs"
-defaultTargets = ["proofs"]
+defaultTargets = ["problems"]
 
 [[lean_lib]]
-name = "proofs"
+name = "problems"
+globs = ["problems.+"]
 
 [[require]]
 name = "mathlib"
