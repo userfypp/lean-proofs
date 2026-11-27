@@ -17,5 +17,5 @@ int main(int argc,char**argv){
     int ok=1;for(int i=0;i<k&&ok;i++)if(vchoose(n,ps[i])<2*es[i])ok=0;
     good+=ok;tot++;
   }
-  printf("t en [%llu,%llu): %llu/%llu = %.4f\n",(unsigned long long)T1,(unsigned long long)T2,(unsigned long long)good,(unsigned long long)tot,(double)good/tot);
+  printf("t in [%llu,%llu): %llu/%llu = %.4f\n",(unsigned long long)T1,(unsigned long long)T2,(unsigned long long)good,(unsigned long long)tot,(double)good/tot);
 }

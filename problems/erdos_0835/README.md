@@ -8,11 +8,11 @@ It was known to fail for 3 ≤ k ≤ 9, for every odd k, and, by Ma and Tang, wh
 
 ## Proof
 
-Two k-sets that share k−1 points lie in one (k+1)-set, so they get different colors. Now fix a (k−1)-set U. The k+1 sets U ∪ {y} pairwise share U, so they take all k+1 colors, each exactly once. Every color class is therefore a Steiner system S(k−1, k, 2k). Taking derived designs k−5 times leaves an S(4, 5, k+5). No S(4, 5, 15) exists, and no S(4, 5, 17) either (Östergård and Pottonen, 2008). That rules out k = 10 and k = 12. [paper.tex](paper.tex) has the details.
+Two k-sets that share k−1 points lie in one (k+1)-set, so they get different colors. Now fix a (k−1)-set U. The k+1 sets U ∪ {y} pairwise share U, so they take all k+1 colors, each exactly once. Every color class is therefore a Steiner system S(k−1, k, 2k). Taking derived designs k−5 times leaves an S(4, 5, k+5). No S(4, 5, 15) exists (Mendelsohn and Hung, 1972), and no S(4, 5, 17) either (Östergård and Pottonen, 2008). That rules out k = 10 and k = 12. [paper.tex](paper.tex) has the details.
 
-The method stops there: k = 16 would need to rule out an S(4, 5, 21), and k = 18 an S(6, 7, 25). Nobody knows whether those exist.
+The method stops there: k = 16 would need to rule out an S(4, 5, 21), and k = 18 an S(6, 7, 25). Nobody knows whether those exist. For any k ≥ 7 the same chain would also give an S(6, 7, k+7), and no Steiner system with t ≥ 6 has ever been constructed explicitly.
 
-This was worked out without reading the erdosproblems.com forum, so the forum may already have it.
+The same two cases were found independently, a day earlier, in [formal-conjectures pull request #8338](https://github.com/google-deepmind/formal-conjectures/pull/8338) (26 November 2026).
 
 ## Lean
 
