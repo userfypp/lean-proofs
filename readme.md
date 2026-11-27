@@ -8,6 +8,7 @@ Demostraciones en Lean 4 con Mathlib de problemas de Erdős.
 | #261 (iii) | Reducción propia a una sucesión entera; sin demostración | [notas de trabajo](docs/erdos261/notes.md) |
 | #203 | Recubrimiento 2D estudiado; descartado | [notas de trabajo](docs/erdos203/notes.md) |
 | #686 (cuadrados) | Búsqueda sin soluciones para 4, 25, 49 | [notas de #261, §4](docs/erdos261/notes.md) |
+| #195 | Búsqueda de permutación sin 4-PA monótonas; descartado | [notas de trabajo](docs/erdos195/notes.md) |
 
 ## Estructura
 
