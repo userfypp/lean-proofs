@@ -18,3 +18,6 @@ public import proofs.erdos727.bands
 public import proofs.erdos727.analytic.primeRecip
 public import proofs.erdos727.main
 public import proofs.erdos727.formalConjectures
+public import proofs.erdos835.steiner
+public import proofs.erdos835.coloring
+public import proofs.erdos835.main

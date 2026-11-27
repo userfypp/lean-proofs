@@ -15,4 +15,4 @@ jobs:
       - name: Check axioms
         run: |
           lake env lean scripts/axioms.lean | tee axioms.txt
-          test "$(grep -c 'depends on axioms: \[propext, Classical.choice, Quot.sound\]$' axioms.txt)" -eq 2
+          test "$(grep -c 'depends on axioms: \[propext, Classical.choice, Quot.sound\]$' axioms.txt)" -eq 5

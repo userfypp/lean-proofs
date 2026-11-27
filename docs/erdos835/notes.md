@@ -2,7 +2,7 @@
 
 **Enunciado.** ¿Existe k > 2 tal que los k-subconjuntos de {1,…,2k} admiten una coloración con k+1 colores en la que todo (k+1)-subconjunto ve los k+1 colores? Equivale a χ(J(2k,k)) = k+1.
 
-**Estado: descartado, sin resultado nuevo.**
+**Estado: resultado parcial. P(10) y P(12) son falsas; ver [proof.md](proof.md).** Las notas siguientes son del primer intento.
 
 ## Reducción (propia)
 
