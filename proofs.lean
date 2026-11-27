@@ -16,3 +16,4 @@ public import proofs.erdos727.analytic.primeSums
 public import proofs.erdos727.largePrimes
 public import proofs.erdos727.bands
 public import proofs.erdos727.analytic.primeRecip
+public import proofs.erdos727.main
