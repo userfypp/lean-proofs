@@ -1,0 +1,1015 @@
+\documentclass[11pt]{amsart}
+
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{alltt}
+\usepackage{array}
+\usepackage[margin=1.15in]{geometry}
+\usepackage[hidelinks]{hyperref}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\numberwithin{equation}{section}
+
+\newcommand{\e}{\mathrm{e}}
+\newcommand{\fr}[1]{\{#1\}}
+\newcommand{\nint}[1]{\lVert #1\rVert}
+\newcommand{\carr}{\operatorname{carr}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\lean}[1]{\texttt{#1}}
+
+\title[On Erd\H{o}s Problem \#727]{Infinitely many $n$ with $((n+2)!)^2 \mid (2n)!$}
+
+% \author{...}
+
+\date{27 November 2026}
+
+\begin{document}
+
+\begin{abstract}
+We show that there are infinitely many positive integers $n$ such that $((n+2)!)^2$
+divides $(2n)!$, which settles the case $k=2$ of Erd\H{o}s Problem \#727. More
+precisely, let $F(t)=6t^2+11t+3$. For every $\varepsilon>0$ and every sufficiently large
+integer $T$, at least $(\rho-\varepsilon)T$ integers $t\in[T,2T]$ are such that $n=F(t)$
+has this property, where $\rho=0.2592\ldots$ is an explicit constant. The proof combines Kummer's theorem on
+carries with an equidistribution result for the base-$p$ digits of $F(t)$, proved with
+Weyl sums, and with the prime number theorem. It follows an unreviewed argument
+posted online in September 2026, and every step has been checked in the Lean~4 proof assistant with
+the Mathlib library.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction}
+
+Erd\H{o}s asked whether, for every fixed $k\ge 2$, there are infinitely many $n$ such
+that
+\begin{equation}\label{eq:problem}
+  \bigl((n+k)!\bigr)^2 \mid (2n)!.
+\end{equation}
+The question is Problem \#727 in Bloom's database~\cite{Blo}. The case $k=1$ was settled
+by Balakran, and the problem has been listed as open even for $k=2$ (see~\cite{Blo,FC}).
+Since $(2n)!=\binom{2n}{n}(n!)^2$, condition~\eqref{eq:problem} is equivalent to
+\[
+  \bigl((n+1)(n+2)\cdots(n+k)\bigr)^2 \mid \binom{2n}{n},
+\]
+so the problem belongs to the study of the prime factors of the central binomial
+coefficient, which goes back at least to Erd\H{o}s, Graham, Ruzsa and
+Straus~\cite{EGRS}. See Pomerance~\cite{Pom} and Ford and Konyagin~\cite{FK} for the
+divisibility of $\binom{2n}{n}$ by $n+k$ and by powers of $n$, and
+Sothanaphan~\cite{Sot} for a recent resolution of the neighbouring Problem \#728.
+
+For $k=2$ the condition is restrictive. If a prime $p$ divides $(n+1)(n+2)$ and
+$p^2>2n$, then $p$ divides $\binom{2n}{n}$ at most once, so~\eqref{eq:problem} fails. In
+particular $n+1$ and $n+2$ must both be free of prime factors larger than $\sqrt{2n}$.
+The smallest example is $n=208$, with $209=11\cdot 19$ and $210=2\cdot3\cdot5\cdot7$.
+Examples are nevertheless plentiful: there are $1\,364\,676$ of them up to $10^8$.
+
+\begin{theorem}\label{thm:main}
+There are infinitely many positive integers $n$ such that $((n+2)!)^2$ divides $(2n)!$.
+\end{theorem}
+
+Theorem~\ref{thm:main} follows at once from the following quantitative statement, since
+$F$ is increasing.
+
+\begin{theorem}\label{thm:density}
+Let $F(t)=6t^2+11t+3$ and
+\[
+  \rho \;=\; 1-\tfrac12\log 3-4\sum_{J\ge 4}2^{1-J}\log\frac{J+1}{J}
+  \;=\;0.25922\ldots.
+\]
+For every $\varepsilon>0$ there is $T_0$ such that, for all integers $T\ge T_0$, at least
+$(\rho-\varepsilon)T$ integers $t\in[T,2T]$ satisfy $((F(t)+2)!)^2\mid(2F(t))!$.
+\end{theorem}
+
+The proportion of such $t$ grows slowly with $T$. In windows near $t=10^3$, $10^5$ and
+$10^8$ it is about $0.16$, $0.22$ and $0.25$, respectively.
+
+\subsection*{The idea}
+The polynomial $F$ is chosen so that
+\[
+  F(t)+1=(2t+1)(3t+4),\qquad F(t)+2=(t+1)(6t+5).
+\]
+Write $n=F(t)\asymp T^2$. Every prime factor of $(n+1)(n+2)$ divides one of four linear
+forms in $t$, and so is at most $13T\asymp\sqrt n$. By Kummer's theorem, $v_p\binom{2n}{n}$
+is the number of carries when $n$ is added to itself in base~$p$. If $p\ge 5$ divides
+$(n+1)(n+2)$, the last digit of $n$ is $p-1$ or $p-2$, which forces a carry. So when $p$
+divides $(n+1)(n+2)$ exactly once, one more carry is needed.
+
+Now suppose that $p\approx T^{2/J}$. Then $n$ has about $J$ digits in base $p$. If the
+digits in positions $2,\dots,J$ behaved like independent fair coins, the chance of
+seeing no further carry would be $2^{1-J}$. Each of the four factors has a prime in the
+range $(T^{2/(J+1)},T^{2/J}]$ with probability about $\log\frac{J+1}{J}$, by Mertens'
+theorem. Summing over $J\ge4$ gives the series in $\rho$. We make this rigorous with an
+equidistribution theorem for the digits of $F(t)$ along arithmetic progressions
+(Theorem~\ref{thm:digits}). Its proof uses Weyl sums for quadratic phases.
+
+For $p>T^{1/2+\eta}$ the picture changes. The cofactor of $p$ is then smaller than $p$,
+so the second digit of $n$ is essentially determined. For the factors $2t+1$, $3t+4$ and
+$t+1$ it always produces a carry (Lemma~\ref{lem:cofactor}). For $6t+5$ it never does,
+and the bad event becomes ``no carry in position $3$''. This has probability $1/2$ when
+$p\le T^{2/3}$, and when $p>T^{2/3}$ there is no third digit to rely on. These primes
+contribute $\frac12\log\frac{2/3}{1/2}+\log\frac{1}{2/3}=\frac12\log3$. Fixed primes, small
+growing primes, and square divisors of $(n+1)(n+2)$ contribute arbitrarily little.
+
+\subsection*{Provenance and verification}
+The family $F$ and the outline above are taken from a candidate argument posted by
+Rexyysilent~\cite{Rex}. Its author describes it as unreviewed and developed with
+ChatGPT. We have formalized a complete proof in Lean~4~\cite{dMU} with
+Mathlib~\cite{mC}. The final theorem is the statement of the $k=2$ variant in Google
+DeepMind's Formal Conjectures repository~\cite{FC}, copied verbatim. It depends only on
+the three standard axioms of Lean. Section~\ref{sec:lean} describes the formal
+development and maps each result below to its Lean counterpart.
+
+This paper is an informal account of that formal proof. It follows the formalization
+closely, so a reader can check every step against the Lean files, but it is meant to be
+read on its own. In a few places the formalization departs from the note. These are
+listed at the end of Section~\ref{sec:lean}.
+
+\subsection*{Organization}
+Section~\ref{sec:prelim} fixes notation and recalls Kummer's theorem.
+Section~\ref{sec:family} collects the algebra of the family~$F$. Sections~\ref{sec:expsums}
+and~\ref{sec:primes} contain the analytic tools: exponential sums with a counting lemma,
+and sums over primes. Section~\ref{sec:digits} proves the equidistribution of digits.
+Sections~\ref{sec:fixed}--\ref{sec:large} bound the bad $t$ according to the size of the
+offending prime, and Section~\ref{sec:proof} puts the pieces together.
+
+\section{Notation and Kummer's theorem}\label{sec:prelim}
+
+Throughout, $p$ denotes a prime and $v_p(m)$ the exponent of $p$ in $m$. We write $\fr x$
+for the fractional part of $x$, $\nint x$ for its distance to the nearest integer, and
+$\e(x)=e^{2\pi i x}$. Logarithms are natural and $\#A$ is the cardinality of a finite set. The letter $T$
+always denotes a positive integer, and $[T,2T]$ stands for the set of integers in that
+interval. For a given $n$ we write
+\[
+  C=\binom{2n}{n},\qquad D=(n+1)(n+2),
+\]
+and call $n$ \emph{good} if $((n+2)!)^2\mid(2n)!$. All statements of the form ``for $T$
+sufficiently large'' allow the threshold to depend on every parameter fixed before $T$.
+
+\begin{lemma}\label{lem:reduction}
+$n$ is good if and only if $D^2\mid C$, that is, if and only if $v_p(C)\ge 2v_p(D)$ for
+every prime $p$.
+\end{lemma}
+
+\begin{proof}
+We have $(2n)!=C\,(n!)^2$ and $((n+2)!)^2=D^2(n!)^2$. Cancel $(n!)^2$ and compare
+exponents.
+\end{proof}
+
+\begin{lemma}[Kummer~\cite{Kum}]\label{lem:kummer}
+For every prime $p$ and every $n\ge1$,
+\[
+  v_p(C)=\#\bigl\{i\ge1:\ 2\,(n\bmod p^i)\ge p^i\bigr\}
+        =\#\bigl\{i\ge1:\ \fr{n/p^i}\ge\tfrac12\bigr\}.
+\]
+\end{lemma}
+
+The two descriptions agree because $\fr{n/p^i}=(n\bmod p^i)/p^i$. We say that $n$ has a
+\emph{carry in position~$i$} (in base $p$) when $2(n\bmod p^i)\ge p^i$. A carry in
+position $i$ forces $p^i\le 2n$.
+
+\begin{lemma}\label{lem:carries}
+Let $p$ be a prime.
+\begin{enumerate}
+\item[(a)] If $p\mid n+1$, or if $p\mid n+2$ and $p\ge5$, then $n$ has a carry in
+position~$1$.
+\item[(b)] If $n$ has carries in two different positions, then $p^2\mid C$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+In (a), $n\bmod p$ equals $p-1$ or $p-2$, and $2(p-1)\ge p$ and $2(p-2)\ge p$ for $p\ge2$
+and $p\ge4$, respectively. Part (b) is Lemma~\ref{lem:kummer}.
+\end{proof}
+
+\section{The family}\label{sec:family}
+
+Expanding gives the following identities.
+
+\begin{lemma}\label{lem:identities}
+For every integer $t$,
+\begin{enumerate}
+\item[(i)] $F(t)+1=(2t+1)(3t+4)$ and $F(t)+2=(t+1)(6t+5)$;
+\item[(ii)] $24F(t)+49=(12t+11)^2$;
+\item[(iii)] $F(t)-F(t')=(t-t')(6t+6t'+11)$;
+\item[(iv)] $F(t+ps)=6p^2s^2+(12t+11)ps+F(t)$.
+\end{enumerate}
+\end{lemma}
+
+We call $2t+1$, $3t+4$, $t+1$ and $6t+5$ the \emph{four factors}, so that
+$D=(2t+1)(3t+4)(t+1)(6t+5)$ when $n=F(t)$.
+
+\begin{lemma}\label{lem:onefactor}
+A prime $p\ge7$ divides at most one of the four factors. If it divides one of them,
+then $p\nmid 12t+11$.
+\end{lemma}
+
+\begin{proof}
+The relations
+\[
+  2(t+1)-(2t+1)=1,\quad 3(t+1)-(3t+4)=-1,\quad 6(t+1)-(6t+5)=1,
+\]
+\[
+  3(2t+1)-2(3t+4)=-5,\quad 3(2t+1)-(6t+5)=-2,\quad 2(3t+4)-(6t+5)=3
+\]
+show that a common prime factor of two of the factors divides $1$, $2$, $3$ or $5$. For
+the second claim, note that
+$12t+11=6(2t+1)+5=4(3t+4)-5=12(t+1)-1=2(6t+5)+1$, so modulo a prime dividing one of the
+factors, $12t+11$ is congruent to $\pm1$ or $\pm5$.
+\end{proof}
+
+The next lemma is the arithmetic heart of the large-prime analysis. It says that a
+prime with a small cofactor determines the second digit of $n$.
+
+\begin{lemma}\label{lem:cofactor}
+Let $p\ge7$ be prime, $t\ge0$ and $n=F(t)$.
+\begin{enumerate}
+\item[(a)] If $2t+1=ap$ with $5a<p$, then $p^2\mid C$.
+\item[(b)] If $t+1=ap$ with $2a<p$, then $p^2\mid C$.
+\item[(c)] If $3t+4=ap$ with $10a<p$, then $p^2\mid C$.
+\item[(d)] If $6t+5=ap$ with $a<p$, then $n$ has no carry in position~$2$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+In each case we write $n=Kp^2+R$ with integers $K$ and $0\le R<p^2$, so that
+$R=n\bmod p^2$. In (a)--(c), $p$ divides $n+1$ or $n+2$, so there is a carry in
+position~$1$ by Lemma~\ref{lem:carries}(a). It then suffices to show $2R\ge p^2$, because
+a carry in position~$2$ finishes the proof by Lemma~\ref{lem:carries}(b).
+
+(a) Since $2t+1$ is odd, so is $a$; write $a=2b+1$. From $2t=ap-1$ we get
+$2n=3(2t)^2+11(2t)+6=3a^2p^2+5ap-2$. As $3a^2=2(6b^2+6b+1)+1$, this gives
+$K=6b^2+6b+1$ and $R=(p^2+5ap-2)/2$, an integer because $p$ and $a$ are odd. The
+hypothesis $5a<p$ gives $R<p^2$, and clearly $2R\ge p^2$.
+
+(b) From $t=ap-1$ we get $n=6a^2p^2-ap-2$, so $K=6a^2-1$ and $R=p^2-ap-2$. Since
+$2a\le p-1$, we have $0\le R<p^2$ and $2R-p^2=p^2-2ap-4\ge p-4>0$.
+
+(c) From $3t=ap-4$ we get $3n=2(3t)^2+11(3t)+9=2a^2p^2-5ap-3$. Since
+$ap=3t+4\equiv1\pmod 3$, we have $3\nmid a$, so $2a^2=3K+2$ for an integer $K$, and
+$R=(2p^2-5ap-3)/3$. The condition $10a<p$ gives $0\le R<p^2$ and
+$2R-p^2=(p^2-10ap-6)/3\ge(p-6)/3>0$.
+
+(d) From $6t=ap-5$ we get $6n=(6t)^2+11(6t)+18=a^2p^2+ap-12$. Now $ap\equiv5\pmod 6$,
+so $a$ is coprime to $6$ and $a^2=6K+1$. Hence $R=(p^2+ap-12)/6$, which is
+nonnegative because $p\ge7$, and $2R<p^2$ because $ap<p^2<2p^2+12$.
+\end{proof}
+
+\section{Exponential sums and counting}\label{sec:expsums}
+
+\begin{lemma}\label{lem:geometric}
+If $\theta\in\R\setminus\Z$, then for all integers $N$ and $M\ge0$,
+\[
+  \Bigl|\sum_{b=N}^{N+M-1}\e(\theta b)\Bigr|\le\frac{1}{2\nint\theta}.
+\]
+\end{lemma}
+
+\begin{proof}
+We may replace $\theta$ by a representative with $0<|\theta|\le\frac12$, so that
+$\nint\theta=|\theta|$. The sum equals $\e(\theta N)(\e(\theta M)-1)/(\e(\theta)-1)$.
+Its numerator has modulus at most $2$, and $|\e(\theta)-1|=2|\sin\pi\theta|\ge4|\theta|$
+by the inequality $\sin x\ge 2x/\pi$ on $[0,\pi/2]$.
+\end{proof}
+
+\begin{lemma}[Weyl differencing]\label{lem:weyl}
+Let $u_N,\dots,u_{N+M-1}$ be complex numbers of modulus $1$. Then
+\[
+  \Bigl|\sum_{b=N}^{N+M-1}u_b\Bigr|^2\le M+2\sum_{h=1}^{M-1}
+  \Bigl|\sum_{b=N}^{N+M-1-h}u_{b+h}\overline{u_b}\Bigr|.
+\]
+\end{lemma}
+
+\begin{proof}
+Expand $|\sum u_b|^2=\sum_{b,b'}u_b\overline{u_{b'}}$. The diagonal contributes $M$. The
+pairs with $b-b'=\pm h$ contribute $T_h+\overline{T_h}$, where $T_h$ is the inner sum on
+the right. Hence $|\sum u_b|^2=M+2\operatorname{Re}\sum_hT_h$.
+\end{proof}
+
+The following bound is van der Corput's second-derivative estimate up to a factor
+$\sqrt{\log(1/\lambda)}$. The loss is harmless for us, and the proof is short.
+
+\begin{proposition}\label{prop:quadratic}
+Let $\alpha\neq0$ and $\beta$ be real, and put $\lambda=2|\alpha|$. If
+$\lambda\le\frac14$, then for every interval $I$ of $L$ consecutive integers,
+\[
+  \Bigl|\sum_{b\in I}\e(\alpha b^2+\beta b)\Bigr|
+  \le 6\Bigl(L\sqrt{\lambda\,(1+\log(1/\lambda))}+\sqrt{(1+\log(1/\lambda))/\lambda}\Bigr).
+\]
+\end{proposition}
+
+\begin{proof}
+Let $\Lambda=1+\log(1/\lambda)$. First consider an interval of $M$ consecutive integers
+with $1\le M\le 1/(2\lambda)$, and let $S_M$ be the corresponding sum. With
+$u_b=\e(\alpha b^2+\beta b)$ we have
+$u_{b+h}\overline{u_b}=\e(\alpha h^2+\beta h)\,\e(2\alpha hb)$, a geometric progression
+with ratio $\e(\theta)$, $\theta=2\alpha h$. For $1\le h\le M-1$,
+$0<|\theta|=\lambda h<\frac12$, so Lemmas~\ref{lem:geometric} and~\ref{lem:weyl} give
+\[
+  |S_M|^2\le M+\sum_{h=1}^{M-1}\frac{1}{\lambda h}\le M+\frac{1+\log M}{\lambda}
+  \le\frac{1}{2\lambda}+\frac{\Lambda}{\lambda}\le\frac{2\Lambda}{\lambda},
+\]
+using $\sum_{h\le m}1/h\le1+\log m$ and $M\le 1/(2\lambda)\le1/\lambda$.
+
+For general $I$, cut it into consecutive blocks of length $H=\lfloor1/(2\lambda)\rfloor$
+and one final block of length less than $H$. Since $\lambda\le\frac14$ we have
+$1/(2\lambda)\ge2$, hence $H\ge1/(4\lambda)$, and there are at most
+$L/H+1\le4\lambda L+1$ blocks. Each block satisfies the bound just proved, so
+\[
+  \Bigl|\sum_{b\in I}\e(\alpha b^2+\beta b)\Bigr|\le(4\lambda L+1)\sqrt{2\Lambda/\lambda}
+  =4\sqrt2\,L\sqrt{\lambda\Lambda}+\sqrt2\sqrt{\Lambda/\lambda},
+\]
+and $4\sqrt2<6$.
+\end{proof}
+
+To pass from exponential sums to counts we use a trigonometric majorant for the
+indicator of a half-circle. This is the familiar device behind the Erd\H{o}s--Tur\'an
+inequality; see~\cite[Ch.~2]{KN}.
+
+\begin{lemma}\label{lem:majorant}
+For every $\varepsilon>0$ there is a real trigonometric polynomial
+$g(y)=\sum_{|k|\le K}c_k\e(ky)$ such that $g\ge0$ everywhere, $g(y)\ge1$ whenever
+$\fr y<\frac12$, and $c_0\le\frac12+\varepsilon$.
+\end{lemma}
+
+\begin{proof}
+Let $\varphi$ be continuous and $1$-periodic, with $0\le\varphi\le1$, $\varphi=1$ on
+$[0,\frac12]$, and $\int_0^1\varphi\le\frac12+\frac\varepsilon2$. For example, if
+$\varepsilon<1$, take $\varphi$ equal to $0$ on $[\frac12+\frac\varepsilon4,1-\frac\varepsilon4]$
+and linear on the two remaining gaps in $[\frac12,1]$.
+By Fej\'er's theorem~\cite[Ch.~I]{Kat}, there is a trigonometric polynomial $P$ with
+$|P-\varphi|\le\eta$ everywhere, where $\eta=\varepsilon/4$. Put
+$g=\operatorname{Re}P+\eta$. This is a real trigonometric polynomial with $g\ge\varphi$,
+which gives the first two properties. Its constant term is
+$c_0=\int_0^1g\le\int_0^1\varphi+2\eta\le\frac12+\varepsilon$.
+\end{proof}
+
+\begin{proposition}\label{prop:box}
+Let $d\ge0$ and $\varepsilon>0$. There are a finite set $\mathcal K\subset\Z^d\setminus\{0\}$
+and a $\delta>0$ with the following property. Let $B$ be a finite set and
+$x\colon B\to\R^d$ a map such that
+$\bigl|\sum_{b\in B}\e(k\cdot x_b)\bigr|\le\delta\,\#B$ for every $k\in\mathcal K$. Then
+\[
+  \#\bigl\{b\in B:\ \fr{x_{b,j}}<\tfrac12\ \text{for } 1\le j\le d\bigr\}
+  \le(2^{-d}+\varepsilon)\,\#B.
+\]
+\end{proposition}
+
+\begin{proof}
+Take $g$ from Lemma~\ref{lem:majorant}, with $\varepsilon_1$ in place of $\varepsilon$,
+where $(\frac12+\varepsilon_1)^d\le2^{-d}+\frac\varepsilon2$. Let
+$G(y)=\prod_{j=1}^dg(y_j)$. Then $G\ge0$, $G\ge1$ on the box in question, and
+$G(y)=\sum_{k\in[-K,K]^d}\gamma_k\,\e(k\cdot y)$ with $\gamma_k=\prod_jc_{k_j}$. Hence
+\[
+  \#\{\text{box}\}\le\sum_{b\in B}G(x_b)
+  =\sum_k\gamma_k\sum_{b\in B}\e(k\cdot x_b)
+  \le c_0^d\,\#B+\delta\Bigl(\sum_{k\ne0}|\gamma_k|\Bigr)\#B.
+\]
+Since $0\le c_0\le\frac12+\varepsilon_1$ (the lower bound because $g\ge0$), the choices
+$\mathcal K=[-K,K]^d\setminus\{0\}$ and $\delta=\varepsilon/(2+2\sum_{k\neq0}|\gamma_k|)$
+work.
+\end{proof}
+
+\section{Sums over primes}\label{sec:primes}
+
+Let $S(x)=\sum_{p\le x}1/p$, $\theta(x)=\sum_{p\le x}\log p$ and $\pi(x)=\sum_{p\le x}1$.
+We use the prime number theorem in the forms $\theta(x)\sim x$ and
+$\pi(x)\sim x/\log x$~\cite[Ch.~6]{MV}. We do not need Mertens' theorem with its
+constant, only the following consequence of the prime number theorem.
+
+\begin{lemma}\label{lem:mertens}
+If $0<\alpha<\beta$, then $S(X^\beta)-S(X^\alpha)\to\log(\beta/\alpha)$ as
+$X\to\infty$.
+\end{lemma}
+
+\begin{proof}
+Partial summation with weights $\log p$ and $f(t)=1/(t\log t)$ gives, for $2\le y<z$,
+\[
+  \sum_{y<p\le z}\frac1p=\frac{\theta(z)}{z\log z}-\frac{\theta(y)}{y\log y}
+  +\int_y^z\theta(t)\,\frac{1+\log t}{(t\log t)^2}\,dt.
+\]
+The first two terms tend to $0$ as $y\to\infty$. Given $\varepsilon>0$, for $y$ large we
+have $|\theta(t)-t|\le\varepsilon t$ on $[y,z]$. So the integral lies within a factor
+$1\pm\varepsilon$ of
+\[
+  \int_y^z\frac{1+\log t}{t\log^2t}\,dt
+  =\log\frac{\log z}{\log y}+\frac1{\log y}-\frac1{\log z}.
+\]
+With $y=X^\alpha$ and $z=X^\beta$ this tends to $\log(\beta/\alpha)$.
+\end{proof}
+
+\begin{corollary}\label{cor:primesums}
+Let $\varepsilon>0$. As $T\to\infty$ through the integers, the following hold.
+\begin{enumerate}
+\item[(i)] $\pi(x)=o(x)$.
+\item[(ii)] If $0<\alpha<\beta\le1$, then
+$\sum_{T^\alpha<p\le T^\beta}\bigl(\lfloor T/p\rfloor+1\bigr)\le(\log(\beta/\alpha)+\varepsilon)T$
+for $T$ sufficiently large.
+\item[(iii)] If $c\ge1$, then
+$\sum_{T<p\le cT}\bigl(\lfloor T/p\rfloor+1\bigr)\le\varepsilon T$ for $T$ sufficiently
+large.
+\item[(iv)] For all integers $P\ge1$ and all $z$, $\sum_{P<p\le z}\lfloor T/p^2\rfloor\le T/P$.
+\item[(v)] There is a constant $C_1$ with $S(y^2)-S(y)\le C_1$ for all $y\ge2$.
+\end{enumerate}
+\end{corollary}
+
+\begin{proof}
+(i) is immediate from $\pi(x)\sim x/\log x$. For (ii), the sum is at most
+$T\bigl(S(T^\beta)-S(T^\alpha)\bigr)+\pi(T)$; apply Lemma~\ref{lem:mertens} and (i).
+For (iii), fix $\gamma\in(0,\varepsilon/2)$. For large $T$ we have $cT\le T^{1+\gamma}$,
+and $S(T^{1+\gamma})-S(T)\to\log(1+\gamma)<\gamma$, while $\pi(cT)=o(T)$. Part (iv)
+follows from $\sum_{m>P}m^{-2}\le\sum_{m>P}\bigl(\frac1{m-1}-\frac1m\bigr)=\frac1P$.
+For (v), Lemma~\ref{lem:mertens} with $\alpha=1$ and $\beta=2$ shows that the difference
+tends to $\log2$. It is therefore bounded for $y\ge y_0$, and by $S(y_0^2)$ for
+$2\le y\le y_0$.
+\end{proof}
+
+\section{Equidistribution of digits}\label{sec:digits}
+
+Fix a prime $p$ and an integer $t_0\ge0$, and let $t=t_0+ps$ run over an arithmetic
+progression. By Lemma~\ref{lem:identities}(iv),
+\begin{equation}\label{eq:phase}
+  \frac{F(t_0+ps)}{p^{j+2}}=\frac{6}{p^j}\,s^2+\frac{12t_0+11}{p^{j+1}}\,s
+  +\frac{F(t_0)}{p^{j+2}}\qquad(j\ge0).
+\end{equation}
+The fractional part of the left-hand side decides whether $F(t_0+ps)$ has a carry in
+position $j+2$. Since each of these fractions is a quadratic polynomial in~$s$, the
+digits can be studied with Proposition~\ref{prop:quadratic}.
+
+\begin{proposition}\label{prop:digitsums}
+Let $d\ge1$, let $h=(h_0,\dots,h_{d-1})\in\Z^d$ be nonzero, and let
+$\varepsilon,\delta_0,\eta>0$. There is $X_0$ with the following property. Let
+$X\ge X_0$ and let $p$ be a prime with
+\[
+  X^{\delta_0}\le p\le X^{1/2-\eta}\qquad\text{and}\qquad p^{d+1}\le X^{2-\eta}.
+\]
+Let $t_0\ge0$ with $p\nmid12t_0+11$, and let $I$ be an interval of $L\ge X/(7p)$
+consecutive nonnegative integers. Then
+\[
+  \Bigl|\sum_{s\in I}\e\Bigl(\sum_{j=0}^{d-1}h_j\,\frac{F(t_0+ps)}{p^{j+2}}\Bigr)\Bigr|
+  \le\varepsilon L.
+\]
+\end{proposition}
+
+\begin{proof}
+Let $H=\sum_j|h_j|\ge1$ and $\Lambda=1+d\log X$. Choose $X_0\ge1$ so large that for
+$X\ge X_0$
+\begin{equation}\label{eq:X0}
+  48H\le X^{\delta_0},\quad 1728H\Lambda\le\varepsilon^2X^{\delta_0},\quad
+  7056\Lambda\le\varepsilon^2X^{\eta},\quad 7\le2\varepsilon X^{2\eta}.
+\end{equation}
+This is possible because $\log X=o(X^c)$ for every $c>0$. In particular $p\ge48H$ and
+$p\le X$.
+
+By~\eqref{eq:phase} the phase equals $6h_0s^2+A s^2+Bs+c$, where
+\[
+  A=\sum_{1\le j<d}h_j\frac{6}{p^j},\qquad B=(12t_0+11)\sum_{0\le j<d}\frac{h_j}{p^{j+1}},
+\]
+and $c$ does not depend on $s$. The term $6h_0s^2$ is an integer and does not affect
+$\e(\cdot)$.
+
+\emph{Case 1: $h_j=0$ for $1\le j<d$.} Then $h_0\ne0$, $A=0$ and
+$B=h_0(12t_0+11)/p$. Since $0<|h_0|\le H<p$ and $p\nmid12t_0+11$, the numerator is not
+divisible by $p$, so $\nint B\ge1/p$. Lemma~\ref{lem:geometric} bounds the sum by $p/2$.
+Finally, $p^2\le X^{1-2\eta}$ and the last condition in~\eqref{eq:X0} give
+$7p^2\le2\varepsilon X$, that is, $p/2\le\varepsilon X/(7p)\le\varepsilon L$.
+
+\emph{Case 2: some $h_j$ with $1\le j<d$ is nonzero.} Let $j_1$ be the least such
+index. The terms of $A$ with $j>j_1$ have total size at most
+$6H/p^{j_1+1}\le\frac18\cdot6/p^{j_1}$, because $p\ge48H$. Hence
+\[
+  \frac{6}{p^{j_1}}\le\lambda:=2|A|\le\frac{12H}{p}\le\frac14.
+\]
+We apply Proposition~\ref{prop:quadratic}. As $1/\lambda\le p^{j_1}/6\le X^d$, we have
+$1+\log(1/\lambda)\le\Lambda$. The first term is
+\[
+  6L\sqrt{\lambda\Lambda}\le6L\sqrt{12H\Lambda/p}\le\tfrac12\varepsilon L
+\]
+by the second condition in~\eqref{eq:X0} and $p\ge X^{\delta_0}$. The second term is
+\[
+  6\sqrt{\Lambda/\lambda}\le6\sqrt{\Lambda p^{j_1}}\le\frac{\varepsilon X}{14p}
+  \le\tfrac12\varepsilon L.
+\]
+The middle inequality is equivalent to $7056\,\Lambda\,p^{j_1+2}\le\varepsilon^2X^2$. It
+holds because $j_1+1\le d$ gives $p^{j_1+2}\le p^{d+1}\le X^{2-\eta}$, together with the
+third condition in~\eqref{eq:X0}.
+\end{proof}
+
+\begin{theorem}\label{thm:digits}
+Let $d\ge0$ and $\varepsilon,\delta_0,\eta>0$. There is $X_0$ such that, under the
+hypotheses of Proposition~\ref{prop:digitsums} on $X$, $p$, $t_0$ and $I$,
+\[
+  \#\bigl\{s\in I:\ F(t_0+ps)\text{ has no carry in positions }2,\dots,d+1\bigr\}
+  \le(2^{-d}+\varepsilon)L.
+\]
+\end{theorem}
+
+\begin{proof}
+There is no carry in position $j+2$ exactly when $\fr{F(t_0+ps)/p^{j+2}}<\frac12$.
+Apply Proposition~\ref{prop:box} with $B=I$ and
+$x_{s,j}=F(t_0+ps)/p^{j+2}$ for $0\le j<d$. For each of the finitely many
+$k\in\mathcal K$, Proposition~\ref{prop:digitsums} with $h=k$ and $\delta$ in place of
+$\varepsilon$ provides a threshold. Let $X_0$ be the largest of these. For $d=0$ the claim is trivial.
+\end{proof}
+
+\section{Fixed primes}\label{sec:fixed}
+
+For a prime $p$ and $L\ge1$, let $\carr_p(m,L)$ be the number of $i\in\{1,\dots,L\}$
+such that $m$ has a carry in position~$i$. It depends only on $m\bmod p^L$. If
+$p^L\le2n$, then $\carr_p(n,L)\le v_p(C)$ by Lemma~\ref{lem:kummer}.
+
+\begin{lemma}\label{lem:fewcarries}
+For every $K\ge0$,
+\[
+  \#\{0\le r<p^L:\ \carr_p(r,L)<K\}\le(L+1)^Kp^K\Bigl\lfloor\frac{p+1}2\Bigr\rfloor^L.
+\]
+In particular, the proportion of $r<p^L$ with $\carr_p(r,L)<K$ tends to $0$ as
+$L\to\infty$.
+\end{lemma}
+
+\begin{proof}
+Write $r=\sum_{i<L}a_ip^i$ in base $p$. Given $u=r\bmod p^{i-1}$, there is a carry in
+position $i$ exactly when $2u+2a_{i-1}p^{i-1}\ge p^i$. If there is none, then
+$2a_{i-1}<p$, which leaves at most $\lfloor(p+1)/2\rfloor$ choices for $a_{i-1}$. So for
+a fixed set $S\subseteq\{1,\dots,L\}$ of carry positions with $\#S=k<K$, there are at
+most $p^k\lfloor(p+1)/2\rfloor^{L-k}$ values of $r$. There are at most $(L+1)^K$ such
+sets. For the last claim, note that $\lfloor(p+1)/2\rfloor/p\le\frac34$ for every prime~$p$.
+\end{proof}
+
+\begin{lemma}\label{lem:fibres}
+Let $H\ge1$ and $L\ge2H$. For every $z$,
+\[
+  \#\{0\le r<p^L:\ p^H\nmid12r+11,\ F(r)\equiv z\ (\mathrm{mod}\ p^L)\}\le2p^H.
+\]
+\end{lemma}
+
+\begin{proof}
+For $p=2$ and $p=3$, $F$ is injective modulo $p^L$ on $[0,p^L)$: in
+Lemma~\ref{lem:identities}(iii) the factor $6t+6t'+11$ is odd and $\equiv2\pmod3$.
+
+Let $p\ge5$. If the set is empty there is nothing to prove, so fix one $r$ in it, with $y=12r+11$ and $v=v_p(y)<H$. For another
+element $r'$ put $y'=12r'+11$. By Lemma~\ref{lem:identities}(ii) and since $p\nmid24$,
+we get $p^L\mid y^2-y'^2=(y-y')(y+y')$. As $(y-y')+(y+y')=2y$ and $p$ is odd, the
+smaller of $v_p(y-y')$ and $v_p(y+y')$ is at most $v$. Their sum is at least $L$, so
+$y'\equiv\pm y\pmod{p^{L-v}}$. Since $12$ is invertible modulo $p$, $r'$ lies in one of
+two residue classes modulo $p^{L-v}$. Each class has $p^v\le p^H$ elements in $[0,p^L)$.
+\end{proof}
+
+\begin{lemma}\label{lem:highval}
+For every $h\ge0$, the number of $t\in[T,2T]$ with $v_p(D)>4h$, where $n=F(t)$, is at
+most $4\bigl((T+1)/p^{h+1}+1\bigr)$.
+\end{lemma}
+
+\begin{proof}
+If $v_p(D)>4h$, then one of the four factors $at+b$ is divisible by $p^{h+1}$. For each
+factor, $p\mid a$ implies $p\nmid b$, so a factor with $p\mid a$ is never divisible by
+$p$. If $p\nmid a$, the divisibility fixes $t$ modulo $p^{h+1}$. This leaves at most
+$T/p^{h+1}+1$ values of $t$ in $[T,2T]$.
+\end{proof}
+
+\begin{proposition}\label{prop:fixed}
+Let $p$ be a prime and $\varepsilon>0$. For $T$ sufficiently large,
+\[
+  \#\{t\in[T,2T]:\ v_p(C)<2v_p(D)\}\le\varepsilon T,\qquad n=F(t).
+\]
+\end{proposition}
+
+\begin{proof}
+Choose, in this order, an integer $h$ with $p^{h+1}>32/\varepsilon$, an integer $H\ge1$
+with $p^H>8/\varepsilon$, and $L\ge2H$ so large that the set
+$S_0=\{z<p^L:\carr_p(z,L)<8h\}$ satisfies $\#S_0\cdot2p^H\le\frac\varepsilon8p^L$
+(Lemma~\ref{lem:fewcarries}). Let $T\ge p^L$ and let $t\in[T,2T]$ satisfy
+$v_p(C)<2v_p(D)$.
+
+If $v_p(D)>4h$, then $t$ is counted by Lemma~\ref{lem:highval}. Otherwise
+$v_p(C)<8h$. Since $p^L\le T\le2F(t)$, we have $\carr_p(F(t),L)\le v_p(C)<8h$, so
+$z=F(t)\bmod p^L$ lies in $S_0$. Let $r=t\bmod p^L$, so that $F(r)\equiv z$. Either
+$p^H\mid12r+11$, or $r$ lies in the set of Lemma~\ref{lem:fibres} for some $z\in S_0$.
+The first possibility allows at most $p^{L-H}$ residues~$r$. For $p\le3$ there are none,
+since $12r+11$ is prime to $p$; for $p\ge5$ the condition fixes $r$ modulo $p^H$. The
+second allows at most $2p^H\#S_0$ residues. Together, $r$ lies in a set of at most
+$C_{\mathrm{res}}=p^{L-H}+2p^H\#S_0\le\frac\varepsilon4p^L$ residues modulo $p^L$, each
+represented at most $T/p^L+1$ times in $[T,2T]$. Hence the number of bad $t$ is at most
+\[
+  4\Bigl(\frac{T+1}{p^{h+1}}+1\Bigr)+C_{\mathrm{res}}\Bigl(\frac{T}{p^L}+1\Bigr)
+  \le\frac\varepsilon8(T+1)+4+\frac\varepsilon4T+C_{\mathrm{res}},
+\]
+which is at most $\varepsilon T$ once $T$ is large.
+\end{proof}
+
+\section{Small primes}\label{sec:small}
+
+In this section and the next two, the event to control at a prime $p\ge7$ is that
+$p\mid D$ and $v_p(C)<2$. When $p$ divides $D$ exactly once, this is precisely the
+failure of $v_p(C)\ge2v_p(D)$. We start with primes up to a small power of~$T$.
+
+\begin{lemma}[Hensel]\label{lem:hensel}
+If $t\equiv t'\pmod p$, $p\nmid12t+11$ and $F(t)\equiv F(t')\pmod{p^L}$, then
+$t\equiv t'\pmod{p^L}$.
+\end{lemma}
+
+\begin{proof}
+In Lemma~\ref{lem:identities}(iii), $6t+6t'+11\equiv12t+11\not\equiv0\pmod p$.
+\end{proof}
+
+\begin{lemma}\label{lem:smallcount}
+Let $p\ge7$ and $M\ge0$ with $p^{M+1}\le T$. The number of $t\in[T,2T]$ with
+$p\mid D$ and $v_p(C)<2$, where $n=F(t)$, is at most $12(T+1)(4/7)^M/p$.
+\end{lemma}
+
+\begin{proof}
+Let $L=M+1$. If $p\mid D$, there is a carry in position $1$
+(Lemma~\ref{lem:carries}(a)), so a carry in any position $2\le i\le L$ would give
+$v_p(C)\ge2$. So $F(t)$ has no carry in positions $2,\dots,L$.
+
+The residue $a=t\bmod p$ is a root of $D$ modulo $p$. There are at most four such roots,
+one for each factor, and $p\nmid12a+11$ for each of them (Lemma~\ref{lem:onefactor}).
+Fix $a$. The residue $F(t)\bmod p^L$ is then fixed modulo $p$ and has no carry in
+positions $2,\dots,L$. Counting digits as in Lemma~\ref{lem:fewcarries} shows that there
+are at most $\lfloor(p+1)/2\rfloor^{L-1}$ such residues. By Lemma~\ref{lem:hensel}, each
+of them determines $t$ modulo $p^L$, and each residue class modulo $p^L$ meets $[T,2T]$
+at most $T/p^L+2$ times. So the count is at most
+\[
+  4\Bigl\lfloor\frac{p+1}2\Bigr\rfloor^M\Bigl(\frac{T}{p^{M+1}}+2\Bigr).
+\]
+For $p\ge7$ we have $\lfloor(p+1)/2\rfloor\le\frac47p$, so
+$\lfloor(p+1)/2\rfloor^M\le(4/7)^Mp^M\le(4/7)^MT/p$. The bound follows.
+\end{proof}
+
+\begin{proposition}\label{prop:small}
+For every $\varepsilon>0$ there is $\delta>0$ such that, for $T$ sufficiently large, the
+number of $t\in[T,2T]$ for which some prime $7\le p\le T^\delta$ satisfies $p\mid D$
+and $v_p(C)<2$ is at most $\varepsilon T$.
+\end{proposition}
+
+\begin{proof}
+Let $C'=\max(C_1,0)$, with $C_1$ from Corollary~\ref{cor:primesums}(v). Choose an
+integer $Q\ge1$ with $q=(4/7)^Q<\min\bigl(\frac12,\varepsilon/(84(C'+1))\bigr)$, and put
+$\delta=1/Q$.
+
+Let $w_k=T^{1/(Q2^k)}$, so that $w_k=w_{k+1}^2$, and choose $K$ with $w_K<2$. Every prime
+$7\le p\le w_0$ lies in a block $w_{k+1}<p\le w_k$ with $0\le k<K$. For such $p$ let
+$L=\lfloor\log T/\log p\rfloor=M+1$. Then $p^{M+1}\le T<p^{L+1}$, and together with
+$p\le T^{1/(Q2^k)}$ this gives $L+1>Q2^k\ge Q(k+1)$, so $L\ge(k+1)Q$. Hence
+$(4/7)^M\le\frac74q^{k+1}$, and Lemma~\ref{lem:smallcount} bounds the contribution of
+$p$ by $21(T+1)q^{k+1}/p$.
+
+If $w_{k+1}\ge2$, then the primes of the $k$th block satisfy $\sum1/p\le C'$ by
+Corollary~\ref{cor:primesums}(v). If $w_{k+1}<2$, the block contains no prime $p\ge7$,
+because $w_k<4$. Since $\sum_kq^{k+1}\le2q$, the total is at most
+$21(T+1)\cdot C'\cdot2q\le84C'qT\le\varepsilon T$.
+\end{proof}
+
+\section{Medium primes}\label{sec:medium}
+
+Medium primes lie between $T^\delta$ and $T^{1/2+\eta}$. They are cut into bands, each
+handled by Theorem~\ref{thm:digits}, together with thin borders between consecutive
+bands. We also treat here the primes whose square divides $D$.
+
+\begin{proposition}\label{prop:band}
+Let $J\ge4$ and $\varepsilon,\eta>0$ with $\frac2{J+1}+\eta<\frac2J-\eta$. For $T$
+sufficiently large, the number of $t\in[T,2T]$ for which some prime $p\ge7$ with
+\[
+  T^{2/(J+1)+\eta}<p\le T^{2/J-\eta}
+\]
+satisfies $p\mid D$ and $v_p(C)<2$ is at most
+\[
+  \Bigl(4\cdot2^{1-J}\log\frac{2/J-\eta}{2/(J+1)+\eta}+\varepsilon\Bigr)T.
+\]
+\end{proposition}
+
+\begin{proof}
+Let $d=J-1$. The prime $p$ divides one of the four factors $at+b$. This fixes $t$
+modulo $p$, say $t\equiv t_0$, and $p\nmid12t_0+11$ by Lemma~\ref{lem:onefactor}. There is a carry in position~$1$, so
+$v_p(C)<2$ excludes carries in positions $2,\dots,J$. The $t\in[T,2T]$ with $t\equiv t_0\pmod p$ are among
+the $t_0+ps$ with $s$ in an interval of $\lfloor T/p\rfloor+1$ consecutive integers. We
+apply Theorem~\ref{thm:digits} with $X=T$, $\delta_0=2/(J+1)$ and the given $\eta$. Its
+hypotheses hold because $p\le T^{2/J-\eta}\le T^{1/2-\eta}$ and
+$p^{d+1}=p^J\le T^{2-\eta}$. It gives at most $(2^{1-J}+\varepsilon_1)(\lfloor
+T/p\rfloor+1)$ bad $t$ for each factor and each~$p$. Summing over the four factors and
+over $p$ with Corollary~\ref{cor:primesums}(ii), and taking $\varepsilon_1$ small, gives
+the claim.
+\end{proof}
+
+\begin{proposition}\label{prop:border}
+Let $0<a<b\le1$ and $\varepsilon>0$. For $T$ sufficiently large, the number of
+$t\in[T,2T]$ such that $D$ has a prime factor $p\ge7$ with $T^a<p\le T^b$ is at most
+$(4\log(b/a)+\varepsilon)T$.
+\end{proposition}
+
+\begin{proof}
+Count, for each $p$ and each of the four factors, all $t$ in the corresponding residue
+class, and use Corollary~\ref{cor:primesums}(ii).
+\end{proof}
+
+\begin{proposition}\label{prop:squares}
+Let $P\ge7$ be an integer and $\varepsilon>0$. For $T$ sufficiently large, the number of
+$t\in[T,2T]$ such that $p^2\mid D$ for some prime $p>P$ is at most $(4/P+\varepsilon)T$.
+\end{proposition}
+
+\begin{proof}
+By Lemma~\ref{lem:onefactor}, $p^2$ divides a single factor $at+b\le13T$. So
+$p\le\sqrt{13T}$, and for each factor there are at most $T/p^2+1$ values of~$t$. The
+total is at most $4\bigl(\sum_{p>P}T/p^2+\pi(\sqrt{13T})\bigr)\le4T/P+o(T)$, by
+Corollary~\ref{cor:primesums}(iv) and~(i).
+\end{proof}
+
+\section{Large primes}\label{sec:large}
+
+\begin{proposition}\label{prop:shift}
+Let $\eta>0$. For $T$ sufficiently large, the following holds for every $t\in[T,2T]$.
+If a prime $p>T^{1/2+\eta}$ divides $2t+1$, $3t+4$ or $t+1$, then $p^2\mid C$.
+\end{proposition}
+
+\begin{proof}
+Take $T$ with $T^{2\eta}\ge100$ and $T\ge2$, so that $p^2>100T$. The cofactors satisfy
+$a\le(4T+1)/p$, $a\le(6T+4)/p$ and $a\le(2T+1)/p$, respectively. The conditions $5a<p$,
+$10a<p$ and $2a<p$ of Lemma~\ref{lem:cofactor} follow from
+$p^2>5(4T+1)$, $p^2>10(6T+4)$ and $p^2>2(2T+1)$, which hold since $p^2>100T$.
+\end{proof}
+
+So only the factor $6t+5$ can fail at a prime $p>T^{1/2+\eta}$. For such a prime the
+cofactor $a=(6t+5)/p$ is smaller than $p$, and Lemma~\ref{lem:cofactor}(d) shows that
+there is no carry in position~$2$. This is why $6t+5$ is the expensive factor. If
+moreover $v_p(C)<2$, there can be no carry in position $3$ either, because there is one
+in position~$1$.
+
+\begin{proposition}\label{prop:third}
+Let $\varepsilon,\eta>0$. For $T$ sufficiently large, the following holds. Let $p$ be a
+prime with $\sqrt T\le p\le T^{2/3-\eta}$, let $t_0\ge0$, and let $I$ be an interval of
+$L\ge T/(2p)$ consecutive nonnegative integers. Then
+\[
+  \#\{s\in I:\ F(t_0+ps)\text{ has no carry in position }3\}\le(\tfrac12+\varepsilon)L.
+\]
+\end{proposition}
+
+\begin{proof}
+By Proposition~\ref{prop:box} with $d=1$, it suffices to show that
+$\sum_{s\in I}\e\bigl(hF(t_0+ps)/p^3\bigr)=o(L)$, uniformly in $p$, $t_0$ and $I$, for
+each fixed integer $h\ne0$. By~\eqref{eq:phase} the phase is
+\[
+  \frac{6h}{p}s^2+\frac{h(12t_0+11)}{p^2}s+\text{const}.
+\]
+For $T$ large, $\lambda=12|h|/p\le\frac14$ and $1+\log(1/\lambda)\le2\log T$.
+Proposition~\ref{prop:quadratic} bounds the sum by
+$O\bigl(L\sqrt{\log T/p}+\sqrt{p\log T}\bigr)$. The first term is $o(L)$ because
+$p\ge\sqrt T$. The second is $o(T/p)$, hence $o(L)$, because
+$p^{3/2}\sqrt{\log T}\le T^{1-3\eta/2}\sqrt{\log T}=o(T)$. No condition on $12t_0+11$ is
+needed here, since the quadratic coefficient does not involve~$t_0$.
+\end{proof}
+
+\begin{proposition}\label{prop:large}
+Let $\varepsilon>0$ and $\eta>0$. For $T$ sufficiently large:
+\begin{enumerate}
+\item[(a)] if $\eta<\frac1{12}$, the number of $t\in[T,2T]$ for which some prime
+$T^{1/2+\eta}<p\le T^{2/3-\eta}$ satisfies $p\mid6t+5$ and $v_p(C)<2$ is at most
+$\bigl(\frac12\log\frac{2/3-\eta}{1/2+\eta}+\varepsilon\bigr)T$;
+\item[(b)] if $\eta<\frac23$, the number of $t\in[T,2T]$ such that $6t+5$ has a prime
+factor $p>T^{2/3-\eta}$ is at most $\bigl(\log\frac1{2/3-\eta}+\varepsilon\bigr)T$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(a) For fixed $p$, the condition $p\mid6t+5$ fixes $t\equiv t_0\pmod p$. The
+corresponding $t\in[T,2T]$ are among the $t_0+ps$ with $s$ in an interval of
+$\lfloor T/p\rfloor+1\ge T/(2p)$ consecutive integers. By the remark before
+Proposition~\ref{prop:third}, every bad $t$ has no carry in position~$3$. So
+Proposition~\ref{prop:third} leaves at most $(\frac12+\varepsilon_1)(\lfloor
+T/p\rfloor+1)$ bad values. Sum over $p$ with Corollary~\ref{cor:primesums}(ii).
+
+(b) Here $p\le6t+5\le13T$. Count all $t$ in the residue class, at most $\lfloor
+T/p\rfloor+1$ for each $p$. Then sum using Corollary~\ref{cor:primesums}(ii) on
+$(T^{2/3-\eta},T]$ and~(iii) on $(T,13T]$.
+\end{proof}
+
+\section{Proof of the main theorems}\label{sec:proof}
+
+\begin{lemma}\label{lem:rho}
+$\rho>0$.
+\end{lemma}
+
+\begin{proof}
+Since $\log\frac{J+1}J\le\frac1J\le\frac14$ for $J\ge4$, the series is at most
+$\frac14\sum_{J\ge4}2^{1-J}=\frac1{16}$. Moreover $\log3<\frac32$, because
+$e^{3/2}=(e^{1/2})^3>(3/2)^3>3$. Hence $\rho>1-\frac34-\frac4{16}=0$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:density}]
+Let $\varepsilon>0$ and $\varepsilon_0=\varepsilon/100$. Choose, in this order,
+\begin{enumerate}
+\item $\delta>0$ from Proposition~\ref{prop:small} applied with $\varepsilon_0$;
+\item $P=\max(7,\lceil4/\varepsilon_0\rceil)$, so that $4/P\le\varepsilon_0$;
+\item $N=\lceil4/\delta\rceil$, so that $2/(N+5)\le\delta/2$. Put $m=N+4$, the index of
+the last band, and $\varepsilon_1=\varepsilon_0/(N+1)$;
+\item $\eta=\min\bigl(\frac\delta2,\frac1{2m(m+1)},\frac{\varepsilon_0}{8m^2},
+\frac{\varepsilon_0}3\bigr)$.
+\end{enumerate}
+Then $\frac2{J+1}+\eta<\frac2J-\eta$ for $4\le J\le m$, $\frac2{m+1}+\eta\le\delta$, and
+$\eta<\frac1{12}$.
+
+\emph{Covering.} Let $t\in[T,2T]$ with $n=F(t)$ not good. By
+Lemma~\ref{lem:reduction} there is a prime $p$ with $v_p(C)<2v_p(D)$, so $p\mid D$. We
+distinguish cases.
+\begin{itemize}
+\item $p\le P$: then $t$ is counted in Proposition~\ref{prop:fixed} for this $p$.
+\item $p>P$ and $p^2\mid D$: Proposition~\ref{prop:squares}.
+\item $p>P$ and $v_p(D)=1$. Then $v_p(C)<2$ and $p\ge7$. Write $p=T^x$.
+  \begin{itemize}
+  \item If $x\le\delta$, use Proposition~\ref{prop:small}.
+  \item If $\delta<x\le\frac12+\eta$, then $x$ lies in a band
+  $\bigl(\frac2{J+1}+\eta,\frac2J-\eta\bigr]$ or in a border
+  $\bigl(\frac2J-\eta,\frac2J+\eta\bigr]$ for some $4\le J\le m$. These intervals cover
+  $\bigl(\frac2{m+1}+\eta,\frac12+\eta\bigr]$, which contains $x$. Use
+  Proposition~\ref{prop:band} or~\ref{prop:border}.
+  \item If $x>\frac12+\eta$, then by Proposition~\ref{prop:shift} $p$ does not divide
+  $2t+1$, $3t+4$ or $t+1$, so $p\mid6t+5$. Use Proposition~\ref{prop:large}(a) if
+  $p\le T^{2/3-\eta}$ and~(b) otherwise.
+  \end{itemize}
+\end{itemize}
+
+\emph{Counting.} For $T$ sufficiently large, the number of bad $t$ is at most $T$ times
+the sum of the following quantities:
+\begin{itemize}
+\item fixed primes: $\pi(P)\cdot\varepsilon_0/(P+1)\le\varepsilon_0$, applying
+Proposition~\ref{prop:fixed} with $\varepsilon_0/(P+1)$;
+\item squares: $4/P+\varepsilon_0\le2\varepsilon_0$;
+\item small primes: $\varepsilon_0$;
+\item bands: using
+$\frac{2/J-\eta}{2/(J+1)+\eta}\le\frac{J+1}J$ and the nonnegativity of the terms,
+\[
+  \sum_{J=4}^m\Bigl(4\cdot2^{1-J}\log\frac{2/J-\eta}{2/(J+1)+\eta}+\varepsilon_1\Bigr)
+  \le4\sum_{J\ge4}2^{1-J}\log\frac{J+1}J+\varepsilon_0;
+\]
+\item borders: since $\log\frac{2/J+\eta}{2/J-\eta}\le2\eta m$ when $\eta\le1/m$,
+\[
+  \sum_{J=4}^m\Bigl(4\log\frac{2/J+\eta}{2/J-\eta}+\varepsilon_1\Bigr)
+  \le(N+1)\cdot8\eta m+\varepsilon_0\le8\eta m^2+\varepsilon_0\le2\varepsilon_0;
+\]
+\item large primes:
+\[
+  \tfrac12\log\frac{2/3-\eta}{1/2+\eta}+\log\frac1{2/3-\eta}+2\varepsilon_0
+  \le\tfrac12\log\tfrac43+\log\tfrac32+2\eta+2\varepsilon_0
+  \le\tfrac12\log3+3\varepsilon_0,
+\]
+using $\frac12\log\frac43+\log\frac32=\frac12\log3$.
+\end{itemize}
+The total is at most $1-\rho+10\varepsilon_0\le1-\rho+\varepsilon/2$. Since $[T,2T]$
+contains $T+1$ integers, at least $T+1-(1-\rho+\varepsilon/2)T\ge(\rho-\varepsilon)T$ of
+them are good.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Apply Theorem~\ref{thm:density} with $\varepsilon=\rho/2$, which is positive by
+Lemma~\ref{lem:rho}. For every $A$ and every sufficiently large $T\ge A$, the interval
+$[T,2T]$ contains a $t$ with $F(t)$ good. So there are infinitely many such $t$, and as
+$F$ is strictly increasing, infinitely many good~$n$.
+\end{proof}
+
+\section{The formal proof}\label{sec:lean}
+
+The formalization uses Lean~4 (version 4.36.0) and Mathlib (the release tagged
+\lean{v4.36.0}). Its final theorem is
+\begin{alltt}
+theorem erdos_727_k_2 :
+    letI k := 2
+    Set.Infinite
+      \{n : \(\mathbb{N}\) | (Nat.factorial (n + k)) ^ 2 \(\mid\) Nat.factorial (2 * n)\}
+\end{alltt}
+{\sloppy\noindent which is the statement \lean{erdos\_727.variants.k\_2} of~\cite{FC}, copied without
+change. Only the namespace differs. The command \lean{\#print axioms} reports that the
+proof depends on \lean{propext}, \lean{Classical.choice} and \lean{Quot.sound} only.
+The development contains no \lean{sorry}, no new axioms and no \lean{native\_decide}.
+Every module also passes \lean{leanchecker}, which replays all declarations in the
+kernel. The prime number theorem enters through Mathlib's
+\lean{Chebyshev.tendsto\_theta\_div\_atTop} and \lean{Nat.isEquivalent\_primeCounting},
+and Kummer's theorem through \lean{Nat.factorization\_choose}.\par}
+
+Table~\ref{tab:lean} lists the Lean name of each result. Lean writes $v_p(m)$ as
+\lean{m.factorization p} and takes $T$ and $P$ to be natural numbers, so that
+$\lfloor T/p\rfloor$ is natural-number division. In a few places it proves a slightly
+weaker bound than the one stated here, for instance $T/p^L+2$ in place of $T/p^L+1$.
+Otherwise the hypotheses are the ones stated here.
+
+\begin{table}[ht]
+\small
+\begin{tabular}{@{}l>{\raggedright\arraybackslash}p{0.66\textwidth}@{}}
+\toprule
+In this paper & In the Lean files \\
+\midrule
+Lemma~\ref{lem:reduction} & \lean{good\_iff}, \lean{good\_iff\_factorization} \\
+Lemma~\ref{lem:carries} & \lean{carry\_one\_of\_dvd\_succ}, \lean{carry\_one\_of\_dvd\_add\_two}, \lean{two\_le\_factorization\_choose} \\
+Lemma~\ref{lem:identities} & \lean{family\_succ}, \lean{family\_add\_two}, \lean{phaseDecomp} \\
+Lemma~\ref{lem:onefactor} & \lean{not\_dvd\_twelve}, \lean{mod\_eq\_of\_dvd\_form}, \lean{sq\_dvd\_form} \\
+Lemma~\ref{lem:cofactor} & \lean{sq\_dvd\_of\_dvd\_two\_mul\_add\_one}, \lean{sq\_dvd\_of\_dvd\_add\_one}, \lean{sq\_dvd\_of\_dvd\_three\_mul\_add\_four}, \lean{no\_carry\_two\_of\_dvd\_six\_mul\_add\_five} \\
+Lemma~\ref{lem:geometric} & \lean{norm\_sum\_e\_linear\_le}, \lean{linBound} \\
+Lemma~\ref{lem:weyl} & \lean{norm\_sq\_sum\_le} \\
+Proposition~\ref{prop:quadratic} & \lean{norm\_sum\_e\_quadratic\_le} \\
+Lemma~\ref{lem:majorant} & \lean{exists\_trig\_majorant} \\
+Proposition~\ref{prop:box} & \lean{card\_box\_le} \\
+Lemma~\ref{lem:mertens} & \lean{tendsto\_primeRecipSum\_rpow'} \\
+Corollary~\ref{cor:primesums} & \lean{tendsto\_primeCounting\_div}, \lean{sum\_primes\_Ioc\_rpow\_le}, \lean{sum\_primes\_Ioc\_linear\_le}, \lean{sum\_inv\_sq\_primes\_le}, \lean{sum\_inv\_primes\_Ioc\_sq\_le} \\
+Proposition~\ref{prop:digitsums} & \lean{norm\_sum\_e\_digitPhase\_le} \\
+Theorem~\ref{thm:digits} & \lean{card\_no\_carry\_le} \\
+Lemma~\ref{lem:fewcarries} & \lean{card\_few\_carries\_le}, \lean{tendsto\_card\_few\_carries} \\
+Lemma~\ref{lem:fibres} & \lean{card\_fiber\_F\_le} \\
+Lemma~\ref{lem:highval} & \lean{card\_valuation\_large\_le} \\
+Proposition~\ref{prop:fixed} & \lean{fixed\_prime\_bad\_density} \\
+Lemma~\ref{lem:hensel} & \lean{F\_mod\_injective} \\
+Lemma~\ref{lem:smallcount} & \lean{card\_rootSet\_le}, \lean{card\_no\_carry\_class\_le}, \lean{card\_bad\_prime\_real} \\
+Proposition~\ref{prop:small} & \lean{small\_primes\_bad} \\
+Propositions~\ref{prop:band}--\ref{prop:squares} & \lean{card\_bad\_band\_le}, \lean{card\_divisible\_range\_le}, \lean{card\_sq\_dvd\_le} \\
+Propositions~\ref{prop:shift}, \ref{prop:third} & \lean{large\_primes\_good\_shift}, \lean{card\_no\_carry\_three\_le} \\
+Proposition~\ref{prop:large} & \lean{card\_bad\_middle\_le}, \lean{card\_bad\_top\_le} \\
+Lemma~\ref{lem:rho} & \lean{rho\_pos} \\
+Theorem~\ref{thm:density} & \lean{densityClaim} \\
+Theorem~\ref{thm:main} & \lean{statement}, \lean{erdos\_727\_k\_2} \\
+\bottomrule
+\end{tabular}
+\caption{Results of this paper and their Lean counterparts.}\label{tab:lean}
+\end{table}
+
+\subsection*{Differences from the candidate note}
+The note~\cite{Rex} parametrizes by $m=6t+5\in[X,2X]$; we use $t\in[T,2T]$ and rewrite
+the ranges accordingly. The note quotes van der Corput's second-derivative test, while
+Proposition~\ref{prop:quadratic} loses a factor $\sqrt{\log(1/\lambda)}$. This is enough
+because every application has a power of $T$ to spare. The digit lemma of the note
+assumes that $p$ divides one of the four factors. We use only $p\nmid12t_0+11$, which
+follows by Lemma~\ref{lem:onefactor}. The prime sums are derived from
+the prime number theorem by partial summation (Lemma~\ref{lem:mertens}), so Mertens'
+theorem with its constant is not needed. In Proposition~\ref{prop:small} the primes are
+grouped in blocks that are dyadic in the exponent. Finally, $\delta$ in
+Proposition~\ref{prop:small} does not depend on $P$, so the parameters can be chosen in
+either order.
+
+\subsection*{Acknowledgements}
+The argument is due to the candidate note~\cite{Rex}. The Lean formalization and this
+paper were prepared with the assistance of Claude (Anthropic). Each result listed
+in Table~\ref{tab:lean} has been checked by Lean's kernel. An independent reading of the
+formal statement and of this account is nevertheless welcome.
+
+\begin{thebibliography}{EGRS75}
+
+\bibitem[Blo]{Blo}
+T.~F.~Bloom, \emph{Erd\H{o}s problems}, Problem \#727,
+\url{https://www.erdosproblems.com/727}.
+
+\bibitem[dMU21]{dMU}
+L.~de~Moura and S.~Ullrich, \emph{The Lean~4 theorem prover and programming
+language}, in: Automated Deduction -- CADE~28, Lecture Notes in Comput. Sci.
+\textbf{12699}, Springer, 2021, 625--635.
+
+\bibitem[EGRS75]{EGRS}
+P.~Erd\H{o}s, R.~L.~Graham, I.~Z.~Ruzsa and E.~G.~Straus, \emph{On the prime factors
+of $\binom{2n}{n}$}, Math. Comp. \textbf{29} (1975), 83--92.
+
+\bibitem[FC]{FC}
+Google DeepMind, \emph{Formal Conjectures}, file
+\texttt{FormalConjectures/ErdosProblems/727.lean},
+\url{https://github.com/google-deepmind/formal-conjectures}.
+
+\bibitem[FK21]{FK}
+K.~Ford and S.~Konyagin, \emph{Divisibility of the central binomial coefficient
+$\binom{2n}{n}$}, Trans. Amer. Math. Soc. \textbf{374} (2021), 923--953.
+
+\bibitem[Kat04]{Kat}
+Y.~Katznelson, \emph{An Introduction to Harmonic Analysis}, 3rd ed., Cambridge
+University Press, 2004.
+
+\bibitem[KN74]{KN}
+L.~Kuipers and H.~Niederreiter, \emph{Uniform Distribution of Sequences}, Wiley, 1974.
+
+\bibitem[Kum52]{Kum}
+E.~E.~Kummer, \emph{\"Uber die Erg\"anzungss\"atze zu den allgemeinen
+Reciprocit\"atsgesetzen}, J. Reine Angew. Math. \textbf{44} (1852), 93--146.
+
+\bibitem[mC20]{mC}
+The mathlib Community, \emph{The Lean mathematical library}, in: Proceedings of the
+9th ACM SIGPLAN International Conference on Certified Programs and Proofs (CPP 2020),
+ACM, 2020, 367--381.
+
+\bibitem[MV07]{MV}
+H.~L.~Montgomery and R.~C.~Vaughan, \emph{Multiplicative Number Theory I. Classical
+Theory}, Cambridge Stud. Adv. Math. \textbf{97}, Cambridge University Press, 2007.
+
+\bibitem[Pom15]{Pom}
+C.~Pomerance, \emph{Divisors of the middle binomial coefficient}, Amer. Math. Monthly
+\textbf{122} (2015), 636--644.
+
+\bibitem[Rex26]{Rex}
+Rexyysilent, \emph{Erd\H{o}s problem 727, $k=2$: candidate argument seeking review},
+note dated 7 September 2026,
+\url{https://github.com/Rexyysilent/erdos-727-k2-candidate}.
+
+\bibitem[Sot26]{Sot}
+N.~Sothanaphan, \emph{Resolution of Erd\H{o}s Problem \#728: a writeup of Aristotle's
+Lean proof}, preprint, arXiv:2601.07421, 2026.
+
+\end{thebibliography}
+
+\end{document}

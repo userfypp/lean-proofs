@@ -19,7 +19,8 @@ el repositorio desde cero y lea los enunciados de `statement.lean` y
 comprueba los axiomas con `scripts/axioms.lean`.
 
 La demostración completa en lenguaje matemático, con la referencia al teorema de Lean
-de cada paso, está en [erdos727Proof.md](erdos727Proof.md).
+de cada paso, está en [erdos727Proof.md](erdos727Proof.md). La versión en inglés, en forma de artículo,
+está en [paper/erdos727.pdf](../paper/erdos727.pdf).
 
 ## Reducción
 
