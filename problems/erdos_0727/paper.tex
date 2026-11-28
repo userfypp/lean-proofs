@@ -24,24 +24,27 @@
 \newcommand{\R}{\mathbb{R}}
 \newcommand{\lean}[1]{\texttt{#1}}
 
-\title[On Erd\H{o}s Problem \#727]{Infinitely many $n$ with $((n+2)!)^2 \mid (2n)!$}
+\title[On Erd\H{o}s Problem \#727]{Infinitely many $n$ with $((n+3)!)^2 \mid (2n)!$}
 
 % \author{...}
 
-\date{27 November 2026}
+\date{28 November 2026}
 
 \begin{document}
 
 \begin{abstract}
-We show that there are infinitely many positive integers $n$ such that $((n+2)!)^2$
-divides $(2n)!$, which settles the case $k=2$ of Erd\H{o}s Problem \#727. More
-precisely, let $F(t)=6t^2+11t+3$. For every $\varepsilon>0$ and every sufficiently large
+We show that there are infinitely many positive integers $n$ such that $((n+3)!)^2$
+divides $(2n)!$, which settles the cases $k=2$ and $k=3$ of Erd\H{o}s Problem \#727. We
+first treat $k=2$. Let $F(t)=6t^2+11t+3$. For every $\varepsilon>0$ and every sufficiently large
 integer $T$, at least $(\rho-\varepsilon)T$ integers $t\in[T,2T]$ are such that $n=F(t)$
 has this property, where $\rho=0.2592\ldots$ is an explicit constant. The proof combines Kummer's theorem on
 carries with an equidistribution result for the base-$p$ digits of $F(t)$, proved with
 Weyl sums, and with the prime number theorem. It follows an unreviewed argument
-posted online in September 2026, and every step has been checked in the Lean~4 proof assistant with
-the Mathlib library.
+posted online in September 2026. We then extend it to $k=3$ with the family
+$G(t)=210t^2+391t+179$ and a constant $\rho_3=0.2550\ldots$. The new ingredient is that
+the carries at large primes depend on the residue class of the prime, which brings in the
+prime number theorem in arithmetic progressions. Every step of both proofs has been
+checked in the Lean~4 proof assistant with the Mathlib library.
 \end{abstract}
 
 \maketitle
@@ -91,6 +94,9 @@ $(\rho-\varepsilon)T$ integers $t\in[T,2T]$ satisfy $((F(t)+2)!)^2\mid(2F(t))!$.
 The proportion of such $t$ grows slowly with $T$. In windows near $t=10^3$, $10^5$ and
 $10^8$ it is about $0.16$, $0.22$ and $0.25$, respectively.
 
+Section~\ref{sec:k3} extends the method to $k=3$ (Theorem~\ref{thm:k3}), which contains
+Theorem~\ref{thm:main}.
+
 \subsection*{The idea}
 The polynomial $F$ is chosen so that
 \[
@@ -127,6 +133,8 @@ DeepMind's Formal Conjectures repository~\cite{FC}, copied verbatim. It depends 
 the three standard axioms of Lean. Section~\ref{sec:lean} describes the formal
 development and maps each result below to its Lean counterpart.
 
+The extension to $k=3$ in Section~\ref{sec:k3} is new; it is formalized in the same way.
+
 This paper is an informal account of that formal proof. It follows the formalization
 closely, so a reader can check every step against the Lean files, but it is meant to be
 read on its own. In a few places the formalization departs from the note. These are
@@ -139,6 +147,7 @@ and~\ref{sec:primes} contain the analytic tools: exponential sums with a countin
 and sums over primes. Section~\ref{sec:digits} proves the equidistribution of digits.
 Sections~\ref{sec:fixed}--\ref{sec:large} bound the bad $t$ according to the size of the
 offending prime, and Section~\ref{sec:proof} puts the pieces together.
+Section~\ref{sec:k3} treats $k=3$, and Section~\ref{sec:lean} describes the formal proof.
 
 \section{Notation and Kummer's theorem}\label{sec:prelim}
 
@@ -870,6 +879,149 @@ Lemma~\ref{lem:rho}. For every $A$ and every sufficiently large $T\ge A$, the in
 $[T,2T]$ contains a $t$ with $F(t)$ good. So there are infinitely many such $t$, and as
 $F$ is strictly increasing, infinitely many good~$n$.
 \end{proof}
+
+\section{The case \texorpdfstring{$k=3$}{k=3}}\label{sec:k3}
+
+The method extends to $k=3$ with a new family. The family and the treatment of large
+primes below are not in the note~\cite{Rex}. Everything else follows
+Sections~\ref{sec:family}--\ref{sec:proof} with numerical changes only, and we describe
+those changes briefly.
+
+\begin{theorem}\label{thm:k3}
+Let $G(t)=210t^2+391t+179$ and
+\[
+  \rho_3 \;=\; 1-\tfrac56\cdot\tfrac12\log 3-6\sum_{J\ge 4}2^{1-J}\log\frac{J+1}{J}
+  \;=\;0.2550\ldots.
+\]
+For every $\varepsilon>0$ there is $T_0$ such that, for all integers $T\ge T_0$, at least
+$(\rho_3-\varepsilon)T$ integers $t\in[T,2T]$ satisfy $((G(t)+3)!)^2\mid(2G(t))!$. In
+particular there are infinitely many $n$ with $((n+3)!)^2\mid(2n)!$.
+\end{theorem}
+
+Since $(n+2)!$ divides $(n+3)!$, Theorem~\ref{thm:k3} contains Theorem~\ref{thm:main}.
+
+\subsection*{The family}
+Expanding gives
+\[
+  G(t)+1=(6t+5)(35t+36),\quad G(t)+2=(t+1)(210t+181),\quad G(t)+3=(14t+13)(15t+14),
+\]
+and $840\bigl(G(t)+j\bigr)+d_j^2=(420t+391)^2$ with $(d_1,d_2,d_3)=(41,29,1)$.
+Quadratic families cannot go further. If $At^2+Bt+C+j$ splits into rational linear
+factors for $j=1,\dots,k$, then its discriminants $B^2-4A(C+j)$ are $k$ squares in
+arithmetic progression. By a theorem of Fermat there are no four such squares, so
+$k\le3$. Here the squares are $41^2$, $29^2$ and $1^2$.
+
+Let $n=G(t)$ with $t\le2T$. Every prime factor of $(n+1)(n+2)(n+3)$ divides one of the
+six factors, so it is at most $420T+181$. If a prime $p\ge7$ divides $n+j$ with
+$j\le3$, the last digit of $n$ is $p-j\ge p/2$, so there is a carry in position~$1$.
+The pairwise resultants of the six factors involve only the primes $2,3,5,7,29,41$. So
+a prime $p\ge43$ divides at most one of the factors, and then $p\nmid420t+391$, since
+\begin{align*}
+  420t+391&=70(6t+5)+41=12(35t+36)-41=420(t+1)-29\\
+  &=2(210t+181)+29=30(14t+13)+1=28(15t+14)-1.
+\end{align*}
+This is the analogue of Lemma~\ref{lem:onefactor}, with $420t+391=2\cdot210\,t+391$ in
+place of $12t+11$. The six primes $2,3,5,7,29,41$ are fixed primes and are handled as in
+Section~\ref{sec:fixed}, with the identity above in place of
+Lemma~\ref{lem:identities}(ii). Small primes, square divisors and the bands go through
+with six factors in place of four. Square divisors now cost $6/P$, and the bands cost
+$6\sum_{J\ge4}2^{1-J}\log\frac{J+1}{J}$.
+
+\subsection*{Large primes}
+The new point is the second digit at primes $p>T^{1/2+\eta}$. Let $L=at+b$ be one of the
+six factors, and $L'=a't+b'$ the other factor of the same $n+j$. Put $\Delta=ab'-a'b$,
+so that $aL'=a'L+\Delta$.
+
+\begin{lemma}\label{lem:cofactor3}
+Let $p$ be a prime with $L=cp$, and write $a'c^2=aK+s$ with $0\le s<a$. Suppose that
+$p\ge2(a+|\Delta|c+1)$, and that either $2s>a$, or $s=0$ and $\Delta<0$. Then $n$ has a
+carry in position~$2$, and $p^2\mid C$.
+\end{lemma}
+
+\begin{proof}
+From $n+j=LL'$ and $aL'=a'cp+\Delta$ we get $a(n+j-Kp^2)=p(sp+\Delta c)$. As $p>a$, the
+prime $p$ does not divide $a$, so $a$ divides $sp+\Delta c$. Write $sp+\Delta c=a\mu$, so
+that $n=Kp^2+\mu p-j$.
+
+If $2s>a$, then $2\mu\ge(2s/a)p-2|\Delta|c/a\ge p+(p-2|\Delta|c)/a\ge p+1$, and $\mu<p$
+because $s<a$ and $|\Delta|c<p$. So $R=\mu p-j$ satisfies $0\le R<p^2$ and
+$2R\ge(p+1)p-2j\ge p^2$.
+
+If $s=0$ and $\Delta<0$, then $\mu=\Delta c/a\le-1$ and $n=(K-1)p^2+R$ with
+$R=(p+\mu)p-j$. Here $0\le R<p^2$ and $2R-p^2=p^2-2|\mu|p-2j\ge p(p-2|\Delta|c-1)\ge0$.
+
+In both cases $2(n\bmod p^2)=2R\ge p^2$, which is a carry in position~$2$. Together with
+the carry in position~$1$, Lemma~\ref{lem:carries}(b) gives $p^2\mid C$.
+\end{proof}
+
+For $p>T^{1/2+\eta}$ the cofactor is $c\le(420T+181)/p$, so the condition
+$p\ge2(a+|\Delta|c+1)$ holds once $T$ is large. Since $L\equiv b\pmod a$ and $p\nmid a$,
+we have $c\equiv bp^{-1}\pmod a$. So $s$, and with it the hypothesis of
+Lemma~\ref{lem:cofactor3}, depends only on $p\bmod a$. Table~\ref{tab:k3} lists the
+residues for which the hypothesis fails. It is a finite computation, which the formal
+proof checks with \lean{decide}.
+
+\begin{table}[ht]
+\centering
+\begin{tabular}{@{}lllp{6.4cm}l@{}}
+\toprule
+$L$ & $L'$ & $\Delta$ & residues of $p$ where the hypothesis fails & share \\
+\midrule
+$6t+5$ & $35t+36$ & $41$ & none & $0$ \\
+$35t+36$ & $6t+5$ & $-41$ & $\pm1,\pm6\pmod{35}$ & $4/24$ \\
+$t+1$ & $210t+181$ & $-29$ & none ($s=0$, $\Delta<0$) & $0$ \\
+$210t+181$ & $t+1$ & $29$ & 1, 23, 29, 37, 41, 47, 71, 103, 107, 139, 163, 169, 173, 181, 187, 209 $\pmod{210}$ & $16/48$ \\
+$14t+13$ & $15t+14$ & $1$ & $\pm1\pmod{14}$ & $2/6$ \\
+$15t+14$ & $14t+13$ & $-1$ & none & $0$ \\
+\bottomrule
+\end{tabular}
+\caption{The second digit at large primes, for $n=G(t)$. The share is the number of bad
+residues divided by $\varphi(a)$.}\label{tab:k3}
+\end{table}
+
+A prime in a bad class plays the role of a prime factor of $6t+5$ in
+Section~\ref{sec:large}. Proposition~\ref{prop:third} holds for $G$ with the same proof,
+since only the leading coefficient changes. So for $p\le T^{2/3-\eta}$ about half of the
+$t$ in the class have no carry in position~$3$, and for larger $p$ all of them may fail.
+Summing over primes in a residue class needs the prime number theorem in arithmetic
+progressions, $\theta(x;q,r)\sim x/\varphi(q)$ for $\gcd(r,q)=1$~\cite[Ch.~11]{MV}. With
+it the proof of Lemma~\ref{lem:mertens} gives
+\[
+  \sum_{\substack{X^\alpha<p\le X^\beta\\ p\equiv r\ (\mathrm{mod}\ q)}}\frac1p
+  \;\to\;\frac{\log(\beta/\alpha)}{\varphi(q)}\qquad(X\to\infty).
+\]
+A bad set of residues with share $\sigma$ therefore costs
+$\sigma\bigl(\frac12\log\frac{2/3}{1/2}+\log\frac{1}{2/3}\bigr)=\sigma\cdot\frac12\log3$.
+The three bad factors cost $\bigl(\frac4{24}+\frac{16}{48}+\frac26\bigr)\frac12\log3
+=\frac56\cdot\frac12\log3$ in all. The assembly of Section~\ref{sec:proof} then gives
+Theorem~\ref{thm:k3}. As in Lemma~\ref{lem:rho},
+$\rho_3>1-\frac56\cdot\frac34-\frac6{16}=0$.
+
+\subsection*{Numbers and formal proof}
+The proportion of good $t$ keeps rising with $t$, past $\rho$ and $\rho_3$. These
+constants are lower bounds, because the union bound counts overlapping failures more
+than once.
+
+\begin{center}
+\begin{tabular}{@{}lrr@{}}
+\toprule
+$t$ in & $n=F(t)$, $k=2$ & $n=G(t)$, $k=3$ \\
+\midrule
+$[0,10^5)$ & $0.199$ & $0.195$ \\
+$[10^6,10^6+10^5)$ & $0.231$ & $0.237$ \\
+$[10^{10},10^{10}+10^5)$ & $0.272$ & $0.304$ \\
+$[10^{14},10^{14}+10^5)$ & $0.297$ & $0.333$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Theorem~\ref{thm:k3} is formalized as well. Its final theorem,
+\lean{Erdos727.K3.erdos\_727\_k\_3}, is the case $k=3$ of the statement
+\lean{erdos\_727} of~\cite{FC}, and it depends only on the three standard axioms. The
+family-independent lemmas are proved for any quadratic family $At^2+Bt+C$, and the
+lemmas of the $k=2$ proof are recovered from them as instances. The sums over primes in
+residue classes come from Mathlib's
+\lean{Chebyshev.tendsto\_sum\_log\_prime\_modEq\_div\_atTop}.
 
 \section{The formal proof}\label{sec:lean}
 

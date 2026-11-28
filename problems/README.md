@@ -9,7 +9,7 @@
 | [Erdős #647](erdos_0647) | explored | No example up to 10⁹ |
 | [Erdős #677](erdos_0677) | explored | No collision for k ≤ 12 and n < 2·10⁶ |
 | [Erdős #686](erdos_0686) | explored | No solution for N = 4, 25, 49 in the searched range |
-| [Erdős #727](erdos_0727) | partial | The case k = 2 is proved in Lean |
+| [Erdős #727](erdos_0727) | partial | The cases k = 2 and k = 3 are proved in Lean |
 | [Erdős #835](erdos_0835) | partial | k = 10 and k = 12 are impossible |
 
 **proved**: the problem is settled and the proof is checked in Lean.
