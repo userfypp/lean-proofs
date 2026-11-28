@@ -4,7 +4,7 @@ public import problems.erdos_0727.lean.k3.cofactor
 public import problems.erdos_0727.lean.quadratic.third_digit
 public import problems.erdos_0727.lean.analytic.prime_recip_mod
 public import problems.erdos_0727.lean.analytic.prime_sums
-public import problems.erdos_0727.lean.fixed_primes
+public import problems.erdos_0727.lean.quadratic.fixed_primes
 public import problems.erdos_0727.lean.kummer
 
 /-!

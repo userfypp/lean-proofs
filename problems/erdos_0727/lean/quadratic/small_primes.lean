@@ -1,21 +1,27 @@
 module
 
 public import problems.erdos_0727.lean.quadratic.basic
-public import problems.erdos_0727.lean.small_primes
+public import problems.erdos_0727.lean.analytic.prime_recip
+public import problems.erdos_0727.lean.analytic.prime_sums
+public import Mathlib.Analysis.SpecialFunctions.Pow.Continuity
 
 /-!
-# Lemma 2 for general quadratic families: small growing primes
+# Lemma 2 of the note: small growing primes
 
-Generalization of `small_primes.lean` from `F = 6t² + 11t + 3` to `quad A B C`.
+For `n = quad A B C t`, the `t ∈ [T, 2T]` that fail at some prime `p₀ ≤ p ≤ T^δ` number at
+most `ε(δ)·T`, with `ε(δ) → 0`.
 
 * `quad_mod_injective`: on a class `t ≡ t' (mod p)` with `p ∤ 2At + B`, `quad A B C` is
   injective modulo `p^L`, because `quad t − quad t' = (t − t')(A(t + t') + B)` and the second
   factor is `≡ 2At + B (mod p)`.
+* `card_no_carry_class_le`: in a fixed class modulo `p`, there are at most
+  `((p+1)/2)^(L−1)` residues `r mod p^L` with no carry at positions `2, …, L`.
 * `card_class_le_quad`: the count of `t ∈ [T, 2T]` in a class modulo `p` with no carry at
   positions `2, …, L`.
+* `sum_inv_primes_Ioc_sq_le`: `Σ_{y < p ≤ y²} 1/p` is bounded uniformly in `y`
+  (from equation (26)).
 * `small_primes_bad_of`: Lemma 2 for an arbitrary family of bad events `Bad p t`, whose
   count for each prime `p ≥ p₀` is bounded by `c (T + 1) (4/7)^M / p`.
-* `small_primes_bad_of_quad`: the original `small_primes_bad` derived from it.
 -/
 
 @[expose] public section
@@ -53,6 +59,117 @@ theorem quad_mod_injective {A B C p : ℕ} (hp : p.Prime) {t t' L : ℕ} (htt' :
       Nat.isCoprime_iff_coprime.2 hcop
     exact hc.dvd_of_dvd_mul_right h1
   exact Nat.modEq_iff_dvd.2 hd
+
+open Classical in
+theorem card_no_carry_class_le (p L a : ℕ) (hp : 2 ≤ p) :
+    ((range (p ^ L)).filter fun r =>
+        r % p = a ∧ ∀ i ∈ Icc 2 L, 2 * (r % p ^ i) < p ^ i).card ≤ ((p + 1) / 2) ^ (L - 1) := by
+  induction L with
+  | zero => 
+    refine le_trans (Finset.card_le_one.2 ?_) (by simp)
+    intro x hx y hy
+    simp only [mem_filter, mem_range, pow_zero] at hx hy
+    omega
+  | succ L ih =>
+    by_cases hL : L = 0
+    · subst hL
+      simp only [zero_add, pow_one, Nat.sub_self, pow_zero]
+      refine Finset.card_le_one.2 fun x hx y hy => ?_
+      simp only [mem_filter, mem_range] at hx hy
+      rw [Nat.mod_eq_of_lt hx.1] at hx
+      rw [Nat.mod_eq_of_lt hy.1] at hy
+      omega
+    · have hL1 : 1 ≤ L := Nat.pos_of_ne_zero hL
+      have hpL : 0 < p ^ L := pow_pos (by omega) _
+      have hsub : ((range (p ^ (L + 1))).filter fun r =>
+          r % p = a ∧ ∀ i ∈ Icc 2 (L + 1), 2 * (r % p ^ i) < p ^ i).card ≤
+          (((range (p ^ L)).filter fun r =>
+            r % p = a ∧ ∀ i ∈ Icc 2 L, 2 * (r % p ^ i) < p ^ i) ×ˢ
+            range ((p + 1) / 2)).card := by
+        refine Finset.card_le_card_of_injOn (fun r => (r % p ^ L, r / p ^ L)) ?_ ?_
+        · intro r hr
+          simp only [coe_filter, mem_range, Set.mem_ofPred_eq] at hr
+          obtain ⟨hr1, hr2, hr3⟩ := hr
+          simp only [coe_product, coe_filter, mem_range, Set.mem_prod, Set.mem_ofPred_eq]
+          have hdiv : r / p ^ L < p := by
+            rw [Nat.div_lt_iff_lt_mul hpL]; rw [pow_succ] at hr1; linarith
+          have hlast := hr3 (L + 1) (by simp [mem_Icc]; omega)
+          rw [Nat.mod_eq_of_lt hr1] at hlast
+          have hdecomp := Nat.mod_add_div r (p ^ L)
+          have hpow : p ^ (L + 1) = p ^ L * p := pow_succ _ _
+          rw [hpow] at hlast
+          have h2d : 2 * (r / p ^ L) < p := by
+            by_contra hc
+            push Not at hc
+            have : p ^ L * p ≤ p ^ L * (2 * (r / p ^ L)) := Nat.mul_le_mul_left _ hc
+            have := Nat.zero_le (r % p ^ L)
+            nlinarith
+          refine ⟨⟨Nat.mod_lt _ hpL, ?_, ?_⟩, ?_⟩
+          · rw [Nat.mod_mod_of_dvd _ (dvd_pow_self p hL)]; exact hr2
+          · intro i hi
+            rw [mem_Icc] at hi
+            rw [Nat.mod_mod_of_dvd _ (pow_dvd_pow p hi.2)]
+            exact hr3 i (by rw [mem_Icc]; omega)
+          · rw [mem_coe, mem_range]; omega
+        · intro r hr r' hr' h
+          simp only [coe_filter, mem_range, Set.mem_ofPred_eq] at hr hr'
+          simp only [Prod.mk.injEq] at h
+          rw [← Nat.mod_add_div r (p ^ L), ← Nat.mod_add_div r' (p ^ L), h.1, h.2]
+      refine hsub.trans ?_
+      rw [card_product, card_range]
+      have := ih
+      calc _ ≤ ((p + 1) / 2) ^ (L - 1) * ((p + 1) / 2) := Nat.mul_le_mul this le_rfl
+        _ = ((p + 1) / 2) ^ (L + 1 - 1) := by
+          rw [← pow_succ]; congr 1; omega
+
+theorem sum_inv_primes_Ioc_sq_le :
+    ∃ C : ℝ, ∀ y : ℝ, 2 ≤ y → primeRecipSum (y ^ 2) - primeRecipSum y ≤ C := by
+  have hlim := tendsto_primeRecipSum_rpow' (α := 1) (β := 2) one_pos (by norm_num)
+  obtain ⟨x₀, hx₀⟩ := eventually_atTop.1 (hlim.eventually (gt_mem_nhds
+    (show Real.log (2 / 1) < Real.log (2 / 1) + 1 by linarith)))
+  refine ⟨max (Real.log (2 / 1) + 1) (primeRecipSum ((max x₀ 2) ^ 2)), fun y hy => ?_⟩
+  by_cases hyx : max x₀ 2 ≤ y
+  · refine (le_max_left _ _).trans' ?_
+    have := hx₀ y ((le_max_left _ _).trans hyx)
+    rw [Real.rpow_two, Real.rpow_one] at this
+    exact this.le
+  · push Not at hyx
+    refine (le_max_right _ _).trans' ?_
+    have := primeRecipSum_mono (x := y ^ 2) (y := (max x₀ 2) ^ 2) (by positivity)
+      (by have : y ≤ max x₀ 2 := hyx.le; nlinarith)
+    linarith [primeRecipSum_nonneg y]
+
+theorem card_Icc_modEq_le (T m s : ℕ) (hm : 0 < m) :
+    ((Icc T (2 * T)).filter fun t => t % m = s).card ≤ T / m + 2 := by
+  have h1 : ((Icc T (2 * T)).filter fun t => t % m = s).card ≤ (Icc (T / m) (2 * T / m)).card := by
+    refine Finset.card_le_card_of_injOn (fun t => t / m) ?_ ?_
+    · intro t ht
+      simp only [coe_filter, mem_Icc, Set.mem_ofPred_eq] at ht
+      simp only [coe_Icc, Set.mem_Icc]
+      exact ⟨Nat.div_le_div_right ht.1.1, Nat.div_le_div_right ht.1.2⟩
+    · intro t ht t' ht' h
+      simp only [coe_filter, mem_Icc, Set.mem_ofPred_eq] at ht ht'
+      rw [← Nat.mod_add_div t m, ← Nat.mod_add_div t' m, ht.2]
+      simp only at h
+      rw [h, ht'.2]
+  rw [Nat.card_Icc] at h1
+  have h2 : 2 * T / m < 2 * (T / m) + 2 := by
+    rw [Nat.div_lt_iff_lt_mul hm]
+    have := Nat.mod_add_div T m
+    have := Nat.mod_lt T hm
+    nlinarith
+  omega
+
+theorem card_root_le_one {p c d : ℕ} (hp : p.Prime) (hc : ¬ p ∣ c) :
+    ((range p).filter fun a => p ∣ c * a + d).card ≤ 1 := by
+  refine Finset.card_le_one.2 fun x hx y hy => ?_
+  simp only [mem_filter, mem_range] at hx hy
+  have h1 : c * x + d ≡ c * y + d [MOD p] :=
+    (Nat.modEq_zero_iff_dvd.2 hx.2).trans (Nat.modEq_zero_iff_dvd.2 hy.2).symm
+  have h2 : x ≡ y [MOD p] := Nat.ModEq.cancel_left_of_coprime
+    ((Nat.Prime.coprime_iff_not_dvd hp).2 hc) (Nat.ModEq.add_right_cancel' d h1)
+  unfold Nat.ModEq at h2
+  rwa [Nat.mod_eq_of_lt hx.1, Nat.mod_eq_of_lt hy.1] at h2
 
 open Classical in
 theorem card_class_le_quad {A B C p T L a : ℕ} (hp : p.Prime) (hL : 1 ≤ L) (ha : a < p)
@@ -116,6 +233,77 @@ theorem card_class_le_quad {A B C p T L a : ℕ} (hp : p.Prime) (hL : 1 ≤ L) (
     _ ≤ (T / p ^ L + 2) * ((p + 1) / 2) ^ (L - 1) :=
         Nat.mul_le_mul le_rfl ((card_le_card himg).trans hSc)
     _ = _ := mul_comm _ _
+
+theorem exponent_block {p T L D k : ℕ} (hT : 2 ≤ T) (hD : 1 ≤ D)
+    (hp : (p : ℝ) ≤ (T : ℝ) ^ ((1 / (D : ℝ)) / 2 ^ k)) (hTL : T < p ^ (L + 1)) :
+    (k + 1) * D ≤ L := by
+  have hT1 : (1 : ℝ) < T := by exact_mod_cast hT
+  have hD0 : (0 : ℝ) < D := by exact_mod_cast hD
+  set s : ℝ := (1 / (D : ℝ)) / 2 ^ k with hs
+  have h1 : (p : ℝ) ^ (L + 1) ≤ ((T : ℝ) ^ s) ^ (L + 1) :=
+    pow_le_pow_left₀ (by positivity) hp _
+  have h2 : ((T : ℝ) ^ s) ^ (L + 1) = (T : ℝ) ^ (s * ((L + 1 : ℕ) : ℝ)) := by
+    rw [← Real.rpow_natCast, ← Real.rpow_mul (by positivity)]
+  have h3 : (T : ℝ) < (T : ℝ) ^ (s * ((L + 1 : ℕ) : ℝ)) := by
+    calc (T : ℝ) < (p : ℝ) ^ (L + 1) := by exact_mod_cast hTL
+      _ ≤ _ := h1.trans h2.le
+  have h4 : (1 : ℝ) < s * ((L + 1 : ℕ) : ℝ) := by
+    by_contra h
+    push Not at h
+    have := Real.rpow_le_rpow_of_exponent_le hT1.le h
+    rw [Real.rpow_one] at this
+    linarith
+  have h5 : (D : ℝ) * 2 ^ k < ((L + 1 : ℕ) : ℝ) := by
+    rw [hs, show 1 / (D : ℝ) / 2 ^ k * ((L + 1 : ℕ) : ℝ) = ((L + 1 : ℕ) : ℝ) / (D * 2 ^ k) by
+      field_simp] at h4
+    rwa [lt_div_iff₀ (by positivity), one_mul] at h4
+  have h6 : D * 2 ^ k < L + 1 := by exact_mod_cast h5
+  have h7 : k + 1 ≤ 2 ^ k := Nat.lt_two_pow_self
+  nlinarith
+
+theorem block_sum_le {C : ℝ} (hC : ∀ y : ℝ, 2 ≤ y → primeRecipSum (y ^ 2) - primeRecipSum y ≤ C)
+    (hC0 : 0 ≤ C) (P : Finset ℕ) (hP : ∀ p ∈ P, p.Prime ∧ 7 ≤ p) {y : ℝ} (hy0 : 0 < y)
+    (hblock : ∀ p ∈ P, y < p ∧ (p : ℝ) ≤ y ^ 2) : ∑ p ∈ P, (1 : ℝ) / p ≤ C := by
+  rcases P.eq_empty_or_nonempty with rfl | ⟨p0, hp0⟩
+  · simpa using hC0
+  have hy2 : 2 ≤ y := by
+    have h7 : (7 : ℝ) ≤ p0 := by exact_mod_cast (hP p0 hp0).2
+    have := (hblock p0 hp0).2
+    by_contra h
+    push Not at h
+    nlinarith
+  have hy1 : y ≤ y ^ 2 := by nlinarith
+  have hsub : P ⊆ ((Iic ⌊y ^ 2⌋₊).filter Nat.Prime) \ ((Iic ⌊y⌋₊).filter Nat.Prime) := by
+    intro p hp
+    simp only [Finset.mem_sdiff, Finset.mem_filter, Finset.mem_Iic]
+    refine ⟨⟨Nat.le_floor (hblock p hp).2, (hP p hp).1⟩, fun h => ?_⟩
+    have := Nat.floor_le hy0.le
+    have := (hblock p hp).1
+    have h' : (p : ℝ) ≤ ⌊y⌋₊ := by exact_mod_cast h.1
+    linarith
+  have hsub2 : (Iic ⌊y⌋₊).filter Nat.Prime ⊆ (Iic ⌊y ^ 2⌋₊).filter Nat.Prime := by
+    intro p hp
+    simp only [mem_filter, mem_Iic] at hp ⊢
+    exact ⟨hp.1.trans (Nat.floor_le_floor hy1), hp.2⟩
+  calc ∑ p ∈ P, (1 : ℝ) / p
+      ≤ ∑ p ∈ ((Iic ⌊y ^ 2⌋₊).filter Nat.Prime) \ ((Iic ⌊y⌋₊).filter Nat.Prime), (1 : ℝ) / p :=
+        Finset.sum_le_sum_of_subset_of_nonneg hsub fun p _ _ => by positivity
+    _ = primeRecipSum (y ^ 2) - primeRecipSum y := by
+        have := Finset.sum_sdiff (f := fun p : ℕ => (1 : ℝ) / p) hsub2
+        unfold primeRecipSum
+        linarith
+    _ ≤ C := hC y hy2
+
+theorem exists_block {a : ℕ → ℝ} {x : ℝ} (K : ℕ) (h0 : x ≤ a 0) (hK : a K < x) :
+    ∃ k < K, a (k + 1) < x ∧ x ≤ a k := by
+  induction K with
+  | zero => exact absurd (h0.trans_lt hK) (lt_irrefl _)
+  | succ K ih =>
+    by_cases h : x ≤ a K
+    · exact ⟨K, Nat.lt_succ_self K, hK, h⟩
+    · push Not at h
+      obtain ⟨k, hk, hk'⟩ := ih h
+      exact ⟨k, by omega, hk'⟩
 
 open Classical in
 theorem small_primes_bad_of (Bad : ℕ → ℕ → Prop) [∀ p, DecidablePred (Bad p)] {p₀ : ℕ}
@@ -279,18 +467,6 @@ theorem small_primes_bad_of (Bad : ℕ → ℕ → Prop) [∀ p, DecidablePred (
         rw [h3]
         nlinarith [mul_nonneg hK0 (by linarith : (0 : ℝ) ≤ 2 * T - (T + 1)),
           mul_nonneg hK0 hT0.le]
-
-open Classical in
-/-- The original `small_primes_bad`, as a consequence of `small_primes_bad_of`. -/
-theorem small_primes_bad_of_quad {ε : ℝ} (hε : 0 < ε) :
-    ∃ δ : ℝ, 0 < δ ∧ ∀ᶠ T : ℕ in atTop, (((Icc T (2 * T)).filter fun t =>
-      ∃ p : ℕ, p.Prime ∧ 7 ≤ p ∧ (p : ℝ) ≤ (T : ℝ) ^ δ ∧ p ∣ (F t + 1) * (F t + 2) ∧
-        ((2 * F t).choose (F t)).factorization p < 2).card : ℝ) ≤ ε * T := by
-  obtain ⟨δ, hδ, h⟩ := small_primes_bad_of
-    (fun p t => p ∣ (F t + 1) * (F t + 2) ∧ ((2 * F t).choose (F t)).factorization p < 2)
-    (p₀ := 7) le_rfl (c := 12) (by norm_num)
-    (fun p T M hp hp7 hpL => card_bad_prime_real hp hp7 hpL) hε
-  exact ⟨δ, hδ, by simpa only [and_assoc] using h⟩
 
 end Erdos727
 

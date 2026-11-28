@@ -1,6 +1,7 @@
 module
 
-public import problems.erdos_0727.lean.family
+public import Mathlib.Tactic.Ring
+public import Mathlib.Order.Monotone.Defs
 
 /-!
 # Quadratic families `n = A t² + B t + C`
@@ -13,9 +14,6 @@ namespace Erdos727
 
 /-- The quadratic `A t² + B t + C`. -/
 def quad (A B C t : ℕ) : ℕ := A * t ^ 2 + B * t + C
-
-theorem F_eq_quad : F = quad 6 11 3 := by
-  funext t; rfl
 
 theorem quad_sub (A B C t t' : ℕ) :
     (quad A B C t : ℤ) - quad A B C t' = ((t : ℤ) - t') * (A * (t + t') + B) := by

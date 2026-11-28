@@ -3,7 +3,8 @@ module
 public import problems.erdos_0727.lean.k3.family
 public import problems.erdos_0727.lean.quadratic.digits
 public import problems.erdos_0727.lean.analytic.prime_sums
-public import problems.erdos_0727.lean.fixed_primes
+public import problems.erdos_0727.lean.quadratic.fixed_primes
+public import problems.erdos_0727.lean.kummer
 
 /-!
 # Erdős #727, k = 3: primes below `√T` and square factors

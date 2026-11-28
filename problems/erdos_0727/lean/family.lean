@@ -1,6 +1,7 @@
 module
 
 public import problems.erdos_0727.lean.kummer
+public import problems.erdos_0727.lean.quadratic.basic
 public import Mathlib.Tactic.LinearCombination
 public import Mathlib.Tactic.Linarith
 public import Mathlib.Tactic.Zify
@@ -11,6 +12,7 @@ public import Mathlib.Tactic.Zify
 Algebraic part of the candidate argument (see `../README.md`).
 
 * `family_succ`, `family_add_two`: `n + 1 = (2t+1)(3t+4)` and `n + 2 = (t+1)(6t+5)`.
+* `F_eq_quad`: `F = quad 6 11 3`, so the lemmas of `quadratic/` apply to `F`.
 * `sq_dvd_of_dvd_two_mul_add_one`, `sq_dvd_of_dvd_three_mul_add_four`,
   `sq_dvd_of_dvd_add_one`: if a prime `p ≥ 7` divides `2t+1`, `3t+4` or `t+1` with
   small cofactor `a` (`5a < p`, `10a < p`, `2a < p`), then `p² ∣ C(2n, n)`.
@@ -25,6 +27,9 @@ open Nat
 
 /-- The family of the candidate argument. -/
 def F (t : ℕ) : ℕ := 6 * t ^ 2 + 11 * t + 3
+
+theorem F_eq_quad : F = quad 6 11 3 := by
+  funext t; rfl
 
 theorem family_succ (t : ℕ) : F t + 1 = (2 * t + 1) * (3 * t + 4) := by unfold F; ring
 

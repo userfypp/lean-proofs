@@ -1042,7 +1042,9 @@ kernel. The prime number theorem enters through Mathlib's
 \lean{Chebyshev.tendsto\_theta\_div\_atTop} and \lean{Nat.isEquivalent\_primeCounting},
 and Kummer's theorem through \lean{Nat.factorization\_choose}.\par}
 
-Table~\ref{tab:lean} lists the Lean name of each result. Lean writes $v_p(m)$ as
+Table~\ref{tab:lean} lists the Lean name of each result. Names ending in \lean{Q} or
+\lean{\_quad} are stated for any family $At^2+Bt+C$, and the $k=2$ results are their
+instances $A=6$, $B=11$, $C=3$. Lean writes $v_p(m)$ as
 \lean{m.factorization p} and takes $T$ and $P$ to be natural numbers, so that
 $\lfloor T/p\rfloor$ is natural-number division. In a few places it proves a slightly
 weaker bound than the one stated here, for instance $T/p^L+2$ in place of $T/p^L+1$.
@@ -1056,7 +1058,7 @@ In this paper & In the Lean files \\
 \midrule
 Lemma~\ref{lem:reduction} & \lean{good\_iff}, \lean{good\_iff\_factorization} \\
 Lemma~\ref{lem:carries} & \lean{carry\_one\_of\_dvd\_succ}, \lean{carry\_one\_of\_dvd\_add\_two}, \lean{two\_le\_factorization\_choose} \\
-Lemma~\ref{lem:identities} & \lean{family\_succ}, \lean{family\_add\_two}, \lean{phaseDecomp} \\
+Lemma~\ref{lem:identities} & \lean{family\_succ}, \lean{family\_add\_two}, \lean{phaseDecompQ} \\
 Lemma~\ref{lem:onefactor} & \lean{not\_dvd\_twelve}, \lean{mod\_eq\_of\_dvd\_form}, \lean{sq\_dvd\_form} \\
 Lemma~\ref{lem:cofactor} & \lean{sq\_dvd\_of\_dvd\_two\_mul\_add\_one}, \lean{sq\_dvd\_of\_dvd\_add\_one}, \lean{sq\_dvd\_of\_dvd\_three\_mul\_add\_four}, \lean{no\_carry\_two\_of\_dvd\_six\_mul\_add\_five} \\
 Lemma~\ref{lem:geometric} & \lean{norm\_sum\_e\_linear\_le}, \lean{linBound} \\
@@ -1066,13 +1068,13 @@ Lemma~\ref{lem:majorant} & \lean{exists\_trig\_majorant} \\
 Proposition~\ref{prop:box} & \lean{card\_box\_le} \\
 Lemma~\ref{lem:mertens} & \lean{tendsto\_primeRecipSum\_rpow'} \\
 Corollary~\ref{cor:primesums} & \lean{tendsto\_primeCounting\_div}, \lean{sum\_primes\_Ioc\_rpow\_le}, \lean{sum\_primes\_Ioc\_linear\_le}, \lean{sum\_inv\_sq\_primes\_le}, \lean{sum\_inv\_primes\_Ioc\_sq\_le} \\
-Proposition~\ref{prop:digitsums} & \lean{norm\_sum\_e\_digitPhase\_le} \\
+Proposition~\ref{prop:digitsums} & \lean{norm\_sum\_e\_digitPhase\_le\_quad} \\
 Theorem~\ref{thm:digits} & \lean{card\_no\_carry\_le} \\
 Lemma~\ref{lem:fewcarries} & \lean{card\_few\_carries\_le}, \lean{tendsto\_card\_few\_carries} \\
-Lemma~\ref{lem:fibres} & \lean{card\_fiber\_F\_le} \\
+Lemma~\ref{lem:fibres} & \lean{card\_fiber\_quad\_le} \\
 Lemma~\ref{lem:highval} & \lean{card\_valuation\_large\_le} \\
 Proposition~\ref{prop:fixed} & \lean{fixed\_prime\_bad\_density} \\
-Lemma~\ref{lem:hensel} & \lean{F\_mod\_injective} \\
+Lemma~\ref{lem:hensel} & \lean{quad\_mod\_injective} \\
 Lemma~\ref{lem:smallcount} & \lean{card\_rootSet\_le}, \lean{card\_no\_carry\_class\_le}, \lean{card\_bad\_prime\_real} \\
 Proposition~\ref{prop:small} & \lean{small\_primes\_bad} \\
 Propositions~\ref{prop:band}--\ref{prop:squares} & \lean{card\_bad\_band\_le}, \lean{card\_divisible\_range\_le}, \lean{card\_sq\_dvd\_le} \\

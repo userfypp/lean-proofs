@@ -1,19 +1,31 @@
 module
 
-public import problems.erdos_0727.lean.digits
 public import problems.erdos_0727.lean.quadratic.basic
+public import problems.erdos_0727.lean.analytic.weyl_sum
+public import problems.erdos_0727.lean.analytic.box_count
+public import Mathlib.Analysis.SpecialFunctions.Log.Base
+public import Mathlib.Data.Nat.Prime.Int
+public import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
 
 /-!
-# Digit equidistribution for any quadratic family
+# Lemma 3 of the note: the base-`p` digits of `quad A B C t` equidistribute
 
-Generalizes the family-specific part of `digits.lean` from `F t = 6t² + 11t + 3` to
-`quad A B C t = A t² + B t + C`. Only the constants change: for `t = t₀ + p·s` one has
-`n = A p² s² + (2 A t₀ + B) p·s + quad A B C t₀`, the hypothesis `p ∤ 2 A t₀ + B` replaces
-`p ∤ 12 t₀ + 11`, and `p ≥ 8 A H` replaces `p ≥ 48 H`.
+Fix a prime `p` and a class `t ≡ t₀ (mod p)`, and run over `t = t₀ + p·s`. Then
+`n = A p² s² + (2 A t₀ + B) p·s + quad A B C t₀` and the fractions `n/p^j`, `j = 2, …, d+1`,
+are quadratic polynomials in `s`. All we use is `p ∤ 2 A t₀ + B`.
 
-* `norm_sum_e_digitPhase_le_quad`: exponential sums with fixed frequencies are `o(L)`.
-* `card_no_carry_le_quad`: the proportion of `s` with no carry at positions `2, …, d+1`
-  is at most `2^(−d) + ε`.
+* `two_mul_mod_lt_iff`: there is no carry at position `j` if and only if
+  `{n/p^j} < 1/2`.
+* `norm_sum_e_digitPhase_le_quad`: exponential sums with fixed frequencies `h ≠ 0`
+  are `o(L)`, uniformly over the prime range (17) of the note. Uses
+  `norm_sum_e_quadratic_le` if some `h_j` with `j ≥ 3` is nonzero, and the geometric
+  sum (`linBound`) if only `h_2` is.
+* `card_no_carry_le_quad`: equation (22): the proportion of `s` with no carry at
+  positions `2, …, d+1` is at most `2^(−d) + ε`.
+
+The range in the note is `X^δ ≤ p ≤ X^(1/2−η)`, `p ≤ X^(2/J−η)` with `J = d + 1`, and
+the length is `L ≍ X/p`. Here we ask for `p^(d+1) ≤ X^(2−η)` (equivalent up to changing
+`η`) and `X/(7p) ≤ L`.
 -/
 
 @[expose] public section
@@ -25,6 +37,20 @@ open Finset Real
 /-- Phase `Σ_j h_j·quad A B C (t₀ + p·s)/p^(j+2)`, with `j : Fin d`. -/
 noncomputable def digitPhaseQ (A B C d p t₀ : ℕ) (h : Fin d → ℤ) (s : ℕ) : ℝ :=
   ∑ j : Fin d, (h j : ℝ) * ((quad A B C (t₀ + p * s) : ℝ) / (p : ℝ) ^ ((j : ℕ) + 2))
+
+theorem eInt (m : ℤ) : e (m : ℝ) = 1 := by
+  unfold e
+  have := Complex.exp_int_mul_two_pi_mul_I m
+  rw [← this]
+  congr 1
+  push_cast
+  ring
+
+theorem eAddInt (x : ℝ) (m : ℤ) : e (x + m) = e x := by
+  rw [e_add, eInt, mul_one]
+
+/-- Coefficients `h_j` extended by zero to all of `ℕ`. -/
+def digitCoeff (d : ℕ) (h : Fin d → ℤ) (j : ℕ) : ℤ := if hj : j < d then h ⟨j, hj⟩ else 0
 
 /-- Coefficient of `s²` without the term `j = 0`. -/
 noncomputable def digitAQ (A d p : ℕ) (g : ℕ → ℤ) : ℝ :=
@@ -84,6 +110,86 @@ theorem normSumDigitPhaseEqQ (A B C d p t₀ : ℕ) (h : Fin d → ℤ) (hd : 0 
       ring
     rw [this, eAddInt, e_add, mul_comm]
   rw [Finset.sum_congr rfl (fun s _ => key s), ← Finset.mul_sum, norm_mul, norm_e, one_mul]
+
+theorem linBound (p : ℕ) (hp : p.Prime) (a : ℤ) (hpa : ¬ (p : ℤ) ∣ a) (N M : ℕ) :
+    ‖∑ s ∈ Ico N (N + M), e (((a : ℝ) / p) * s)‖ ≤ p / 2 := by
+  have hPpos : (0 : ℝ) < p := by exact_mod_cast hp.pos
+  set θ : ℝ := (a : ℝ) / p with hθ
+  set m : ℤ := round θ with hm
+  set θ' : ℝ := θ - m with hθ'
+  have hterm : ∀ s : ℕ, e (θ * s) = e (θ' * s) := by
+    intro s
+    have : θ * s = θ' * s + ((m * s : ℤ) : ℝ) := by
+      rw [hθ']
+      push_cast
+      ring
+    rw [this, eAddInt]
+  have hθ'abs : |θ'| ≤ 1 / 2 := abs_sub_round θ
+  have hθ'eq : θ' = ((a - m * p : ℤ) : ℝ) / p := by
+    rw [hθ', hθ]
+    push_cast
+    field_simp
+  have hnz : a - m * p ≠ 0 := by
+    intro h0
+    apply hpa
+    exact ⟨m, by linarith⟩
+  have hge : (1 : ℝ) ≤ |((a - m * p : ℤ) : ℝ)| := by
+    have := Int.one_le_abs hnz
+    exact_mod_cast this
+  have hθ'ge : 1 / (p : ℝ) ≤ |θ'| := by
+    rw [hθ'eq, abs_div, abs_of_pos hPpos]
+    exact div_le_div_of_nonneg_right hge hPpos.le
+  have hne : θ' ≠ 0 := by
+    intro h0
+    rw [h0, abs_zero] at hθ'ge
+    have : 0 < 1 / (p : ℝ) := by positivity
+    linarith
+  rw [Finset.sum_congr rfl (fun s _ => hterm s)]
+  refine (norm_sum_e_linear_le θ' N M hne hθ'abs).trans ?_
+  have h1 : 1 ≤ |θ'| * p := by
+    have := mul_le_mul_of_nonneg_right hθ'ge hPpos.le
+    rwa [one_div, inv_mul_cancel₀ hPpos.ne'] at this
+  have hpos : 0 < |θ'| := abs_pos.mpr hne
+  rw [div_le_iff₀ (by positivity)]
+  nlinarith
+
+theorem eventuallyOneAddLogLe (d : ℕ) {c₁ c₂ a : ℝ} (h1 : 0 < c₁) (h2 : 0 < c₂) (ha : 0 < a) :
+    ∀ᶠ X : ℝ in Filter.atTop, c₁ * (1 + d * Real.log X) ≤ c₂ * X ^ a := by
+  have hd : (0 : ℝ) < d + 1 := by positivity
+  have hlog := (isLittleO_log_rpow_atTop ha).def (c := c₂ / (2 * c₁ * (d + 1))) (by positivity)
+  have h3 := (tendsto_rpow_atTop ha).eventually_ge_atTop (2 * c₁ / c₂)
+  filter_upwards [hlog, h3, Filter.eventually_ge_atTop 1] with X hX hX3 hX1
+  have hXa : 0 ≤ X ^ a := Real.rpow_nonneg (by linarith) a
+  rw [Real.norm_of_nonneg (Real.log_nonneg hX1), Real.norm_of_nonneg hXa] at hX
+  have hc1 : c₁ ≤ c₂ / 2 * X ^ a := by
+    have := (div_le_iff₀ h2).1 hX3
+    linarith
+  have hc2 : c₁ * (d * Real.log X) ≤ c₂ / 2 * X ^ a := by
+    have hd0 : (0 : ℝ) ≤ d := Nat.cast_nonneg d
+    calc c₁ * (d * Real.log X)
+        ≤ c₁ * (d * (c₂ / (2 * c₁ * (d + 1)) * X ^ a)) := by gcongr
+      _ = c₂ / 2 * X ^ a * (d / (d + 1)) := by field_simp
+      _ ≤ c₂ / 2 * X ^ a * 1 := by
+          gcongr
+          rw [div_le_one hd]
+          linarith
+      _ = _ := mul_one _
+  nlinarith
+
+theorem two_mul_mod_lt_iff (n p j : ℕ) (hp : 0 < p) :
+    2 * (n % p ^ j) < p ^ j ↔ Int.fract ((n : ℝ) / (p : ℝ) ^ j) < 1 / 2 := by
+  have hq : (0 : ℝ) < (p : ℝ) ^ j := by positivity
+  have h := Int.fract_div_natCast_eq_div_natCast_mod (k := ℝ) (m := n) (n := p ^ j)
+  push_cast at h
+  rw [h, div_lt_iff₀ hq]
+  generalize n % p ^ j = r
+  constructor
+  · intro h2
+    have : (2 * r : ℝ) < (p : ℝ) ^ j := by exact_mod_cast h2
+    linarith
+  · intro h2
+    have : (2 * r : ℝ) < (p : ℝ) ^ j := by linarith
+    exact_mod_cast this
 
 theorem coeffBoundsQ (A d p : ℕ) (hA : 0 < A) (g : ℕ → ℤ) (H : ℝ) (hH : ∑ j ∈ range d, |(g j : ℝ)| ≤ H)
     (hpH : 8 * A * H ≤ p) (hH1 : 1 ≤ H) (j₁ : ℕ) (hj₁ : 1 ≤ j₁ ∧ j₁ < d) (hg : g j₁ ≠ 0)
@@ -410,23 +516,6 @@ theorem card_no_carry_le_quad (A B C : ℕ) (hA : 0 < A) (d : ℕ) {ε δ₀ η 
   rw [hcard] at hb
   exact_mod_cast hb
 
-/-- Faithfulness check: the generic statement with `A = 6, B = 11, C = 3` is `card_no_carry_le`. -/
-theorem card_no_carry_le_of_quad (d : ℕ) {ε δ₀ η : ℝ} (hε : 0 < ε) (hδ₀ : 0 < δ₀) (hη : 0 < η) :
-    ∃ X₀ : ℝ, ∀ X ≥ X₀, ∀ p : ℕ, p.Prime → X ^ δ₀ ≤ p → (p : ℝ) ≤ X ^ (1 / 2 - η) →
-      (p : ℝ) ^ (d + 1) ≤ X ^ (2 - η) →
-      ∀ t₀ S L : ℕ, ¬ p ∣ 12 * t₀ + 11 → X / (7 * p) ≤ L →
-        (((Ico S (S + L)).filter fun s =>
-            ∀ j : Fin d, 2 * (F (t₀ + p * s) % p ^ ((j : ℕ) + 2)) < p ^ ((j : ℕ) + 2)).card : ℝ)
-          ≤ ((1 / 2) ^ d + ε) * L := by
-  obtain ⟨X₀, hX₀⟩ := card_no_carry_le_quad 6 11 3 (by norm_num) d hε hδ₀ hη
-  refine ⟨X₀, fun X hX p hp h1 h2 h3 t₀ S L h4 h5 => ?_⟩
-  have h4' : ¬ p ∣ 2 * 6 * t₀ + 11 := by
-    have : 2 * 6 * t₀ + 11 = 12 * t₀ + 11 := by ring
-    rwa [this]
-  have := hX₀ X hX p hp h1 h2 h3 t₀ S L h4' h5
-  rwa [← F_eq_quad] at this
-
 end Erdos727
-
 
 end

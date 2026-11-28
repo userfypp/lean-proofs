@@ -1,14 +1,15 @@
 module
 
-public import problems.erdos_0727.lean.large_primes
 public import problems.erdos_0727.lean.quadratic.digits
 
 /-!
 # The third digit for any quadratic family
 
-Generalizes `card_no_carry_three_le` of `large_primes.lean` from `F` to `quad A B C`. For
-`t = t₀ + p·s` the fraction `h·quad A B C t / p³` has phase
-`(A h / p) s² + h (2 A t₀ + B) / p² · s` plus a constant, with `λ = 2 A |h| / p`.
+For `√T ≤ p ≤ T^(2/3−η)`, `{quad A B C t/p³}` equidistributes in each class
+`t ≡ t₀ (mod p)` (equation (24)), so at most `(1/2 + ε)·L` values of `s` have no carry at
+position 3 (`card_no_carry_three_le_quad`). For `t = t₀ + p·s` the fraction
+`h·quad A B C t / p³` has phase `(A h / p) s² + h (2 A t₀ + B) / p² · s` plus a constant,
+with `λ = 2 A |h| / p`.
 -/
 
 @[expose] public section
@@ -138,15 +139,5 @@ theorem card_no_carry_three_le_quad (A B C : ℕ) (hA : 0 < A) {ε η : ℝ} (h�
   rw [hcard] at hb
   rw [pow_one] at hb
   exact hb
-
-/-- Faithfulness check: the generic statement with `A = 6, B = 11, C = 3` is
-`card_no_carry_three_le`. -/
-theorem card_no_carry_three_le_of_quad {ε η : ℝ} (hε : 0 < ε) (hη : 0 < η) :
-    ∃ T₀ : ℝ, ∀ T : ℕ, T₀ ≤ T → ∀ p : ℕ, p.Prime → (T : ℝ) ^ (1 / 2 : ℝ) ≤ p →
-      (p : ℝ) ≤ (T : ℝ) ^ (2 / 3 - η) → ∀ t₀ S L : ℕ, (T : ℝ) / (2 * p) ≤ L →
-        (((Ico S (S + L)).filter fun s => 2 * (F (t₀ + p * s) % p ^ 3) < p ^ 3).card : ℝ)
-          ≤ (1 / 2 + ε) * L := by
-  rw [F_eq_quad]
-  exact card_no_carry_three_le_quad 6 11 3 (by norm_num) hε hη
 
 end Erdos727

@@ -43,7 +43,7 @@ The formal proof differs from the note in three harmless ways. Its van der Corpu
 | `bands.lean` | squares and the bands J ≥ 4 |
 | `main.lean` | the assembly: the density bound and the statement |
 | `formal_conjectures.lean` | the formal-conjectures statement |
-| `quadratic/` | the same lemmas for any family n = At² + Bt + C |
+| `quadratic/` | Lemmas 1–3 and the third-digit bound for any family n = At² + Bt + C; the k = 2 and k = 3 files instantiate them |
 | `k3/` | the k = 3 proof, file by file as above, plus `cofactor.lean` for large primes by residue class |
 | `analytic/` | prime sums from θ(x) ~ x and from the prime number theorem in progressions, Weyl differencing, van der Corput, counting in boxes |
 
