@@ -33,4 +33,4 @@ cc -O2 -o search scripts/search.c
 ./search 15 4 0,1,2,3,4 0,1,2,5,6 0,1,2,7,8 0,1,2,9,10 0,1,2,11,12 0,1,2,13,14 0,1,3,5,7
 ```
 
-With the same normalization it finds S(2, 3, 7), S(3, 4, 8) and S(4, 5, 11) at once. Setting `NP`, `ID` and `SPLIT` splits the search over processes. The full search for S(4, 5, 15), our independent check of the classical result, is still running.
+With the same normalization it finds S(2, 3, 7), S(3, 4, 8) and S(4, 5, 11) at once. Setting `NP`, `ID` and `SPLIT` splits the search over processes. On S(4, 5, 15) it did not finish: nine processes explored 2.4·10¹⁰ nodes in about 20 CPU hours without finding one.
