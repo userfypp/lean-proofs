@@ -11,7 +11,9 @@
 | [Erdős #686](erdos_0686) | explored | No solution for N = 4, 25, 49 in the searched range |
 | [Erdős #727](erdos_0727) | partial | The cases k = 2 and k = 3 are proved in Lean |
 | [Erdős #835](erdos_0835) | partial | k = 10 and k = 12 are impossible |
+| [Rivera's kth-roots conjecture](rivera_kth_roots) | written | Proved: T_k(c) = 0 with k even forces c(c-1) \| k, via an exact p-adic valuation of T_k(c) |
 
 **proved**: the problem is settled and the proof is checked in Lean.
+**written**: the problem is settled by a written proof that is not yet checked in Lean.
 **partial**: a proved result that does not settle the whole problem.
 **explored**: attempted, with notes and searches, but nothing proved.
