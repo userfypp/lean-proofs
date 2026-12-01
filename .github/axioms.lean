@@ -1,6 +1,7 @@
 import problems.erdos_0727.lean.formal_conjectures
 import problems.erdos_0727.lean.k3.formal_conjectures
 import problems.erdos_0835.lean.main
+import problems.txgraffiti_0003.lean.main
 
 #print axioms Erdos727.erdos_727_k_2
 #print axioms Erdos727.statement
@@ -9,3 +10,6 @@ import problems.erdos_0835.lean.main
 #print axioms Erdos835.steiner_of_property
 #print axioms Erdos835.not_property_10
 #print axioms Erdos835.not_property_12
+#print axioms Txgraffiti3.main
+#print axioms Txgraffiti3.exists_regular_counterexample
+#print axioms Txgraffiti3.not_statement

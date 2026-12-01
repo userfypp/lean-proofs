@@ -23,14 +23,3 @@ The same two cases were found independently, a day earlier, in [formal-conjectur
 | `steiner.lean` | Steiner systems and derived designs |
 | `coloring.lean` | the property, and why each color class is a Steiner system |
 | `main.lean` | the main theorem and the cases k = 10 and k = 12 |
-
-## Search
-
-`scripts/search.c` looks for an S(t, t+1, v) as an exact cover with dancing links. For S(4, 5, 15) it fixes seven blocks, which loses no generality:
-
-```bash
-cc -O2 -o search scripts/search.c
-./search 15 4 0,1,2,3,4 0,1,2,5,6 0,1,2,7,8 0,1,2,9,10 0,1,2,11,12 0,1,2,13,14 0,1,3,5,7
-```
-
-With the same normalization it finds S(2, 3, 7), S(3, 4, 8) and S(4, 5, 11) at once. Setting `NP`, `ID` and `SPLIT` splits the search over processes. On S(4, 5, 15) it did not finish: nine processes explored 2.4·10¹⁰ nodes in about 20 CPU hours without finding one.
