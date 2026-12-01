@@ -6,7 +6,7 @@ For $k \ge 1$ and $c \ge 0$ let
 
 $$T_k(c) = \sum_{\pi \in S_c,\ \pi^k = 1} \operatorname{sgn}(\pi)$$
 
-be the signed number of solutions of $x^k = 1$ in $S_c$. Rivera shows that, for even $k$, a permutation with $c_1$ fixed points has as many even as odd $k$th roots exactly when $T_k(c_1) = 0$. Using congruences modulo the primes not dividing $k$ and Størmer's theorem, he shows that $T_k$ has finitely many zeros, and that every prime factor of $c(c-1)$ divides $k$ at a zero. He conjectures more, and checks it for $c \le 40$:
+be the signed number of solutions of $x^k = 1$ in $S_c$. Rivera shows that, for even $k$, a permutation that has $k$th roots and $c_1$ fixed points has as many even as odd $k$th roots exactly when $T_k(c_1) = 0$. Using congruences modulo the primes not dividing $k$ and Størmer's theorem, he shows that $T_k$ has finitely many zeros, and that every prime factor of $c(c-1)$ divides $k$ at a zero. He conjectures more, and checks it for $c \le 40$:
 
 > **Conjecture 1.4.** If $k$ is even, $c \ge 2$ and $T_k(c) = 0$, then $c(c-1) \mid k$.
 
@@ -69,16 +69,25 @@ Hence $v([x^c]F) = -g(N)$, and $v(T_k(c)) = v(c!) - g(N)$. $\blacksquare$
 
 ## Checks
 
+The checks were written to find errors, not to confirm the proof. Each check was also run on a deliberately wrong variant to make sure it can fail.
+
+| Script | What it checks | Result |
+|---|---|---|
+| `scripts/brute_force.py` | $T_k(c)$ by enumerating all of $S_c$, against the recurrence used elsewhere ($c \le 9$, $k \le 60$) | 600 cases, no mismatch |
+| `scripts/exhaustive.c` | every even $D \mid \operatorname{lcm}(1,\dots,40)$ and $c \le 40$. Since $T_k(c)$ depends on $k$ only through $\gcd(k, \operatorname{lcm}(1,\dots,c))$, this covers every $k$ for $c \le 40$ | 224,849 zeros, all with $c(c-1) \mid k$; valuation formula correct in 1,243,136 cases |
+| `scripts/check.py` | the valuation formula for every even $k \le 720$ ($c \le 80$) and 60 random even $k = 2^j \prod p^{e_p}$ with $j \le 7$, odd primes $p \le 37$, $e_p \le 3$ ($c \le 300$); Conjecture 1.4 for $k \le 720$, $c \le 80$ | 103,463 cases, no failure |
+| `scripts/proof_steps.py` | each intermediate claim of the proof in exact rational arithmetic, up to degree 48, for 64 pairs $(k, p)$: the generating function, $p$-integrality of $E$ and $V$, $V = 1 + x + \cdots$, the factorization $F = V \exp R$, the degrees and exact valuations of $e_n$, and the strict dominance of the pure monomial (309 monomials enumerated) | no failure |
+
+Mutation tests. Requiring $2c(c-1) \mid k$ instead of $c(c-1) \mid k$ gives 47,450 reported violations in `exhaustive.c`. Dropping $v_p(N!)$ from the formula gives 431,104 mismatches. Using $+x^\ell/\ell$ instead of $(-x)^\ell/\ell$ in $R$ breaks the factorization check, and replacing $a+1$ by $a$ in $g(N)$ breaks the valuation check. The formula is not sensitive to the sign convention: the unsigned count satisfies the same valuation, by the same proof. The sign is checked by the brute-force enumeration.
+
 ```bash
 python3 scripts/check.py
+python3 scripts/brute_force.py
+python3 scripts/proof_steps.py
+cc -O2 -o exhaustive scripts/exhaustive.c -lgmp && ./exhaustive
 ```
 
-The script computes $T_k(c)$ exactly with the recurrence $T_k(c) = \sum_{\ell \mid k,\ \ell \le c} (-1)^{\ell-1}\frac{(c-1)!}{(c-\ell)!}\,T_k(c-\ell)$. It checks the valuation formula in 103,463 cases:
-
-- every even $k \le 720$ with $c \le 80$;
-- 60 random even $k$ built from prime powers up to $37^3$, with $c \le 300$.
-
-It also checks Conjecture 1.4 directly for every even $k \le 720$ and $2 \le c \le 80$, a range with 645 zeros. All checks pass. The computations only confirm the proof; the proof does not depend on them.
+The computations support the proof but are not part of it.
 
 ## Prior work
 
@@ -90,4 +99,4 @@ Rivera proves the radical version, $\operatorname{rad}(c(c-1)) \mid k$, and veri
 
 I could not search DataCite or Zenodo, because the session's network blocks them.
 
-The argument uses one standard external fact, Dwork's lemma for the Artin–Hasse exponential; see, e.g., A. M. Robert, *A Course in p-adic Analysis*, §7.2. It has no Lean formalization here.
+The argument uses one standard external fact, Dwork's lemma for the Artin–Hasse exponential; see, e.g., N. Koblitz, *p-adic Numbers, p-adic Analysis, and Zeta-Functions*, Chapter IV. It has no Lean formalization here.
