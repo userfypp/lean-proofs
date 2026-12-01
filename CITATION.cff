@@ -1,0 +1,15 @@
+cff-version: 1.2.0
+message: "If you use this work, please cite it as below."
+title: "loose-ends"
+abstract: "Proofs, counterexamples and partial results on open problems, checked in Lean 4."
+authors:
+  - family-names: "Lidón Murcia"
+    given-names: "Álex"
+repository-code: "https://github.com/userfypp/loose-ends"
+license: Apache-2.0
+keywords:
+  - lean4
+  - mathlib
+  - formal verification
+  - number theory
+  - combinatorics
