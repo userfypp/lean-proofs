@@ -1,46 +1,32 @@
 # lean-proofs
 
-Work on open problems: Lean 4 proofs checked with Mathlib, write-ups, and the computer searches behind them.
+Results on open problems, with Lean 4 proofs checked against Mathlib, write-ups, and the computations behind them.
 
-The list of problems and where each one stands is in [problems/README.md](problems/README.md).
+| Problem | Status | Result |
+|---|---|---|
+| [Rivera's kth-roots conjecture](problems/rivera_kth_roots) | proved | True: T_k(c) = 0 forces c(c-1) \| k, for every k ([paper](problems/rivera_kth_roots/paper.pdf)) |
+| [TxGraffiti Conjecture 3](problems/txgraffiti_0003) | proved | False in every degree divisible by 3 |
+| [Erdős #727](problems/erdos_0727) | partial | The cases k = 2 and k = 3 ([paper](problems/erdos_0727/paper.pdf)) |
+| [Erdős #835](problems/erdos_0835) | partial | k = 10 and k = 12 are impossible ([paper](problems/erdos_0835/paper.pdf)) |
 
-## Layout
+**proved**: the problem is settled and the proof is checked in Lean. **partial**: a checked result that does not settle the whole problem.
 
-```
-problems/
-  README.md         every problem with its status and result
-  erdos_0727/
-    README.md       the problem, the result, and what each file is
-    paper.tex       write-up, with paper.pdf built from it
-    lean/           formal proof
-    scripts/        searches and numerical checks
-.github/
-  workflows/ci.yml  builds all Lean files and checks their axioms
-  axioms.lean       the theorems whose axioms CI checks
-```
+Each problem folder has a README with the statement, the result, what was known before, and what each file contains.
 
-A problem folder always has a `README.md`. It has `paper.tex`, `lean/` or `scripts/` only when there is something to put there.
-
-## Names
-
-- Files and folders are lowercase `snake_case`. The only exceptions are names fixed by a tool: `README.md`, `lakefile.toml`, `lake-manifest.json` and `lean-toolchain`.
-- A problem folder is `<source>_<number>` with the number padded to four digits, like `erdos_0727`. A problem without a number uses a short name, like `lonely_runner`.
-- A Lean module path is its file path (`problems.erdos_0727.lean.main`). Its namespace is the folder name in UpperCamelCase without the padding (`Erdos727`).
+This work was done with the assistance of Claude (Anthropic). Lean checks every theorem that CI lists in [`.github/axioms.lean`](.github/axioms.lean), and each of them depends only on the standard axioms `propext`, `Classical.choice` and `Quot.sound`. Independent review of the statements and write-ups is welcome: open an issue.
 
 ## Build
 
 You need [elan](https://github.com/leanprover/elan).
 
 ```bash
-lake exe cache get
-```
-
-```bash
+lake exe cache get   # prebuilt Mathlib, once
 lake build
-```
-
-```bash
 lake env lean .github/axioms.lean
 ```
 
-The first command downloads a prebuilt Mathlib, and you only need it once. A paper builds with `tectonic paper.tex`. Each script is a single file: `cc -O2 -o search search.c` or `python3 search.py`.
+Papers build with `pdflatex paper.tex`. Scripts are single files: `cc -O2 -o search search.c` or `python3 search.py`.
+
+## License
+
+[Apache-2.0](LICENSE), the license of Mathlib and of formal-conjectures, whose statements some files copy verbatim.

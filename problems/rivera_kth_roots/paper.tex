@@ -1,0 +1,343 @@
+\documentclass[11pt]{amsart}
+
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage[margin=1.15in]{geometry}
+\usepackage[hidelinks]{hyperref}
+\usepackage{newunicodechar}
+\newunicodechar{ℕ}{\ensuremath{\mathbb{N}}}
+\newunicodechar{ℤ}{\ensuremath{\mathbb{Z}}}
+\newunicodechar{∑}{\ensuremath{\Sigma}}
+\newunicodechar{σ}{\ensuremath{\sigma}}
+\newunicodechar{∣}{\ensuremath{\mid}}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\numberwithin{equation}{section}
+
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\Zp}{\Z_{(p)}}
+\newcommand{\sgn}{\operatorname{sgn}}
+\newcommand{\lean}[1]{\texttt{#1}}
+
+\title[Zeros of the signed count of $k$th roots]{The zeros of the signed count of $k$th roots of the identity in $S_c$}
+
+\author{Álex}
+
+\date{1 December 2026}
+
+\begin{document}
+
+\begin{abstract}
+For $k\ge 1$ let $T_k(c)=\sum_{\pi\in S_c,\ \pi^k=1}\sgn\pi$. Rivera showed that for even
+$k$ this number decides whether a permutation with $c$ fixed points has as many even as
+odd $k$th roots, and conjectured that $T_k(c)=0$ with $c\ge 2$ forces $c(c-1)\mid k$. We
+prove the conjecture, for every $k$. It follows from an exact formula: if $p$ is a
+prime, $a=v_p(k)$ and $c\equiv 0$ or $1 \pmod{p^{a+1}}$, then
+$v_p(T_k(c))=v_p(c!)-N(a+1)-v_p(N!)$ with $N=\lfloor c/p^{a+1}\rfloor$. The proof
+works with the exponential generating function of $T_k$ and a $p$-integral factor
+related to the Artin--Hasse exponential. Every step has been checked in the Lean~4
+proof assistant with the Mathlib library.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction}
+
+For integers $k\ge 1$ and $c\ge 0$ let
+\[
+  T_k(c)=\sum_{\substack{\pi\in S_c\\ \pi^k=1}}\sgn\pi ,
+\]
+the signed number of solutions of $x^k=1$ in the symmetric group $S_c$, with $T_k(0)=1$.
+Rivera~\cite{Riv} showed that, for even $k$, a permutation that has $k$th roots and $c$
+fixed points has as many even as odd $k$th roots exactly when $T_k(c)=0$. Using congruences
+modulo primes $p\nmid k$ he proved that every prime factor of $c(c-1)$ divides $k$ when
+$T_k(c)=0$ and $c\ge 2$, so that $T_k$ has finitely many zeros. He verified the following
+stronger statement for $c\le 40$.
+
+\begin{theorem}[Conjecture~1.4 of~\cite{Riv}]\label{thm:conj}
+If $k$ is even, $c\ge 2$ and $T_k(c)=0$, then $c(c-1)\mid k$.
+\end{theorem}
+
+We prove Theorem~\ref{thm:conj}, and in fact for every $k\ge 1$. It is a consequence of
+the following exact formula. Throughout, $p$ is a prime, $v=v_p$ is the $p$-adic
+valuation on $\Q$, and
+\[
+  a=v_p(k),\qquad q=p^{a+1},\qquad g(N)=N(a+1)+v(N!) .
+\]
+
+\begin{theorem}\label{thm:val}
+Let $k\ge 1$. If $c\equiv 0$ or $1\pmod q$ and $N=\lfloor c/q\rfloor$, then
+\[
+  v\bigl(T_k(c)\bigr)=v(c!)-g(N)=v(c!)-N(a+1)-v(N!).
+\]
+In particular $T_k(c)\ne 0$.
+\end{theorem}
+
+\begin{proof}[Proof of Theorem~\ref{thm:conj} from Theorem~\ref{thm:val}]
+Let $k\ge 1$ and $T_k(c)=0$. Then $c\ge 2$, because $T_k(0)=T_k(1)=1$. Suppose that
+$p^{v_p(k)+1}\mid c(c-1)$ for some prime $p$. Since $c$ and $c-1$ are coprime, this prime
+power divides one of them, so $c\equiv 0$ or $1\pmod{p^{v_p(k)+1}}$, and
+Theorem~\ref{thm:val} gives $T_k(c)\ne 0$, a contradiction. Hence
+$v_p(c(c-1))\le v_p(k)$ for every $p$, that is, $c(c-1)\mid k$.
+\end{proof}
+
+For $a=0$, Theorem~\ref{thm:val} says that $p\nmid T_k(c)$ when $p\nmid k$ and
+$c\equiv 0,1\pmod p$. This is the case of Rivera's congruence
+$T_k(c)\equiv T_k(c-p)\pmod p$ that gives his radical version of the conjecture.
+
+The proof is in Sections~\ref{sec:rec}--\ref{sec:proof}. Section~\ref{sec:lean}
+describes the formalization.
+
+\subsection*{Notation}
+A rational number is \emph{$p$-integral} if it lies in $\Zp=\{x\in\Q: x=0\text{ or }v(x)\ge 0\}$.
+For a power series $f=\sum f_nx^n\in\Q[[x]]$ we write $[x^n]f=f_n$ and
+$\theta f=x f'=\sum nf_nx^n$. The operator $\theta$ is a derivation:
+$\theta(fg)=(\theta f)g+f(\theta g)$. Write $k=p^ak'$ with $p\nmid k'$.
+
+\section{A recurrence}\label{sec:rec}
+
+Let
+\[
+  F(x)=\sum_{c\ge 0}T_k(c)\frac{x^c}{c!},\qquad
+  G_k(x)=\sum_{\ell\mid k}(-1)^{\ell-1}x^\ell .
+\]
+
+\begin{proposition}\label{prop:rec}
+$F(0)=1$ and $\theta F=G_kF$. Equivalently, for $c\ge 1$,
+\[
+  c\,\frac{T_k(c)}{c!}=\sum_{\substack{\ell\mid k\\ 1\le\ell\le c}}(-1)^{\ell-1}\frac{T_k(c-\ell)}{(c-\ell)!}.
+\]
+\end{proposition}
+
+\begin{proof}
+Record the cycle type of $\pi\in S_c$ as the multiset $m$ of its cycle lengths that are
+at least $2$, and write $|m|$ for their sum and $\#m$ for their number. The permutation
+$\pi$ has sign $(-1)^{|m|+\#m}$, and $\pi^k=1$ exactly when every element of $m$ divides
+$k$. The number of permutations of $S_c$ of cycle type $m$ is $c!/z_c(m)$, where
+\[
+  z_c(m)=(c-|m|)!\,\prod_{i\in m} i\,\prod_{n} \mu_n(m)!
+\]
+is the order of the centralizer and $\mu_n(m)$ is the multiplicity of $n$ in $m$.
+Therefore
+\[
+  F_c:=\frac{T_k(c)}{c!}=\sum_{m\in M_c}\frac{s(m)}{z_c(m)},\qquad s(m)=(-1)^{|m|+\#m},
+\]
+where $M_c$ is the set of multisets of divisors $\ge 2$ of $k$ with $|m|\le c$.
+
+Fix $c\ge 1$ and $m\in M_c$, and split $c=(c-|m|)+\sum_n n\,\mu_n(m)$. For the first
+part,
+\[
+  \frac{c-|m|}{z_c(m)}=
+  \begin{cases}1/z_{c-1}(m)& \text{if } |m|\le c-1,\\ 0&\text{if } |m|=c.\end{cases}
+\]
+For the second, let $n\in m$ and let $m'$ be $m$ with one copy of $n$ removed. Then
+$|m|=|m'|+n$, $\#m=\#m'+1$, the product of the parts gains the factor $n$ and
+$\mu_n(m)!=\mu_n(m)\,\mu_n(m')!$. Hence
+\[
+  n\,\mu_n(m)\,\frac{s(m)}{z_c(m)}=(-1)^{n-1}\frac{s(m')}{z_{c-n}(m')} .
+\]
+Summing over $m\in M_c$, the first part gives $F_{c-1}$, because
+$\{m\in M_c:|m|\le c-1\}=M_{c-1}$. For a divisor $n\ge 2$ of $k$ with $n\le c$, the map
+$m\mapsto m'$ is a bijection from $\{m\in M_c:n\in m\}$ onto $M_{c-n}$, with inverse
+$m'\mapsto m'\cup\{n\}$. So the second part gives
+$\sum_{n\mid k,\,2\le n\le c}(-1)^{n-1}F_{c-n}$. Together, $cF_c=\sum_{\ell\mid k,\,1\le\ell\le c}(-1)^{\ell-1}F_{c-\ell}$.
+\end{proof}
+
+\section{A \texorpdfstring{$p$}{p}-integral factor}\label{sec:int}
+
+Let
+\[
+  \Lambda_\infty=\{\ell\ge 1:\ \ell\mid k\,p^{\ell}\},\qquad
+  G_\infty(x)=\sum_{\ell\in\Lambda_\infty}(-1)^\ell x^\ell .
+\]
+An integer $\ell\ge 1$ lies in $\Lambda_\infty$ exactly when its prime-to-$p$ part
+divides $k'$. In particular every divisor of $k$, and every power of $p$, lies in
+$\Lambda_\infty$.
+
+\begin{lemma}\label{lem:binom}
+For $\alpha\in\Q$ and $j\ge 0$ put $b_j(\alpha)=\alpha(\alpha+1)\cdots(\alpha+j-1)/j!$.
+If $\alpha$ is $p$-integral, so is $b_j(\alpha)$.
+\end{lemma}
+
+\begin{proof}
+The ring $\Z_p$ of $p$-adic integers is a binomial ring: it is torsion-free, and
+$r(r+1)\cdots(r+j-1)/j!\in\Z_p$ for every $r\in\Z_p$, by continuity from the case
+$r\in\Z$. Apply this to the image of $\alpha$ in $\Z_p$, and note that $\Q\cap\Z_p=\Zp$.
+\end{proof}
+
+For $m\ge 1$ and $\alpha\in\Q$ let
+\[
+  P_{m,\alpha}(x)=\sum_{j\ge 0}(-1)^{mj}\,b_j(\alpha)\,x^{mj}
+  =\bigl(1-(-x)^m\bigr)^{-\alpha},\qquad
+  H_{m,\alpha}(x)=\alpha m\sum_{j\ge 1}(-1)^{mj}x^{mj}.
+\]
+
+\begin{lemma}\label{lem:factor}
+$\theta P_{m,\alpha}=H_{m,\alpha}P_{m,\alpha}$.
+\end{lemma}
+
+\begin{proof}
+Write $u=1-(-x)^m$, $P=P_{m,\alpha}$ and $H=H_{m,\alpha}$. Since
+$jb_j(\alpha)=(\alpha+j-1)b_{j-1}(\alpha)$, comparing coefficients gives
+$u\,\theta P=\alpha m(-x)^mP$. Also $uH=\alpha m(-x)^m$. Hence $u\,\theta P=uHP$, and
+$u$ is not a zero divisor in $\Q[[x]]$.
+\end{proof}
+
+\begin{lemma}\label{lem:moebius}
+For $N\ge 1$,
+\[
+  \sum_{d\mid k'}\ \sum_{\substack{n\ge 1,\ p\nmid n\\ dn\mid N}}\mu(n)=[N\in\Lambda_\infty].
+\]
+\end{lemma}
+
+\begin{proof}
+Write $N^*$ for the prime-to-$p$ part of $N$. Fix $d\mid k'$, so $p\nmid d$. If
+$d\nmid N$ the inner sum is empty. If $N=dM$, the inner sum runs over the divisors of
+$M$ prime to $p$, which are the divisors of $M^*$, so it equals $[M^*=1]$. Since
+$N^*=dM^*$, this is $[N^*=d]$. Summing over $d\mid k'$ gives $[N^*\mid k']$, which is
+$[N\in\Lambda_\infty]$.
+\end{proof}
+
+\begin{proposition}\label{prop:A}
+For every $D\ge 1$ there is $A\in 1+x\Zp[[x]]$ such that
+$[x^n]\theta A=[x^n](G_\infty A)$ for all $n\le D$.
+\end{proposition}
+
+\begin{proof}
+Take the finite product
+\[
+  A=\prod_{d\mid k'}\ \prod_{\substack{1\le n\le D\\ p\nmid n}}P_{dn,\ \mu(n)/(dn)} .
+\]
+Each exponent $\mu(n)/(dn)$ is $p$-integral, since $p\nmid dn$, so each factor lies in
+$1+x\Zp[[x]]$ by Lemma~\ref{lem:binom}, and so does $A$. Since $\theta$ is a derivation,
+Lemma~\ref{lem:factor} gives $\theta A=HA$ with $H=\sum_{d,n}H_{dn,\mu(n)/(dn)}$. The
+coefficient of $x^N$ in $H$ is $(-1)^N\sum\mu(n)$ over the pairs $(d,n)$ of the product
+with $dn\mid N$. For $1\le N\le D$ every pair with $d\mid k'$, $p\nmid n$ and $dn\mid N$
+occurs in the product, so by Lemma~\ref{lem:moebius} this coefficient is
+$(-1)^N[N\in\Lambda_\infty]=[x^N]G_\infty$. Hence $H$ and $G_\infty$ agree up to
+degree $D$, and so do $HA$ and $G_\infty A$.
+\end{proof}
+
+\begin{remark}
+Up to degree $D$, $A$ is $E(-x)$, where
+$E(y)=\exp\sum_{\ell\in\Lambda_\infty}y^\ell/\ell=\prod_{d\mid k'}\mathrm{AH}(y^d)^{1/d}$
+and $\mathrm{AH}(z)=\exp\sum_{i\ge 0}z^{p^i}/p^i$ is the Artin--Hasse exponential. The
+$p$-integrality of $\mathrm{AH}$ is Dwork's lemma~\cite{Kob}. The product formula above
+proves what we need directly.
+\end{remark}
+
+\section{Proof of Theorem~\ref{thm:val}}\label{sec:proof}
+
+Fix $c$, take $D=c+1$ and $A$ as in Proposition~\ref{prop:A}, and let $e=AF$. By
+Propositions~\ref{prop:rec} and~\ref{prop:A}, $\theta e=(\theta A)F+A\,\theta F$ agrees
+with $(G_\infty+G_k)e$ up to degree $D$.
+
+\begin{lemma}\label{lem:tail}
+$G_\infty+G_k=\sum_{t\ge 1}\gamma_tx^{qt}$ with $\gamma_t\in\{0,\pm1\}$ and
+$\gamma_1=\pm1$.
+\end{lemma}
+
+\begin{proof}
+If $\ell\mid k$, then $\ell\in\Lambda_\infty$ and the coefficients $(-1)^\ell$ and
+$(-1)^{\ell-1}$ of $x^\ell$ cancel. Every other $\ell$ with a nonzero coefficient lies in
+$\Lambda_\infty$ and does not divide $k$. Its prime-to-$p$ part divides $k$, so its
+$p$-part does not, and $q\mid\ell$. Finally $q\in\Lambda_\infty$ and $q\nmid k$, so the
+coefficient of $x^q$ is $(-1)^q$.
+\end{proof}
+
+\begin{lemma}\label{lem:e}
+For $n\le D$: $e_n=0$ if $q\nmid n$, and $v(e_{qN})=-g(N)$ if $qN\le D$.
+\end{lemma}
+
+\begin{proof}
+We have $e_0=A_0F_0=1$, and for $1\le n\le D$, by Lemma~\ref{lem:tail},
+\[
+  n\,e_n=\sum_{t\ge 1,\ qt\le n}\gamma_t\,e_{n-qt}.
+\]
+Induct on $n$. If $q\nmid n$, then $q\nmid n-qt$ for all $t$, so $e_n=0$. Let
+$n=qN$ with $N\ge 1$. The term $t=1$ is $\pm e_{q(N-1)}$, of valuation $-g(N-1)$. The
+terms $t\ge 2$ have valuation at least $-g(N-t)\ge -g(N-2)>-g(N-1)$, because $g$ is
+strictly increasing. So the sum has valuation exactly $-g(N-1)$, and
+\[
+  v(e_{qN})=-g(N-1)-v(qN)=-g(N-1)-(a+1)-v(N)=-g(N). \qedhere
+\]
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:val}]
+The coefficient of $x$ in $\theta A=G_\infty A$ gives $A_1=-1$, since $1\in\Lambda_\infty$.
+Hence $V=A^{-1}=1+x+\cdots$, and $V$ has $p$-integral coefficients because $A$ does and
+$A_0=1$. Now $F=Ve$. Write $c=qN+\varepsilon$ with $\varepsilon\in\{0,1\}$. By
+Lemma~\ref{lem:e},
+\[
+  F_c=\sum_{N'=0}^{N}V_{c-qN'}\,e_{qN'} .
+\]
+The term $N'=N$ is $V_\varepsilon e_{qN}=e_{qN}$, of valuation $-g(N)$. Every other term
+has valuation at least $-g(N')>-g(N)$. Hence $v(F_c)=-g(N)$, and
+$v(T_k(c))=v(c!\,F_c)=v(c!)-g(N)$.
+\end{proof}
+
+\section{Formalization}\label{sec:lean}
+
+The proof has been formalized in Lean~4~\cite{dMU} with Mathlib~\cite{mC}. The files
+are in the folder \texttt{problems/rivera\_kth\_roots/lean} of the repository that
+accompanies this paper. The definition and the main theorem read:
+\begin{verbatim}
+def T (k c : ℕ) : ℤ := ∑ σ : Perm (Fin c) with σ ^ k = 1, (Perm.sign σ : ℤ)
+
+theorem rivera_conjecture (k c : ℕ) (h : T k c = 0) : c * (c - 1) ∣ k
+\end{verbatim}
+The theorem \lean{valuation} states Theorem~\ref{thm:val} in the same terms. Both
+depend only on the axioms \lean{propext}, \lean{Classical.choice} and \lean{Quot.sound}.
+
+\begin{center}
+\begin{tabular}{ll}
+\toprule
+File & Content\\
+\midrule
+\lean{perm.lean} & Proposition~\ref{prop:rec}, from Mathlib's count of permutations by cycle type\\
+\lean{integrality.lean} & Lemmas~\ref{lem:binom}--\ref{lem:moebius}, Proposition~\ref{prop:A}\\
+\lean{core.lean} & Lemmas~\ref{lem:tail} and~\ref{lem:e}, the end of the proof\\
+\lean{main.lean} & Theorems~\ref{thm:conj} and~\ref{thm:val}\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Lemma~\ref{lem:binom} uses Mathlib's instance of a binomial ring on $\Z_p$. The core
+argument of Section~\ref{sec:proof} is proved for any sequence satisfying
+Proposition~\ref{prop:rec} and any series as in Proposition~\ref{prop:A}.
+
+\subsection*{Acknowledgements}
+The proof, its Lean formalization and this paper were prepared with the assistance of
+Claude (Anthropic). Every result above has been checked by Lean's kernel. An independent
+reading of the formal statement and of this account is nevertheless welcome.
+
+\begin{thebibliography}{dMU21}
+
+\bibitem[dMU21]{dMU}
+L.~de~Moura and S.~Ullrich, \emph{The Lean~4 theorem prover and programming
+language}, in: Automated Deduction -- CADE~28, Lecture Notes in Comput. Sci.
+\textbf{12699}, Springer, 2021, 625--635.
+
+\bibitem[Kob84]{Kob}
+N.~Koblitz, \emph{$p$-adic Numbers, $p$-adic Analysis, and Zeta-Functions}, 2nd ed.,
+Graduate Texts in Mathematics \textbf{58}, Springer, 1984.
+
+\bibitem[mC20]{mC}
+The mathlib Community, \emph{The Lean mathematical library}, in: Proceedings of the
+9th ACM SIGPLAN International Conference on Certified Programs and Proofs (CPP 2020),
+ACM, 2020, 367--381.
+
+\bibitem[Riv26]{Riv}
+L.~M.~Rivera, \emph{On the parity of $k$th roots of permutations},
+arXiv:2611.38356, 2026.
+
+\end{thebibliography}
+
+\end{document}
