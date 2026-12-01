@@ -1,4 +1,4 @@
-name = "lean-proofs"
+name = "loose-ends"
 defaultTargets = ["problems"]
 
 [[lean_lib]]
