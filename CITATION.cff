@@ -5,6 +5,7 @@ abstract: "Proofs, counterexamples and partial results on open problems, checked
 authors:
   - family-names: "Lidón Murcia"
     given-names: "Álex"
+doi: "10.5281/zenodo.24733864"
 repository-code: "https://github.com/userfypp/loose-ends"
 license: Apache-2.0
 keywords:

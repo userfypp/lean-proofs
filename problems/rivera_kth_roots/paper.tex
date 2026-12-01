@@ -287,7 +287,8 @@ $v(T_k(c))=v(c!\,F_c)=v(c!)-g(N)$.
 
 The proof has been formalized in Lean~4~\cite{dMU} with Mathlib~\cite{mC}. The files
 are in the folder \texttt{problems/rivera\_kth\_roots/lean} of the repository
-\url{https://github.com/userfypp/loose-ends}. The definition and the main theorem read:
+\url{https://github.com/userfypp/loose-ends}, archived at
+\href{https://doi.org/10.5281/zenodo.24733864}{doi:10.5281/zenodo.24733864}. The definition and the main theorem read:
 \begin{verbatim}
 def T (k c : ℕ) : ℤ := ∑ σ : Perm (Fin c) with σ ^ k = 1, (Perm.sign σ : ℤ)
 
