@@ -1,4 +1,4 @@
-# lean-proofs
+# loose-ends
 
 Results on open problems, with Lean 4 proofs checked against Mathlib, write-ups, and the computations behind them.
 
