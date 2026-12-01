@@ -10,75 +10,92 @@ be the signed number of solutions of $x^k = 1$ in $S_c$. Rivera shows that, for 
 
 > **Conjecture 1.4.** If $k$ is even, $c \ge 2$ and $T_k(c) = 0$, then $c(c-1) \mid k$.
 
-**Status: proved, by a written proof (not formalized in Lean).** It follows from the exact $p$-adic valuation below.
+**Status: proved and formalized in Lean** (`lean/main.lean`, theorem `RiveraKthRoots.rivera_conjecture`), for every $k$, with no parity assumption. It follows from the exact $p$-adic valuation below (`RiveraKthRoots.valuation`). Both theorems use only the standard axioms `propext`, `Classical.choice` and `Quot.sound`.
 
 ## Result
 
-**Theorem.** Let $k$ be even, $p$ a prime, $a = v_p(k)$ and $q = p^{a+1}$. If $c \equiv 0$ or $1 \pmod q$, write $N = \lfloor c/q \rfloor$. Then
+**Theorem.** Let $k \ge 1$, $p$ a prime, $a = v_p(k)$ and $q = p^{a+1}$. If $c \equiv 0$ or $1 \pmod q$, write $N = \lfloor c/q \rfloor$. Then
 
 $$v_p\bigl(T_k(c)\bigr) = v_p(c!) - N(a+1) - v_p(N!).$$
 
 In particular $T_k(c) \ne 0$.
 
-**Corollary (Conjecture 1.4).** Let $k$ be even, $c \ge 2$ and $T_k(c) = 0$. If some prime $p$ had $p^{v_p(k)+1} \mid c(c-1)$, then, since $c$ and $c-1$ are coprime, $c \equiv 0$ or $1 \pmod{p^{v_p(k)+1}}$, and the Theorem gives $T_k(c) \ne 0$. Hence $v_p(c(c-1)) \le v_p(k)$ for every $p$, that is, $c(c-1) \mid k$. $\square$
+**Corollary (Conjecture 1.4).** Let $T_k(c) = 0$. If $k = 0$ there is nothing to prove. Otherwise $c \ge 2$, since $T_k(0) = T_k(1) = 1$. If some prime $p$ had $p^{v_p(k)+1} \mid c(c-1)$, then, since $c$ and $c-1$ are coprime, $c \equiv 0$ or $1 \pmod{p^{v_p(k)+1}}$, and the Theorem gives $T_k(c) \ne 0$. Hence $v_p(c(c-1)) \le v_p(k)$ for every $p$, that is, $c(c-1) \mid k$. $\square$
 
 For $a = 0$ the Theorem says $p \nmid T_k(c)$ when $p \nmid k$ and $c \equiv 0, 1 \pmod p$. That is the case of Rivera's Theorem 1.2 used in his Corollary 1.3.
 
 ## Proof of the Theorem
 
-Throughout, $v = v_p$ on $\mathbb{Q}$, and $\mathbb{Z}_{(p)}$ is the ring of rationals with denominator prime to $p$.
+Throughout, $v = v_p$ on $\mathbb{Q}$, a rational is *$p$-integral* if it is $0$ or has $v \ge 0$, and $\theta = x\,\frac{d}{dx}$, which multiplies the coefficient of $x^n$ by $n$. Write $k = p^a k'$ with $p \nmid k'$, and $g(N) = N(a+1) + v(N!)$. Then $g(N) - g(N-1) = (a+1) + v(N) \ge 1$.
 
-**1. Generating function.** An $\ell$-cycle has sign $(-1)^{\ell-1}$, and $\pi^k = 1$ exactly when every cycle length divides $k$. By the exponential formula,
+**1. Recurrence** (`lean/perm.lean`). Let $F = \sum_c T_k(c)\,x^c/c!$. Group the permutations by cycle type. Then $T_k(c)/c! = \sum_m \operatorname{sgn}(m)/z_c(m)$, where $m$ runs over the cycle types whose parts all divide $k$ and $z_c(m)$ is the order of the centralizer. Removing one part of $m$ gives
 
-$$F(x) := \sum_{c \ge 0} T_k(c) \frac{x^c}{c!} = \exp\Bigl(\sum_{\ell \mid k} (-1)^{\ell-1}\frac{x^\ell}{\ell}\Bigr) = \exp\Bigl(-\sum_{\ell \mid k} \frac{(-x)^\ell}{\ell}\Bigr).$$
+$$\theta F = G_k F, \qquad G_k = \sum_{\ell \mid k} (-1)^{\ell-1} x^\ell, \qquad F(0) = 1.$$
 
-**2. Splitting off a $p$-integral factor.** Write $k = p^a k'$ with $p \nmid k'$. The divisors of $k$ are the numbers $d p^i$ with $d \mid k'$ and $0 \le i \le a$. Let $\Lambda_\infty = \{d p^i : d \mid k',\ i \ge 0\}$ and
+**2. A $p$-integral factor** (`lean/integrality.lean`). Let $\Lambda_\infty = \{\ell \ge 1 : \ell \mid k\,p^\ell\}$. These are the $\ell$ whose prime-to-$p$ part divides $k'$. Let $G_\infty = \sum_{\ell \in \Lambda_\infty} (-1)^\ell x^\ell$. For every $D$, consider the finite product
 
-$$E(y) = \exp\Bigl(\sum_{\ell \in \Lambda_\infty} \frac{y^\ell}{\ell}\Bigr) = \prod_{d \mid k'} \exp\Bigl(\frac1d \sum_{i \ge 0} \frac{(y^d)^{p^i}}{p^i}\Bigr) = \prod_{d \mid k'} \mathrm{AH}(y^d)^{1/d},$$
+$$A = \prod_{d \mid k'} \prod_{\substack{1 \le n \le D \\ p \nmid n}} \bigl(1 - (-x)^{dn}\bigr)^{-\mu(n)/(dn)}.$$
 
-where $\mathrm{AH}(z) = \exp(\sum_{i \ge 0} z^{p^i}/p^i)$ is the Artin–Hasse exponential. By Dwork's lemma, $\mathrm{AH}(z) \in 1 + z\mathbb{Z}_{(p)}[[z]]$. Since $1/d \in \mathbb{Z}_{(p)}$, the binomial series gives $\mathrm{AH}(y^d)^{1/d} \in 1 + y\mathbb{Z}_{(p)}[[y]]$. Hence $E(y) \in 1 + y\mathbb{Z}_{(p)}[[y]]$. The coefficient of $y$ in $E$ is $1$, which comes from $\ell = 1$. Therefore
+- $A(0) = 1$.
+- $A$ has $p$-integral coefficients. Each exponent $\mu(n)/(dn)$ is $p$-integral, and $\binom{-\alpha}{j}$ is $p$-integral when $\alpha$ is, because $\mathbb{Z}_p$ is a binomial ring.
+- $\theta A = G_\infty A$ up to degree $D$. The logarithmic derivative is
+  $$\frac{\theta A}{A} = \sum_N (-1)^N x^N \sum_{d \mid k'} \sum_{p \nmid n,\ dn \mid N} \mu(n),$$
+  and by Möbius inversion the inner sum is $[N \in \Lambda_\infty]$ for $N \le D$.
 
-$$F(x) = V(x)\,\exp R(x), \qquad V(x) = E(-x)^{-1} \in 1 + x + x^2\mathbb{Z}_{(p)}[[x]],$$
+$A$ is the truncation of $E(-x)$, where $E(y) = \exp \sum_{\ell \in \Lambda_\infty} y^\ell/\ell = \prod_{d \mid k'} \mathrm{AH}(y^d)^{1/d}$ and $\mathrm{AH}$ is the Artin–Hasse exponential. The product formula proves the $p$-integrality directly, without Dwork's lemma.
 
-$$R(x) = \sum_{d \mid k'} \sum_{i \ge a+1} \rho_{d p^i}\, x^{d p^i}, \qquad \rho_{d p^i} = \frac{(-1)^{d p^i}}{d p^i},\quad v(\rho_{d p^i}) = -i.$$
+**3. The coefficients of $e = AF$** (`lean/core.lean`). By steps 1 and 2, $\theta e = (G_\infty + G_k)\,e$ up to degree $D$. Look at the coefficient of $x^\ell$ in $G_\infty + G_k$:
 
-Every exponent in $R$ is divisible by $q = p^{a+1}$.
+- If $\ell \mid k$, then $\ell \in \Lambda_\infty$ and the two coefficients cancel.
+- Every other $\ell \in \Lambda_\infty$ is a multiple of $q$: its prime-to-$p$ part divides $k$, so its $p$-part does not.
 
-**3. The coefficients of $\exp R$.** Put $g(N) = N(a+1) + v(N!)$ and $e_n = [x^n]\exp R$. Then $e_n = 0$ unless $q \mid n$. Also $v(e_{qN}) = -g(N)$, and every monomial of $e_{qN}$ has valuation at least $-g(N)$.
+Hence $G_\infty + G_k = \sum_{t \ge 1} \gamma_t x^{qt}$ with $\gamma_t \in \{0, \pm 1\}$. Moreover $\gamma_1 = \pm 1$, because $q \in \Lambda_\infty$ and $q \nmid k$. From $n e_n = \sum_{t \ge 1} \gamma_t e_{n-qt}$ and $e_0 = 1$, induction on $n$ gives:
 
-Expand $\exp R = \prod_t \sum_{m \ge 0} \rho_t^m x^{tm}/m!$ over the exponents $t = d p^{a+1+s}$ ($d \mid k'$, $s \ge 0$). A monomial of degree $qN$ is given by multiplicities $m_t$ with $\sum_t m_t t = qN$. Its valuation is $-\sum_t m_t(a+1+s_t) - \sum_t v(m_t!)$. Put $N_t = m_t t/q = m_t d_t p^{s_t}$, so that $\sum_t N_t = N$ and $N_t \ge m_t$. Then
+- $e_n = 0$ unless $q \mid n$.
+- $v(e_{qN}) = -g(N)$. In $qN\,e_{qN} = \sum_t \gamma_t e_{q(N-t)}$, the term $t = 1$ has valuation $-g(N-1)$, and the terms $t \ge 2$ have valuation at least $-g(N-2) > -g(N-1)$. Dividing by $qN$ subtracts $(a+1) + v(N)$.
 
-$$(a+1)N_t - m_t(a+1+s_t) = m_t\bigl[(a+1)(d_t p^{s_t} - 1) - s_t\bigr] \ge 0.$$
+**4. Conclusion** (`lean/core.lean`). $A_1 = -1$ because $1 \in \Lambda_\infty$. So $V = A^{-1} = 1 + x + \cdots$ has $p$-integral coefficients, and $F = V e$. Let $c = qN + \varepsilon$ with $\varepsilon \in \{0, 1\}$. In
 
-This is at least $m_t$ unless $(d_t, s_t) = (1, 0)$:
+$$[x^c]F = \sum_{N'=0}^{N} [x^{c - qN'}]V \cdot e_{qN'}$$
 
-- if $s_t = 0$ and $d_t \ge 2$, the bracket is $(a+1)(d_t-1) \ge 1$;
-- if $s_t \ge 1$ and $p$ is odd, it is at least $p^{s_t} - 1 - s_t \ge 1$;
-- if $s_t \ge 1$ and $p = 2$, then $a \ge 1$ because $k$ is even, and it is at least $2(2^{s_t}-1) - s_t \ge 1$.
+the term $N' = N$ is $e_{qN}$, of valuation $-g(N)$. Every other term has valuation at least $-g(N') > -g(N)$. Hence $v(T_k(c)/c!) = -g(N)$. $\blacksquare$
 
-Moreover $\sum_t v(m_t!) \le v((\sum_t m_t)!) \le v(N!)$, because multinomial coefficients are integers and $\sum_t m_t \le N$. So every monomial has valuation at least $-g(N)$, with equality only for the single monomial $\rho_q^N x^{qN}/N!$, whose valuation is exactly $-N(a+1) - v(N!) = -g(N)$. By the ultrametric inequality, $v(e_{qN}) = -g(N)$.
+The first version of this proof expanded the exponential of the tail of $\log F$ into monomials, and needed $k$ even when $p = 2$. The recurrence in step 3 removes that restriction.
 
-**4. Conclusion.** Let $c = qN + \varepsilon$ with $\varepsilon \in \{0, 1\}$. Since $e_n = 0$ for $q \nmid n$,
+## Lean
 
-$$[x^c]F = \sum_{N'=0}^{N} [x^{c - qN'}]V \cdot e_{qN'}.$$
+| File | Content |
+|---|---|
+| `lean/valuation.lean` | ultrametric bookkeeping for `padicValRat`; the operator $\theta$ |
+| `lean/core.lean` | steps 3 and 4, for any sequence with $\theta F = G_k F$ and $F(0) = 1$, and any $A$ as in step 2 |
+| `lean/perm.lean` | $T_k(c)$ as a sum over `Equiv.Perm (Fin c)`; step 1 |
+| `lean/integrality.lean` | step 2 |
+| `lean/main.lean` | the Theorem (`valuation`) and the Conjecture (`rivera_conjecture`) |
 
-- The term $N' = N$ is $e_{qN}$ times $[x^\varepsilon]V = 1$, so it has valuation $-g(N)$.
-- Every other term has valuation at least $-g(N') \ge -g(N) + (a+1) > -g(N)$, because $V$ has $p$-integral coefficients.
+```lean
+def T (k c : ℕ) : ℤ := ∑ σ : Perm (Fin c) with σ ^ k = 1, (Perm.sign σ : ℤ)
 
-Hence $v([x^c]F) = -g(N)$, and $v(T_k(c)) = v(c!) - g(N)$. $\blacksquare$
+theorem rivera_conjecture (k c : ℕ) (h : T k c = 0) : c * (c - 1) ∣ k
+```
 
 ## Checks
 
-The checks were written to find errors, not to confirm the proof. Each check was also run on a deliberately wrong variant to make sure it can fail.
+The proof is checked in Lean. These computations predate the formalization. They were written to find errors, not to confirm the proof, and each was also run on a deliberately wrong variant to make sure it can fail.
 
 | Script | What it checks | Result |
 |---|---|---|
 | `scripts/brute_force.py` | $T_k(c)$ by enumerating all of $S_c$, against the recurrence used elsewhere ($c \le 9$, $k \le 60$) | 600 cases, no mismatch |
-| `scripts/exhaustive.c` | every even $D \mid \operatorname{lcm}(1,\dots,40)$ and $c \le 40$. Since $T_k(c)$ depends on $k$ only through $\gcd(k, \operatorname{lcm}(1,\dots,c))$, this covers every $k$ for $c \le 40$ | 224,849 zeros, all with $c(c-1) \mid k$; valuation formula correct in 1,243,136 cases |
+| `scripts/exhaustive.c` | every even $D \mid \operatorname{lcm}(1,\dots,40)$ and $c \le 40$. Since $T_k(c)$ depends on $k$ only through $\gcd(k, \operatorname{lcm}(1,\dots,c))$, this covers every even $k$ for $c \le 40$ | 224,849 zeros, all with $c(c-1) \mid k$; valuation formula correct in 1,243,136 cases |
 | `scripts/check.py` | the valuation formula for every even $k \le 720$ ($c \le 80$) and 60 random even $k = 2^j \prod p^{e_p}$ with $j \le 7$, odd primes $p \le 37$, $e_p \le 3$ ($c \le 300$); Conjecture 1.4 for $k \le 720$, $c \le 80$ | 103,463 cases, no failure |
-| `scripts/proof_steps.py` | each intermediate claim of the proof in exact rational arithmetic, up to degree 48, for 64 pairs $(k, p)$: the generating function, $p$-integrality of $E$ and $V$, $V = 1 + x + \cdots$, the factorization $F = V \exp R$, the degrees and exact valuations of $e_n$, and the strict dominance of the pure monomial (309 monomials enumerated) | no failure |
+| `scripts/proof_steps.py` | each intermediate claim of the first version of the proof, in exact rational arithmetic, up to degree 48, for 64 pairs $(k, p)$ | no failure |
 
-Mutation tests. Requiring $2c(c-1) \mid k$ instead of $c(c-1) \mid k$ gives 47,450 reported violations in `exhaustive.c`. Dropping $v_p(N!)$ from the formula gives 431,104 mismatches. Using $+x^\ell/\ell$ instead of $(-x)^\ell/\ell$ in $R$ breaks the factorization check, and replacing $a+1$ by $a$ in $g(N)$ breaks the valuation check. The formula is not sensitive to the sign convention: the unsigned count satisfies the same valuation, by the same proof. The sign is checked by the brute-force enumeration.
+Mutation tests:
+
+- Requiring $2c(c-1) \mid k$ instead of $c(c-1) \mid k$ gives 47,450 reported violations in `exhaustive.c`.
+- Dropping $v_p(N!)$ from the formula gives 431,104 mismatches.
+- Replacing $a+1$ by $a$ in $g(N)$ breaks the valuation check.
+
+The formula is not sensitive to the sign convention: the unsigned count has the same valuation, by the same proof. The brute-force enumeration checks the sign.
 
 ```bash
 python3 scripts/check.py
@@ -86,8 +103,6 @@ python3 scripts/brute_force.py
 python3 scripts/proof_steps.py
 cc -O2 -o exhaustive scripts/exhaustive.c -lgmp && ./exhaustive
 ```
-
-The computations support the proof but are not part of it.
 
 ## Prior work
 
@@ -98,5 +113,3 @@ Rivera proves the radical version, $\operatorname{rad}(c(c-1)) \mid k$, and veri
 - a web search.
 
 I could not search DataCite or Zenodo, because the session's network blocks them.
-
-The argument uses one standard external fact, Dwork's lemma for the Artin–Hasse exponential; see, e.g., N. Koblitz, *p-adic Numbers, p-adic Analysis, and Zeta-Functions*, Chapter IV. It has no Lean formalization here.

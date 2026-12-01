@@ -2,6 +2,7 @@ import problems.erdos_0727.lean.formal_conjectures
 import problems.erdos_0727.lean.k3.formal_conjectures
 import problems.erdos_0835.lean.main
 import problems.txgraffiti_0003.lean.main
+import problems.rivera_kth_roots.lean.main
 
 #print axioms Erdos727.erdos_727_k_2
 #print axioms Erdos727.statement
@@ -13,3 +14,5 @@ import problems.txgraffiti_0003.lean.main
 #print axioms Txgraffiti3.main
 #print axioms Txgraffiti3.exists_regular_counterexample
 #print axioms Txgraffiti3.not_statement
+#print axioms RiveraKthRoots.valuation
+#print axioms RiveraKthRoots.rivera_conjecture
