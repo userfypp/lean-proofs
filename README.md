@@ -1,5 +1,7 @@
 # loose-ends
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24733864.svg)](https://doi.org/10.5281/zenodo.24733864)
+
 Results on open problems, with Lean 4 proofs checked against Mathlib, write-ups, and the computations behind them.
 
 | Problem | Status | Result |
