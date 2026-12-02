@@ -10,7 +10,7 @@ Proofs, counterexamples and partial results on open problems, checked in Lean 4 
 | | Problem | Result | Files |
 |:-:|---|---|:-:|
 | ✅ | [Rivera's kth-roots conjecture](problems/rivera_kth_roots) | True for every k. Also proved independently by A. Curtis | [📄](problems/rivera_kth_roots/paper.pdf)&nbsp;[🔷](problems/rivera_kth_roots/lean)&nbsp;[🧪](problems/rivera_kth_roots/scripts) |
-| 📝 | [Double occurrence words of index two](problems/dow_recurrence_index) | True: the count of index-2 words is 7n³/3 − 6n² − 7n/3 + 10. Also a formula for index 3 | [📄](problems/dow_recurrence_index/paper.pdf)&nbsp;[🧪](problems/dow_recurrence_index/scripts) |
+| ✅ | [Double occurrence words of index two](problems/dow_recurrence_index) | True: the count of index-2 words is 7n³/3 − 6n² − 7n/3 + 10. Also a formula for index 3 | [📄](problems/dow_recurrence_index/paper.pdf)&nbsp;[🔷](problems/dow_recurrence_index/lean)&nbsp;[🧪](problems/dow_recurrence_index/scripts) |
 | ❌ | [TxGraffiti Conjecture 3](problems/txgraffiti_0003) | False in every degree divisible by 3 | [🔷](problems/txgraffiti_0003/lean)&nbsp;[🧪](problems/txgraffiti_0003/scripts) |
 | 🧩 | [Erdős #727](problems/erdos_0727) | The cases k = 2 and k = 3 | [📄](problems/erdos_0727/paper.pdf)&nbsp;[🔷](problems/erdos_0727/lean)&nbsp;[🧪](problems/erdos_0727/scripts) |
 | 🧩 | [Erdős #835](problems/erdos_0835) | k = 10 and k = 12 are impossible | [📄](problems/erdos_0835/paper.pdf)&nbsp;[🔷](problems/erdos_0835/lean) |
@@ -27,8 +27,7 @@ Proofs, counterexamples and partial results on open problems, checked in Lean 4 
 
 Each problem folder has a README with the statement, the result, what was known before and what each file contains.
 
-> [!NOTE]
-> This work was done with the assistance of Claude (Anthropic). Every theorem listed in [`.github/axioms.lean`](.github/axioms.lean) is checked by Lean and uses only the standard axioms `propext`, `Classical.choice` and `Quot.sound`. Independent review of the statements and write-ups is welcome: [open an issue](https://github.com/userfypp/loose-ends/issues).
+Done with the help of Claude (Anthropic). The theorems in [`.github/axioms.lean`](.github/axioms.lean) use only Lean's standard axioms. Corrections are welcome in the [issues](https://github.com/userfypp/loose-ends/issues).
 
 ## Structure
 
