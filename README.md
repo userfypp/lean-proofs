@@ -37,6 +37,7 @@ problems/               one folder per problem
     ├── paper.tex       write-up, built into paper.pdf
     ├── lean/           formal proof
     └── scripts/        searches and numerical checks
+palomar/                entries for the Palomar registry of Lean-verified results
 .github/
 ├── axioms.lean         the main theorems, whose axioms CI checks
 ├── dependabot.yml      keeps the pinned CI actions up to date

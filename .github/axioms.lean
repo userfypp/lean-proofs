@@ -1,3 +1,5 @@
+module
+
 import problems.erdos_0727.lean.formal_conjectures
 import problems.erdos_0727.lean.k3.formal_conjectures
 import problems.erdos_0835.lean.main
