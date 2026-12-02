@@ -10,6 +10,7 @@ Proofs, counterexamples and partial results on open problems, checked in Lean 4 
 | | Problem | Result | Files |
 |:-:|---|---|:-:|
 | ✅ | [Rivera's kth-roots conjecture](problems/rivera_kth_roots) | True for every k. Also proved independently by A. Curtis | [📄](problems/rivera_kth_roots/paper.pdf)&nbsp;[🔷](problems/rivera_kth_roots/lean)&nbsp;[🧪](problems/rivera_kth_roots/scripts) |
+| 📝 | [Double occurrence words of index two](problems/dow_recurrence_index) | True: the count of index-2 words is 7n³/3 − 6n² − 7n/3 + 10 | [📄](problems/dow_recurrence_index/paper.pdf)&nbsp;[🧪](problems/dow_recurrence_index/scripts) |
 | ❌ | [TxGraffiti Conjecture 3](problems/txgraffiti_0003) | False in every degree divisible by 3 | [🔷](problems/txgraffiti_0003/lean)&nbsp;[🧪](problems/txgraffiti_0003/scripts) |
 | 🧩 | [Erdős #727](problems/erdos_0727) | The cases k = 2 and k = 3 | [📄](problems/erdos_0727/paper.pdf)&nbsp;[🔷](problems/erdos_0727/lean)&nbsp;[🧪](problems/erdos_0727/scripts) |
 | 🧩 | [Erdős #835](problems/erdos_0835) | k = 10 and k = 12 are impossible | [📄](problems/erdos_0835/paper.pdf)&nbsp;[🔷](problems/erdos_0835/lean) |
@@ -17,6 +18,7 @@ Proofs, counterexamples and partial results on open problems, checked in Lean 4 
 | Icon | Meaning |
 |:-:|---|
 | ✅ | **Proved**: the statement is true, and the proof is checked in Lean |
+| 📝 | **Proved on paper**: a written proof with computer checks, not yet in Lean |
 | ❌ | **Disproved**: a counterexample, checked in Lean |
 | 🧩 | **Partial**: a checked result that does not settle the whole problem |
 | 📄 | Paper |
