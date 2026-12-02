@@ -1,6 +1,6 @@
 # loose-ends
 
-[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24733864.svg)](https://doi.org/10.5281/zenodo.24733864)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24733863.svg)](https://doi.org/10.5281/zenodo.24733863)
 [![CI](https://github.com/userfypp/loose-ends/actions/workflows/ci.yml/badge.svg)](https://github.com/userfypp/loose-ends/actions/workflows/ci.yml)
 
 Proofs, counterexamples and partial results on open problems, checked in Lean 4 with Mathlib.
