@@ -30,7 +30,7 @@
 
 \author{Álex Lidón Murcia}
 
-\date{1 December 2026}
+\date{2 December 2026}
 
 \begin{document}
 
@@ -43,7 +43,8 @@ prime, $a=v_p(k)$ and $c\equiv 0$ or $1 \pmod{p^{a+1}}$, then
 $v_p(T_k(c))=v_p(c!)-N(a+1)-v_p(N!)$ with $N=\lfloor c/p^{a+1}\rfloor$. The proof
 works with the exponential generating function of $T_k$ and a $p$-integral factor
 related to the Artin--Hasse exponential. Every step has been checked in the Lean~4
-proof assistant with the Mathlib library.
+proof assistant with the Mathlib library. Curtis obtained the same formula
+independently.
 \end{abstract}
 
 \maketitle
@@ -91,6 +92,17 @@ $v_p(c(c-1))\le v_p(k)$ for every $p$, that is, $c(c-1)\mid k$.
 For $a=0$, Theorem~\ref{thm:val} says that $p\nmid T_k(c)$ when $p\nmid k$ and
 $c\equiv 0,1\pmod p$. This is the case of Rivera's congruence
 $T_k(c)\equiv T_k(c-p)\pmod p$ that gives his radical version of the conjecture.
+
+By Legendre's formula, $v(c!)=N\frac{q-1}{p-1}+v(N!)$, so the valuation in
+Theorem~\ref{thm:val} equals $N\sum_{i=1}^{a}(p^i-1)$.
+
+\subsection*{Related work}
+Curtis~\cite{Cur} proved Theorem~\ref{thm:conj} for every $k$, independently and on
+the same day, with the same valuation in the form $N\sum_{i=1}^{a}(p^i-1)$. His proof
+also uses the Artin--Hasse exponential, through Dwork's lemma, and he discusses earlier
+results on the unsigned count of solutions of $x^k=1$ in $S_c$. The present proof
+differs in two ways: it does not use Dwork's lemma (Section~\ref{sec:int}), and it is
+formalized in Lean from the definition of $T_k(c)$ (Section~\ref{sec:lean}).
 
 The proof is in Sections~\ref{sec:rec}--\ref{sec:proof}. Section~\ref{sec:lean}
 describes the formalization.
@@ -325,6 +337,10 @@ reading of the formal statement and of this account is nevertheless welcome.
 L.~de~Moura and S.~Ullrich, \emph{The Lean~4 theorem prover and programming
 language}, in: Automated Deduction -- CADE~28, Lecture Notes in Comput. Sci.
 \textbf{12699}, Springer, 2021, 625--635.
+
+\bibitem[Cur26]{Cur}
+A.~Curtis, \emph{Zeros of the signed count of solutions of $x^k=1$ in symmetric
+groups}, Zenodo, 2026, \href{https://doi.org/10.5281/zenodo.24645165}{doi:10.5281/zenodo.24645165}.
 
 \bibitem[Kob84]{Kob}
 N.~Koblitz, \emph{$p$-adic Numbers, $p$-adic Analysis, and Zeta-Functions}, 2nd ed.,

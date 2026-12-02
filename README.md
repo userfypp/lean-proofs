@@ -6,7 +6,7 @@ Results on open problems, with Lean 4 proofs checked against Mathlib, write-ups,
 
 | Problem | Status | Result |
 |---|---|---|
-| [Rivera's kth-roots conjecture](problems/rivera_kth_roots) | proved | True: T_k(c) = 0 forces c(c-1) \| k, for every k ([paper](problems/rivera_kth_roots/paper.pdf)) |
+| [Rivera's kth-roots conjecture](problems/rivera_kth_roots) | proved | True: T_k(c) = 0 forces c(c-1) \| k, for every k; found independently by A. Curtis ([paper](problems/rivera_kth_roots/paper.pdf)) |
 | [TxGraffiti Conjecture 3](problems/txgraffiti_0003) | proved | False in every degree divisible by 3 |
 | [Erdős #727](problems/erdos_0727) | partial | The cases k = 2 and k = 3 ([paper](problems/erdos_0727/paper.pdf)) |
 | [Erdős #835](problems/erdos_0835) | partial | k = 10 and k = 12 are impossible ([paper](problems/erdos_0835/paper.pdf)) |
