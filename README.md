@@ -1,33 +1,63 @@
 # loose-ends
 
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24733864.svg)](https://doi.org/10.5281/zenodo.24733864)
+[![CI](https://github.com/userfypp/loose-ends/actions/workflows/ci.yml/badge.svg)](https://github.com/userfypp/loose-ends/actions/workflows/ci.yml)
 
-Results on open problems, with Lean 4 proofs checked against Mathlib, write-ups, and the computations behind them.
+Proofs, counterexamples and partial results on open problems, checked in Lean 4 with Mathlib.
 
-| Problem | Status | Result |
-|---|---|---|
-| [Rivera's kth-roots conjecture](problems/rivera_kth_roots) | proved | True: T_k(c) = 0 forces c(c-1) \| k, for every k; found independently by A. Curtis ([paper](problems/rivera_kth_roots/paper.pdf)) |
-| [TxGraffiti Conjecture 3](problems/txgraffiti_0003) | proved | False in every degree divisible by 3 |
-| [Erdős #727](problems/erdos_0727) | partial | The cases k = 2 and k = 3 ([paper](problems/erdos_0727/paper.pdf)) |
-| [Erdős #835](problems/erdos_0835) | partial | k = 10 and k = 12 are impossible ([paper](problems/erdos_0835/paper.pdf)) |
+## Results
 
-**proved**: the problem is settled and the proof is checked in Lean. **partial**: a checked result that does not settle the whole problem.
+| | Problem | Result | Files |
+|:-:|---|---|:-:|
+| ✅ | [Rivera's kth-roots conjecture](problems/rivera_kth_roots) | True for every k. Also proved independently by A. Curtis | [📄](problems/rivera_kth_roots/paper.pdf)&nbsp;[🔷](problems/rivera_kth_roots/lean)&nbsp;[🧪](problems/rivera_kth_roots/scripts) |
+| ❌ | [TxGraffiti Conjecture 3](problems/txgraffiti_0003) | False in every degree divisible by 3 | [🔷](problems/txgraffiti_0003/lean)&nbsp;[🧪](problems/txgraffiti_0003/scripts) |
+| 🧩 | [Erdős #727](problems/erdos_0727) | The cases k = 2 and k = 3 | [📄](problems/erdos_0727/paper.pdf)&nbsp;[🔷](problems/erdos_0727/lean)&nbsp;[🧪](problems/erdos_0727/scripts) |
+| 🧩 | [Erdős #835](problems/erdos_0835) | k = 10 and k = 12 are impossible | [📄](problems/erdos_0835/paper.pdf)&nbsp;[🔷](problems/erdos_0835/lean) |
 
-Each problem folder has a README with the statement, the result, what was known before, and what each file contains.
+| Icon | Meaning |
+|:-:|---|
+| ✅ | **Proved**: the statement is true, and the proof is checked in Lean |
+| ❌ | **Disproved**: a counterexample, checked in Lean |
+| 🧩 | **Partial**: a checked result that does not settle the whole problem |
+| 📄 | Paper |
+| 🔷 | Lean proof |
+| 🧪 | Computations: searches and numerical checks |
 
-This work was done with the assistance of Claude (Anthropic). Lean checks every theorem that CI lists in [`.github/axioms.lean`](.github/axioms.lean), and each of them depends only on the standard axioms `propext`, `Classical.choice` and `Quot.sound`. Independent review of the statements and write-ups is welcome: open an issue.
+Each problem folder has a README with the statement, the result, what was known before and what each file contains.
+
+> [!NOTE]
+> This work was done with the assistance of Claude (Anthropic). Every theorem listed in [`.github/axioms.lean`](.github/axioms.lean) is checked by Lean and uses only the standard axioms `propext`, `Classical.choice` and `Quot.sound`. Independent review of the statements and write-ups is welcome: [open an issue](https://github.com/userfypp/loose-ends/issues).
+
+## Structure
+
+```
+problems/               one folder per problem
+└── <problem>/
+    ├── README.md       statement, result, prior work, file guide
+    ├── paper.tex       write-up, built into paper.pdf
+    ├── lean/           formal proof
+    └── scripts/        searches and numerical checks
+.github/
+├── axioms.lean         the main theorems, whose axioms CI checks
+├── dependabot.yml      keeps the pinned CI actions up to date
+└── workflows/ci.yml    builds the Lean files that changed, and their dependents
+lakefile.toml           Lean project, with Mathlib as dependency
+CITATION.cff            how to cite this repository
+```
 
 ## Build
 
 You need [elan](https://github.com/leanprover/elan).
 
 ```bash
-lake exe cache get   # prebuilt Mathlib, once
-lake build
-lake env lean .github/axioms.lean
+lake exe cache get                  # prebuilt Mathlib, once
+lake build                          # check every proof
+lake env lean .github/axioms.lean   # list the axioms of each main theorem
 ```
 
 Papers build with `pdflatex paper.tex`. Scripts are single files: `cc -O2 -o search search.c` or `python3 search.py`.
+
+CI rebuilds only the Lean files that changed and the files that import them, and skips Lean entirely when a pull request touches no Lean file. Once a week it checks everything from scratch.
 
 ## License
 

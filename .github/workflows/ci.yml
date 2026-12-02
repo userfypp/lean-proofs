@@ -5,6 +5,9 @@ on:
     branches: [main]
   pull_request:
   workflow_dispatch:
+  # Weekly check from scratch, without the project's build cache.
+  schedule:
+    - cron: "17 4 * * 1"
 
 permissions:
   contents: read
@@ -19,9 +22,44 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          fetch-depth: 0
           persist-credentials: false
-      - uses: leanprover/lean-action@ba3fdfe5c4476c925da13bf11a005ddb47e47aee # v1.7.1
+
+      # Lake only rebuilds the files that changed and the files that import them, so a change
+      # to Lean always goes through it. A change that touches no Lean file skips the build.
+      - name: Detect Lean changes
+        id: changes
+        env:
+          EVENT: ${{ github.event_name }}
+          PR_BASE: ${{ github.event.pull_request.base.sha }}
+          PUSH_BEFORE: ${{ github.event.before }}
+        run: |
+          case "$EVENT" in
+            pull_request) base="$PR_BASE" ;;
+            push) base="$PUSH_BEFORE" ;;
+            *) base="" ;;
+          esac
+          if [ -z "$base" ] || ! git cat-file -e "$base^{commit}" 2>/dev/null; then
+            echo "lean=true" >> "$GITHUB_OUTPUT"
+            echo "Full check ($EVENT)."
+            exit 0
+          fi
+          changed=$(git diff --name-only "$base" HEAD)
+          echo "$changed"
+          if echo "$changed" | grep -qE '\.lean$|^lakefile\.toml$|^lake-manifest\.json$|^lean-toolchain$|^\.github/workflows/ci\.yml$'; then
+            echo "lean=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "lean=false" >> "$GITHUB_OUTPUT"
+            echo "No Lean files changed: skipping the build."
+          fi
+
+      - if: steps.changes.outputs.lean == 'true'
+        uses: leanprover/lean-action@ba3fdfe5c4476c925da13bf11a005ddb47e47aee # v1.7.1
+        with:
+          use-github-cache: ${{ github.event_name != 'schedule' }}
+
       - name: Check axioms
+        if: steps.changes.outputs.lean == 'true'
         run: |
           lake env lean .github/axioms.lean | tee axioms.txt
           expected=$(grep -c '^#print axioms' .github/axioms.lean)
