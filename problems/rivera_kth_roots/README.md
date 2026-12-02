@@ -56,6 +56,6 @@ These computations predate the Lean proof. Each one was also run on a deliberate
 | `check.py` | the formula and the conjecture for even $k \le 720$, $c \le 80$, and for random larger $k$ | no failure in 103,463 cases |
 | `proof_steps.py` | each claim of the earlier proof, in exact arithmetic up to degree 48 | no failure |
 
-## Prior work
+## Prior and independent work
 
-Rivera proves the radical version, $\operatorname{rad}(c(c-1)) \mid k$. On 1 December 2026 I found no later proof on arXiv, in [1337isnot1337/solved-conjectures](https://github.com/1337isnot1337/solved-conjectures), or by web search. I could not search DataCite or Zenodo.
+Rivera proves the radical version, $\operatorname{rad}(c(c-1)) \mid k$. Alexander Curtis proved the conjecture for every $k$ independently, on the same day, with the same valuation written as $N\sum_{i=1}^{a}(p^i-1)$: [doi:10.5281/zenodo.24645165](https://doi.org/10.5281/zenodo.24645165), code at [adotlex/rivera-roots](https://github.com/adotlex/rivera-roots). His proof uses Dwork's lemma and is checked numerically. This one avoids Dwork's lemma and is checked in Lean.
