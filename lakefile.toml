@@ -1,9 +1,13 @@
 name = "loose-ends"
-defaultTargets = ["problems"]
+defaultTargets = ["problems", "palomar"]
 
 [[lean_lib]]
 name = "problems"
 globs = ["problems.+"]
+
+[[lean_lib]]
+name = "palomar"
+globs = ["palomar.+"]
 
 [[require]]
 name = "mathlib"

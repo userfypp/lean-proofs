@@ -225,7 +225,6 @@ theorem tail_analysis (a : ℕ) (G e : ℚ⟦X⟧) (D : ℕ)
       simp
     rw [hval]
     simp only [gfun]
-    push_cast
     ring
 
 /-- `p`-integrality of the inverse of a `p`-integral series with constant term `1`. -/

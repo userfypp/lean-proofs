@@ -1,0 +1,8 @@
+{
+  "challenge_module": "palomar.rivera_kth_roots.Challenge",
+  "solution_module": "palomar.rivera_kth_roots.Solution",
+  "theorem_names": ["RiveraKthRoots.rivera_conjecture", "RiveraKthRoots.valuation"],
+  "definition_names": ["RiveraKthRoots.T"],
+  "permitted_axioms": ["propext", "Quot.sound", "Classical.choice"],
+  "enable_nanoda": true
+}

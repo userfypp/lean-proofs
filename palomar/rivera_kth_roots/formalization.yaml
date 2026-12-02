@@ -1,0 +1,125 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "Rivera's Conjecture 1.4 on kth roots of permutations"
+  description: >-
+    Let T_k(c) be the sum of sgn(π) over the permutations π of c letters with
+    π^k = 1. Rivera conjectured that T_k(c) = 0 with k even and c ≥ 2 forces
+    c(c-1) | k. This formalization proves the conjecture for every k and c, as a
+    consequence of an exact formula for the p-adic valuation of T_k(c) when
+    c ≡ 0 or 1 modulo p^(v_p(k)+1).
+  authors:
+    - "Álex Lidón Murcia"
+  license: "Apache-2.0"
+  responsible_maintainers:
+    - "Álex Lidón Murcia"
+
+classification:
+  arxiv: ["math.CO", "math.NT"]
+  msc2020: ["05A15", "20B30", "11B83"]
+
+sources:
+  - title: "The zeros of the signed count of kth roots of the identity in S_c"
+    authors:
+      - "Álex Lidón Murcia"
+    id: "doi:10.5281/zenodo.24733864"
+    type: "paper"
+    location: "https://doi.org/10.5281/zenodo.24733864"
+    relationship: "formalizes"
+    note: "The informal account of this formalization, written alongside it."
+    license: "Apache-2.0"
+    author_endorsement: "participated"
+  - title: "Zeros of the signed count of solutions of x^k = 1 in symmetric groups"
+    authors:
+      - "Alexander Curtis"
+    id: "doi:10.5281/zenodo.24645165"
+    type: "paper"
+    location: "https://doi.org/10.5281/zenodo.24645165"
+    relationship: "independently-proves"
+    note: >-
+      Proves the same theorem and the same valuation independently, published
+      the same day and earlier, with a different proof that uses Dwork's lemma.
+    license: "unknown"
+    author_endorsement: "not-contacted"
+  - title: "On the parity of kth roots of permutations"
+    authors:
+      - "Luis Manuel Rivera"
+    id: "arXiv:2611.38356"
+    type: "article"
+    location: "https://arxiv.org/abs/2611.38356"
+    relationship: "background"
+    note: "States the conjecture (Conjecture 1.4) and proves the radical version."
+    license: "unknown"
+    author_endorsement: "other"
+
+related_formalizations: []
+
+status:
+  scope: >-
+    Everything is formalized from the definition of T_k(c) as a sum over
+    Equiv.Perm (Fin c): the recurrence of the exponential generating function,
+    the p-integrality of the auxiliary series, the valuation formula and the
+    conjecture. The conjecture is proved for every k, not only for even k, and
+    for every c; for c ≤ 1 the hypothesis T_k(c) = 0 is never satisfied.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: []
+
+automation:
+  methods:
+    - method: "agent"
+      models: ["Claude (Anthropic)"]
+      framework: "Claude Code"
+      tool_setup: >-
+        AI-assisted: the proof strategy, the Lean code and the written account
+        were developed with Claude Code, with Lean and Mathlib as the checker.
+        The human author chose the problem, directed the work and reviewed the
+        statements.
+      cost:
+        wall_time: "about two days"
+        spend_usd: "subscription-based"
+        hardware: "cloud container"
+      prompting_notes: "n/a"
+  spend_usd: "subscription-based"
+  notes: >-
+    The proof was found and formalized with an AI agent. Before the
+    formalization, the claims were tested numerically (brute force over S_c,
+    exhaustive checks for c ≤ 40, and each step of an earlier proof in exact
+    arithmetic); the scripts are in problems/rivera_kth_roots/scripts.
+
+fidelity:
+  divergences: >-
+    None known. The Lean definition of T matches Rivera's definition, including
+    T_k(0) = 1. The conjecture is stated without Rivera's assumptions that k is
+    even and c ≥ 2, so it is a stronger statement.
+
+review:
+  status: "self-assessed"
+  reviewers:
+    - "none"
+  notes: >-
+    The definition and the statements were checked against the arXiv text of
+    Rivera's paper. Rivera has been sent the written proof and has not yet
+    reviewed it.
+
+alignment:
+  namespace: "RiveraKthRoots"
+  statements:
+    - source: "Rivera, arXiv:2611.38356, definition of T_k(c)"
+      lean: "RiveraKthRoots.T"
+      module: "palomar.rivera_kth_roots.Challenge"
+      status: "proved"
+      note: "A definition: the sum of the sign over the permutations of Fin c whose kth power is 1."
+    - source: "Rivera, arXiv:2611.38356, Conjecture 1.4"
+      lean: "RiveraKthRoots.rivera_conjecture"
+      module: "palomar.rivera_kth_roots.Challenge"
+      status: "proved"
+      note: "Stated for every k and c, which implies the conjecture as stated for even k and c ≥ 2."
+    - source: "Lidón Murcia, doi:10.5281/zenodo.24733864, Theorem 1.2"
+      lean: "RiveraKthRoots.valuation"
+      module: "palomar.rivera_kth_roots.Challenge"
+      status: "proved"
+      note: "The valuation formula, with v_p written as Nat.factorization p."
+
+acknowledgements: "Lean 4 and Mathlib. L. M. Rivera for the problem."

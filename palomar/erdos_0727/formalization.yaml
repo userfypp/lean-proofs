@@ -1,0 +1,137 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "Erdős Problem #727 for k = 2 and k = 3"
+  description: >-
+    Erdős asked whether, for every k ≥ 2, there are infinitely many n with
+    ((n+k)!)^2 | (2n)!. This formalization proves the cases k = 2 and k = 3. For
+    k = 2 it formalizes an unreviewed argument posted in September 2026, which
+    takes n = 6t^2 + 11t + 3 and shows that a positive proportion of t work, by
+    Kummer's theorem on carries, equidistribution of base-p digits via Weyl sums
+    and van der Corput's test, and the prime number theorem. For k = 3 it extends
+    the method to n = 210t^2 + 391t + 179, using the prime number theorem in
+    arithmetic progressions for the large primes.
+  authors:
+    - "Álex Lidón Murcia"
+  license: "Apache-2.0"
+  responsible_maintainers:
+    - "Álex Lidón Murcia"
+
+classification:
+  arxiv: ["math.NT"]
+  msc2020: ["11B65", "11N37", "11K16"]
+
+sources:
+  - title: "Erdős problem 727, k=2: candidate argument seeking review"
+    authors:
+      - "Rexyysilent"
+    id: "https://github.com/Rexyysilent/erdos-727-k2-candidate"
+    type: "web post"
+    location: "https://github.com/Rexyysilent/erdos-727-k2-candidate"
+    relationship: "formalizes"
+    note: >-
+      The case k = 2 formalizes this note, dated 7 September 2026. The formal
+      proof differs in three harmless ways: its van der Corput bound loses a
+      factor of the square root of log T, prime ranges are written in T rather
+      than X of order 6T, and one estimate comes from the prime number theorem
+      instead of Mertens' theorem.
+    license: "unknown"
+    author_endorsement: "not-contacted"
+  - title: "Infinitely many n with ((n+3)!)^2 | (2n)!"
+    authors:
+      - "Álex Lidón Murcia"
+    id: "doi:10.5281/zenodo.24733864"
+    type: "paper"
+    location: "https://github.com/userfypp/loose-ends/blob/main/problems/erdos_0727/paper.pdf"
+    relationship: "formalizes"
+    note: >-
+      The informal account of both proofs, written alongside this formalization.
+      The case k = 3 and its family of n are new there.
+    license: "Apache-2.0"
+    author_endorsement: "participated"
+  - title: "Erdős Problem #727"
+    authors:
+      - "Thomas Bloom"
+    id: "https://www.erdosproblems.com/727"
+    type: "web page"
+    location: "https://www.erdosproblems.com/727"
+    relationship: "background"
+    note: "The problem, listed as open even for k = 2."
+    license: "unknown"
+    author_endorsement: "n/a"
+  - title: "Formal Conjectures, FormalConjectures/ErdosProblems/727.lean"
+    authors:
+      - "Google DeepMind"
+    id: "https://github.com/google-deepmind/formal-conjectures/blob/main/FormalConjectures/ErdosProblems/727.lean"
+    type: "formalization"
+    location: "https://github.com/google-deepmind/formal-conjectures"
+    relationship: "background"
+    note: >-
+      Erdos727.erdos_727_k_2 is erdos_727.variants.k_2 from this file, copied
+      verbatim. Erdos727.K3.erdos_727_k_3 is the case k = 3 of erdos_727 in the
+      same form.
+    license: "Apache-2.0"
+    author_endorsement: "n/a"
+
+related_formalizations: []
+
+status:
+  scope: >-
+    The cases k = 2 and k = 3 are proved in full, including the analytic input
+    (prime sums from the prime number theorem and from the prime number theorem
+    in arithmetic progressions, Weyl differencing and van der Corput's
+    second-derivative test). The cases k ≥ 4 are not addressed.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: []
+
+automation:
+  methods:
+    - method: "agent"
+      models: ["Claude (Anthropic)"]
+      framework: "Claude Code"
+      tool_setup: >-
+        AI-assisted: the Lean code, the extension to k = 3 and the written
+        account were developed with Claude Code, with Lean and Mathlib as the
+        checker. The human author chose the problem, directed the work and
+        reviewed the statements.
+      cost:
+        wall_time: "several days"
+        spend_usd: "subscription-based"
+        hardware: "cloud container"
+      prompting_notes: "n/a"
+  spend_usd: "subscription-based"
+  notes: >-
+    Searches and numerical checks, which agree with OEIS A389396 and show the
+    share of good t rising past the proved constants, are in
+    problems/erdos_0727/scripts.
+
+fidelity:
+  divergences: >-
+    None known for the statements: the k = 2 statement is the formal-conjectures
+    variant copied verbatim, and the k = 3 statement uses the same form.
+
+review:
+  status: "self-assessed"
+  reviewers:
+    - "none"
+  notes: >-
+    The statements were compared with formal-conjectures and Bloom's database.
+    No independent mathematical review yet.
+
+alignment:
+  namespace: "Erdos727"
+  statements:
+    - source: "Erdős Problem #727, k = 2 (formal-conjectures erdos_727.variants.k_2)"
+      lean: "Erdos727.erdos_727_k_2"
+      module: "palomar.erdos_0727.Challenge"
+      status: "proved"
+      note: "Copied verbatim from formal-conjectures."
+    - source: "Erdős Problem #727, k = 3 (the case k = 3 of formal-conjectures erdos_727)"
+      lean: "Erdos727.K3.erdos_727_k_3"
+      module: "palomar.erdos_0727.Challenge"
+      status: "proved"
+      note: "The statement of erdos_727 specialized to k = 3."
+
+acknowledgements: "Lean 4 and Mathlib. Rexyysilent for the k = 2 argument."
