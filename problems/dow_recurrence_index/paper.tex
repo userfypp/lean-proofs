@@ -35,7 +35,11 @@ conjecture. A double occurrence word splits uniquely into maximal chains of para
 chords. It has index two exactly when it is not a single chain and deleting one maximal chain
 leaves a single chain. Such a word has at most four chains, and whether a chain skeleton has
 index two does not depend on the lengths of the chains. The count therefore reduces to a finite
-enumeration of $275$ skeletons and a sum of binomial coefficients.
+enumeration of $275$ skeletons and a sum of binomial coefficients. The same method answers the
+authors' question about larger indices: for every $k$ the pattern recurrence index depends only
+on the chain skeleton, a word of index $k$ has at most $3k-2$ chains, and the number $a_{n,k}$ of
+leximin words of size $n$ with index $k$ is a polynomial in $n$ of degree at most $3k-3$ for
+$n\ge 3k-1$. For $k=3$ we compute it: it has degree six and holds for $n\ge5$.
 \end{abstract}
 
 \maketitle
@@ -70,6 +74,20 @@ Conjecture~\ref{conj} holds for every $n\ge 3$. Moreover $a_{1,2}=0$ and $a_{2,2
 
 The proof is in Sections~\ref{sec:chains}--\ref{sec:count}. Its only computational step is the
 enumeration of the skeletons in Section~\ref{sec:count}, a finite check over $238{,}575$ cases.
+
+The authors ask whether similar expressions exist for larger fixed indices
+\cite[Section~7]{CRW}. Section~\ref{sec:higher} shows that they do.
+
+\begin{theorem}\label{thm:higher}
+For every $k\ge1$ there are integers $c^{(k)}_{r,s}$, zero unless $k\le r\le 3k-2$, such that
+\[
+a_{n,k}=\sum_{r,s}c^{(k)}_{r,s}\binom{n-r-1}{r-s-1}\qquad\text{for } n\ge 3k-1,
+\]
+a polynomial in $n$ of degree at most $3k-3$. For $k=3$ and every $n\ge5$,
+\[
+a_{n,3}=\frac{121n^6-1119n^5+2935n^4-805n^3+4504n^2-42956n+56040}{120}.
+\]
+\end{theorem}
 
 \section{Chords and chains}\label{sec:chains}
 
@@ -250,6 +268,70 @@ counted in~\cite[Table~1]{CRW}. The script \texttt{check.py} recomputes the whol
 of $\PI$ for $n\le7$ from the definition, and checks the formula up to $n=40$ with an
 independent generator that inserts one pattern into a single chain.
 \end{remark}
+
+\section{Larger indices}\label{sec:higher}
+
+\begin{lemma}\label{lem:monotone}
+Deleting symbols from a DOW does not increase its pattern recurrence index.
+\end{lemma}
+
+\begin{proof}
+Delete the same symbols from every word of a reduction sequence. A reduction by $\alpha$
+becomes a reduction by $\alpha$ with those symbols deleted, which is still a repeat or return
+pattern because its blocks stay contiguous, or becomes trivial if no symbol of $\alpha$ is left.
+\end{proof}
+
+\begin{proposition}\label{prop:general}
+For $k\ge1$, $\PI(w)\le k$ if and only if $w$ is empty or $\PI(w-C)\le k-1$ for some maximal chain
+$C$ of $w$, where $w-C$ is $w$ with the symbols of $C$ deleted.
+\end{proposition}
+
+\begin{proof}
+A maximal chain is a pattern, which gives one direction. Conversely, if the first reduction of
+an optimal sequence deletes a chain $X$, and $C$ is the maximal chain containing $X$, then
+$w-C$ is $w_1$ with the symbols of $C\setminus X$ deleted, so $\PI(w-C)\le\PI(w_1)=\PI(w)-1$ by
+Lemma~\ref{lem:monotone}.
+\end{proof}
+
+Proposition~\ref{prop:criterion} is the case $k=2$. As in Lemma~\ref{lem:invariant}, the
+typed skeleton of $w-C$ is obtained from that of $w$ by removing a chord and joining the chains
+whose end chords become successors, and which chains join depends only on $(\sigma,t)$. By
+induction on the number of chains, $\PI(E(\sigma,t,\ell))$ depends only on $(\sigma,t)$. As in
+Lemma~\ref{lem:four}, deleting a maximal chain joins at most two pairs of the remaining chains,
+so by induction a word of index $k$ has at most $3k-2$ chains. It has at least $k$ chains,
+because deleting its maximal chains one at a time is a reduction sequence. This proves the first part of
+Theorem~\ref{thm:higher}: $c^{(k)}_{r,s}$ is the number of typed skeletons of index $k$ with $r$
+chords, $s$ of type $1$, and for $n\ge3k-1$ every binomial coefficient in the sum is a
+polynomial in $n$.
+
+For $k=3$, every skeleton of index three arises by inserting one chain into a word of index at
+most two. The insertion splits at most two chains, and giving these chains lengths $2$, $3$ or
+$6$ realizes every way of splitting a chain into pieces of length $1$ or at least $2$. The
+script \texttt{higher.py} inserts a chain of each type at every pair of positions of these
+expansions, computes the index of each resulting skeleton with Proposition~\ref{prop:general},
+and finds $157{,}967$ skeletons of index three, with $3$ to $7$ chords; it also recovers the
+$275$ skeletons of index two. The numbers $c^{(3)}_{r,s}$ are:
+
+\begin{center}
+\small
+\begin{tabular}{c|cccccccc}
+\toprule
+$r\backslash s$ & $0$ & $1$ & $2$ & $3$ & $4$ & $5$ & $6$ & $7$\\
+\midrule
+$3$ & $70$ & $70$ & $16$ & $1$ &&&&\\
+$4$ & $752$ & $1686$ & $1255$ & $351$ & $32$ &&&\\
+$5$ & $2206$ & $7876$ & $10826$ & $7082$ & $2167$ & $241$ &&\\
+$6$ & $2186$ & $10500$ & $20732$ & $21504$ & $12336$ & $3704$ & $454$ &\\
+$7$ & $726$ & $4318$ & $10926$ & $15234$ & $12628$ & $6216$ & $1680$ & $192$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\noindent The resulting sum is the polynomial of Theorem~\ref{thm:higher} for every $n\ge5$; its
+leading coefficient is $726/6!=121/120$. For $n\le9$ it gives $0,0,1,48,678,4453,18128,55519,
+141104$, the column $r=3$ of \cite[Table~1]{CRW}. The same script confirms that the index
+computed from the skeleton equals the index computed from the definition for all $146{,}599$
+leximin DOWs of size at most $7$.
 
 \subsection*{Acknowledgements}
 This note was prepared with the assistance of Claude (Anthropic). The scripts and their output

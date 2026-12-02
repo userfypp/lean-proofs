@@ -5,3 +5,7 @@
 problems/**/*
 !problems/**/
 !problems/**/*.*
+
+# Python bytecode
+__pycache__/
+*.pyc
