@@ -147,7 +147,7 @@ theorem length_le_eight {σ : List ℕ} (hσ : IsDOW σ) (hadm : Adm t ℓ σ)
     obtain ⟨hkS, hl⟩ := hk
     have hk1 := hS k hkS
     by_contra hcon
-    push_neg at hcon
+    push Not at hcon
     obtain ⟨a1, a2⟩ := hcon
     have hb := (bdryB_iff hk1).1 (bdryB_of_olink hσ' hadm' hk1 hl)
     have hlink : OLink O (seam t ℓ σ' k).1 (seam t ℓ σ' k).2 := by

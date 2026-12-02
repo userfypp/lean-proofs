@@ -351,7 +351,7 @@ theorem skeleton_unique [DecidableEq γ] {σ σ' : List ℕ} {t' : ℕ → Ty} {
   have L2 := L k2 hk2
   rw [e1, f1, blk_map_sym, blk_map_sym] at L1
   rw [e2, f2, blk_map_sym, blk_map_sym] at L2
-  simp only [Bool.false_eq_true, false_and, if_false, true_and] at L1 L2
+  simp only [Bool.false_eq_true, false_and, ite_false, true_and] at L1 L2
   simp only [apply_ite (List.map h), apply_ite (List.map h'), List.map_reverse] at L2
   have hl : ℓ c = ℓ' c := by simpa using congrArg List.length L1
   refine ⟨?_, hl⟩
@@ -375,7 +375,7 @@ theorem skeleton_unique [DecidableEq γ] {σ σ' : List ℕ} {t' : ℕ → Ty} {
       exact hh (mem_expand_of hσ hc hi) (mem_expand_of hσ hc hj) e
     have hQl : 2 ≤ Q.length := by simp [Q]; have := (hadm c hc).2 a; omega
     have hr := reverse_ne_self hQnd hQl
-    cases e : t c <;> cases e' : t' c <;> simp only [e, e', reduceCtorEq, if_true, if_false]
+    cases e : t c <;> cases e' : t' c <;> simp only [e, e', reduceCtorEq, ite_true, ite_false]
       at L2 a b ⊢ <;> first | exact absurd rfl a | exact absurd rfl b | exact hr L2 |
         exact hr L2.symm
 

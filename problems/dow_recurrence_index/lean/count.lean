@@ -43,7 +43,7 @@ theorem mem_Comp : ∀ (tl : List Ty) (n : ℕ) (l : List ℕ),
   | ty :: tl, n, l => by
     unfold Comp
     by_cases hty : ty = .one
-    · simp only [hty, if_true]
+    · simp only [hty, ite_true]
       split_ifs with hn
       · simp only [Finset.mem_image, mem_Comp tl]
         constructor
@@ -53,16 +53,16 @@ theorem mem_Comp : ∀ (tl : List Ty) (n : ℕ) (l : List ℕ),
           cases h1 with
           | cons ha h1 =>
             rename_i a l'
-            simp only [okLen, if_true] at ha
+            simp only [okLen, ite_true] at ha
             subst ha
             exact ⟨l', ⟨h1, by simp at h2; omega⟩, rfl⟩
       · simp only [Finset.notMem_empty, false_iff, not_and]
         intro h1 h2
         cases h1 with
         | cons ha h1 =>
-          simp only [okLen, if_true] at ha
+          simp only [okLen, ite_true] at ha
           subst ha; simp at h2; omega
-    · simp only [hty, if_false, Finset.mem_biUnion, Finset.mem_range, Finset.mem_image,
+    · simp only [hty, ite_false, Finset.mem_biUnion, Finset.mem_range, Finset.mem_image,
         mem_Comp tl]
       constructor
       · rintro ⟨b, hb, l', ⟨h1, h2⟩, rfl⟩
@@ -71,7 +71,7 @@ theorem mem_Comp : ∀ (tl : List Ty) (n : ℕ) (l : List ℕ),
         cases h1 with
         | cons ha h1 =>
           rename_i a l'
-          simp only [okLen, hty, if_false] at ha
+          simp only [okLen, hty, ite_false] at ha
           simp only [List.sum_cons] at h2
           exact ⟨l'.sum, by omega, l', ⟨h1, rfl⟩, by congr 1; omega⟩
 
@@ -83,22 +83,22 @@ def cf (j s n : ℕ) : ℕ :=
 theorem cf_step (j s n : ℕ) : cf (j + 1) s (n + 2) = cf (j + 1) s (n + 1) + cf j s n := by
   unfold cf
   rcases Nat.eq_zero_or_pos j with rfl | hj
-  · simp only [Nat.add_eq_zero_iff, one_ne_zero, and_false, if_false, zero_add, Nat.sub_self,
-      Nat.choose_zero_right, if_true]
+  · simp only [Nat.add_eq_zero_iff, one_ne_zero, and_false, ite_false, zero_add, Nat.sub_self,
+      Nat.choose_zero_right, ite_true]
     split_ifs <;> omega
   · obtain ⟨j, rfl⟩ : ∃ j', j = j' + 1 := ⟨j - 1, by omega⟩
-    simp only [Nat.add_eq_zero_iff, one_ne_zero, and_false, if_false, Nat.add_sub_cancel]
+    simp only [Nat.add_eq_zero_iff, one_ne_zero, and_false, ite_false, Nat.add_sub_cancel]
     by_cases h1 : s + (j + 1) < n
-    · rw [if_pos (by omega), if_pos (by omega), if_pos h1,
+    · rw [ite_eq_left (by omega), ite_eq_left (by omega), ite_eq_left h1,
         show n + 2 - s - (j + 1 + 1) - 1 = (n - s - (j + 1) - 1) + 1 by omega,
         show n + 1 - s - (j + 1 + 1) - 1 = n - s - (j + 1) - 1 by omega,
         show j + 1 = j + 1 from rfl, Nat.choose_succ_succ', add_comm]
     · by_cases h2 : s + (j + 1) = n
       · subst h2
-        rw [if_pos (by omega), if_neg (by omega), if_neg (by omega),
+        rw [ite_eq_left (by omega), ite_eq_right (by omega), ite_eq_right (by omega),
           show s + (j + 1) + 2 - s - (j + 1 + 1) - 1 = 0 by omega,
           Nat.choose_eq_zero_of_lt (by omega)]
-      · rw [if_neg (by omega), if_neg (by omega), if_neg (by omega)]
+      · rw [ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega)]
 
 theorem sum_cf (j s : ℕ) : ∀ n, ∑ b ∈ Finset.range n, cf j s b = cf (j + 1) s (n + 1)
   | 0 => by simp [cf]
@@ -112,7 +112,7 @@ theorem card_Comp : ∀ (tl : List Ty) (n : ℕ),
     have ih := card_Comp tl
     by_cases hty : ty = .one
     · subst hty
-      simp only [if_true, List.length_cons, List.count_cons_self,
+      simp only [ite_true, List.length_cons, List.count_cons_self,
         show tl.length + 1 - (tl.count .one + 1) = tl.length - tl.count .one by omega]
       split_ifs with hn
       · rw [Finset.card_image_of_injective _ (List.cons_injective), ih]
@@ -120,7 +120,7 @@ theorem card_Comp : ∀ (tl : List Ty) (n : ℕ),
         split_ifs <;> first | rfl | omega | (congr 1; omega)
       · simp only [Finset.card_empty]
         unfold cf; split_ifs <;> omega
-    · simp only [hty, if_false]
+    · simp only [hty, ite_false]
       have hc : (ty :: tl).count .one = tl.count .one := by
         rw [List.count_cons]; simp [hty]
       have hl : (ty :: tl).length - (ty :: tl).count .one =

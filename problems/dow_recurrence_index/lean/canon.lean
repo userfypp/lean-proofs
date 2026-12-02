@@ -79,10 +79,10 @@ theorem canonizeAux_map {g : α → β} (seen l : List α)
     rw [List.map_cons]
     unfold canonizeAux
     by_cases hx : x ∈ seen
-    · rw [if_pos (hm.2 hx), if_pos hx, idxOf_map_injOn, ih]
+    · rw [ite_eq_left (hm.2 hx), ite_eq_left hx, idxOf_map_injOn, ih]
       · intro y hy z hz e; exact h (by simp at hy ⊢; tauto) (by simp at hz ⊢; tauto) e
       · intro y hy z hz e; exact h (by simp at hy ⊢; tauto) (by simp at hz ⊢; tauto) e
-    · rw [if_neg (fun e => hx (hm.1 e)), if_neg hx, List.length_map,
+    · rw [ite_eq_right (fun e => hx (hm.1 e)), ite_eq_right hx, List.length_map,
         show seen.map g ++ [g x] = (seen ++ [x]).map g by simp, ih]
       intro y hy z hz e; exact h (by simp at hy ⊢; tauto) (by simp at hz ⊢; tauto) e
 
@@ -110,9 +110,9 @@ theorem canonizeAux_range {m : ℕ} {σ : List ℕ} (h : canonAux m σ = true) :
     unfold canonAux at h
     unfold canonizeAux
     split_ifs at h with h1 h2
-    · rw [if_pos (List.mem_range.2 h1), idxOf_range h1, ih h]
+    · rw [ite_eq_left (List.mem_range.2 h1), idxOf_range h1, ih h]
     · subst h2
-      rw [if_neg (by simp), List.length_range, ← List.range_succ, ih h]
+      rw [ite_eq_right (by simp), List.length_range, ← List.range_succ, ih h]
 
 theorem IsCanon.canonize_eq {σ : List ℕ} (h : IsCanon σ) : canonize σ = σ :=
   canonizeAux_range h
@@ -125,13 +125,13 @@ theorem canonizeAux_eq_map (seen l : List α) (hs : seen.Nodup) :
   | nil =>
     refine ⟨fun x => seen.idxOf x, fun _ _ => rfl, ?_, rfl⟩
     intro x hx y hy e
-    simp only [List.not_mem_nil, or_false, Set.mem_setOf_eq] at hx hy
+    simp only [List.not_mem_nil, or_false, Set.mem_ofPred_eq] at hx hy
     exact (List.idxOf_inj hx).1 e
   | cons x l ih =>
     unfold canonizeAux
     by_cases hx : x ∈ seen
     · obtain ⟨h, h1, h2, h3⟩ := ih seen hs
-      refine ⟨h, h1, ?_, by rw [if_pos hx, h3, List.map_cons, h1 x hx]⟩
+      refine ⟨h, h1, ?_, by rw [ite_eq_left hx, h3, List.map_cons, h1 x hx]⟩
       intro y hy z hz e
       refine h2 ?_ ?_ e
       · simp at hy ⊢; rcases hy with hy | rfl | hy <;> tauto
@@ -144,7 +144,7 @@ theorem canonizeAux_eq_map (seen l : List α) (hs : seen.Nodup) :
         refine h2 ?_ ?_ e
         · simp at hy ⊢; rcases hy with hy | rfl | hy <;> tauto
         · simp at hz ⊢; rcases hz with hz | rfl | hz <;> tauto
-      · rw [if_neg hx, h3, List.map_cons, h1 x (by simp), List.idxOf_append_of_notMem hx]
+      · rw [ite_eq_right hx, h3, List.map_cons, h1 x (by simp), List.idxOf_append_of_notMem hx]
         simp
 
 theorem canonize_eq_map (w : List α) :
@@ -196,7 +196,7 @@ theorem not_lex_of_canonAux : ∀ (u : List ℕ+) (m : ℕ) (f : Equiv.Perm ℕ+
     · generalize hb : f a = b at hlex
       rcases hlex with _ | ⟨hlt⟩ | ⟨hlex⟩
       · have : (f a).natPred < m := by
-          rw [← h2, hb]; exact Nat.sub_lt_sub_right (PNat.one_le _) hlt
+          rw [← h2, hb]; exact Nat.sub_lt_sub_right b.pos hlt
         have := hf _ this
         have e := f.injective this
         rw [hb] at e; rw [e] at hlt

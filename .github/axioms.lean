@@ -2,6 +2,7 @@ module
 
 import problems.erdos_0727.lean.formal_conjectures
 import problems.erdos_0727.lean.k3.formal_conjectures
+import problems.dow_recurrence_index.lean.main
 import problems.erdos_0835.lean.main
 import problems.txgraffiti_0003.lean.main
 import problems.rivera_kth_roots.lean.main
@@ -10,6 +11,8 @@ import problems.rivera_kth_roots.lean.main
 #print axioms Erdos727.statement
 #print axioms Erdos727.K3.erdos_727_k_3
 #print axioms Erdos727.K3.statement
+#print axioms DOW.conjecture61
+#print axioms DOW.ncard_leximinOfIndex_two
 #print axioms Erdos835.steiner_of_property
 #print axioms Erdos835.not_property_10
 #print axioms Erdos835.not_property_12

@@ -8,7 +8,7 @@ A double occurrence word (DOW) is a word in which every symbol occurs exactly tw
 
 The authors checked it for $3 \le n \le 20$.
 
-**Status: proved, with a written proof and a finite computer check. Not yet in Lean.** [paper.pdf](paper.pdf) has the proof.
+**Status: proved, and checked in Lean.** [paper.pdf](paper.pdf) has the proof.
 
 ## Larger indices
 
@@ -24,6 +24,33 @@ It gives 1, 48, 678, 4453, 18128, 55519, 141104 for $n = 3, \dots, 9$, the value
 2. $\mathrm{PI}(w) = 2$ exactly when $w$ is not a single chain and deleting one maximal chain leaves a single chain. Deleting symbols from a word $\alpha\alpha$ or $\alpha\alpha^R$ leaves a word of the same kind, so the first reduction can always remove a whole maximal chain.
 3. Such a word has at most four maximal chains: the deleted chain leaves only two gaps, and each gap joins at most two of the remaining chains.
 4. Contract each chain to one chord. Whether the resulting skeleton, with the type of each chain, has index two does not depend on the chain lengths. A finite enumeration finds 275 skeletons with index two, and the count is a sum of binomial coefficients in $n$, which equals the cubic.
+
+## Lean
+
+```lean
+def leximinOfIndex (n k : ℕ) : Set (List ℕ+) :=
+  {w | IsLeximin w ∧ size w = n ∧ patternIndex w = k}
+
+theorem ncard_leximinOfIndex_two {n : ℕ} (hn : 3 ≤ n) :
+    3 * (leximinOfIndex n 2).ncard + 18 * n ^ 2 + 7 * n = 7 * n ^ 3 + 30
+
+theorem conjecture61 : Conjecture61
+```
+
+`defs.lean` states the definitions as in Section 2 of the paper: words over $\mathbb{Z}^+$, both reductions, the index as the least length of a reduction sequence, and leximin as lexicographically least under all permutations of the symbols. Both theorems use only the standard axioms. The finite enumeration of step 4 is checked by the kernel (`decide +kernel`, no `native_decide`) in about a minute.
+
+| File | Contents |
+|---|---|
+| `defs.lean` | the definitions and the statement |
+| `reduction.lean`, `adj.lean` | index two through single chains; renaming symbols; adjacent entries |
+| `skeleton.lean`, `links.lean` | typed skeletons, their expansions, and which block boundaries can carry a chain |
+| `criterion.lean` | step 2 |
+| `fourchains.lean` | step 3 |
+| `merge.lean` | merging chains: every DOW has a valid skeleton, and being a single chain depends only on the skeleton |
+| `unique.lean` | the valid skeleton of a word is unique (step 1) |
+| `canon.lean` | leximin words are the DOWs whose symbols first appear in the order 1, 2, 3, … |
+| `enum.lean`, `count.lean` | step 4: the 275 skeletons and the number of length vectors |
+| `main.lean` | the bijection and the count |
 
 ## Scripts
 

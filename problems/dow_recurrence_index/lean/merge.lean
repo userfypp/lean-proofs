@@ -173,7 +173,7 @@ theorem notin_of_dow {A B C p : List ℕ} {x y : ℕ} (hxy : x ≠ y)
   have hy := hσ y (by simp)
   have hyx : y ≠ x := Ne.symm hxy
   rcases hp with rfl | rfl <;>
-  · simp only [List.count_append, List.count_cons, beq_iff_eq, hxy, hyx, if_true, if_false,
+  · simp only [List.count_append, List.count_cons, beq_iff_eq, hxy, hyx, ite_true, ite_false,
       List.count_nil] at hx hy
     simp only [← List.count_eq_zero]
     omega
@@ -193,7 +193,7 @@ theorem merge_res {A B C : List ℕ} {x y : ℕ} {ty : Ty} (hxy : x ≠ y)
   have hf : σ.filter (fun a => a != y) = A ++ x :: B ++ x :: C := by
     simp only [σ, List.filter_append, List.filter_cons, filter_ne_self hx1, filter_ne_self hy1,
       filter_ne_self hy2, filter_ne_self hy3, bne_iff_ne, ne_eq, hxy, hyx, not_false_eq_true,
-      decide_true, decide_false, not_true_eq_false, if_true, if_false, List.filter_nil]
+      decide_true, decide_false, not_true_eq_false, ite_true, ite_false, List.filter_nil]
     split_ifs <;> simp [hxy, hyx]
   rw [hf]
   have hmx : x ∈ σ := by simp [σ]
@@ -218,12 +218,12 @@ theorem merge_res {A B C : List ℕ} {x y : ℕ} {ty : Ty} (hxy : x ≠ y)
       by_cases h : ty = .P
       · subst h
         obtain ⟨h1, h2⟩ := hP rfl
-        simp only [σ, if_true]
+        simp only [σ, ite_true]
         simpa using occ_merge_P (ℓ := ℓ) hxy hx1 hx2 hx3 hy1 hy2 hy3 h1 h2
       · have hN' : ty = .N := by cases ty <;> simp_all
         subst hN'
         obtain ⟨h1, h2⟩ := hN rfl
-        simp only [σ, if_neg h]
+        simp only [σ, ite_eq_right h]
         simpa using occ_merge_N (ℓ := ℓ) hxy hx1 hx2 hx3 hy1 hy2 hy3 h1 h2
           (hadm x hmx).1 (hadm y hmy).1
     rw [this, List.map_map, List.map_map]
@@ -285,7 +285,7 @@ theorem mergeAt_spec {σ : List ℕ} (hσ : IsDOW σ) (hadm : Adm t ℓ σ) {k :
     subst e
     exact merge_res hxy hσ hadm h1 h2 h3
   by_cases hPc : (t c != .N && t d != .N && (List.range (σ.length - 1)).any (bdryP σ k)) = true
-  · rw [if_pos hPc]
+  · rw [ite_eq_left hPc]
     simp only [Bool.and_eq_true, bne_iff_ne, ne_eq] at hPc
     obtain ⟨⟨htc, htd⟩, hany⟩ := hPc
     obtain ⟨m, hm, hmk, hm1, hm2⟩ := (anyP_iff hk).1 hany
@@ -311,10 +311,10 @@ theorem mergeAt_spec {σ : List ℕ} (hσ : IsDOW σ) (hadm : Adm t ℓ σ) {k :
       rw [e]
       have := notin_of_dow hcd (e ▸ hσ) (Or.inl rfl)
       simpa [List.append_assoc] using idxOf_lt (R := _) hcd this.1 this.2.2.2.1
-    rw [if_pos hlt, if_pos hlt]
+    rw [ite_eq_left hlt, ite_eq_left hlt]
     exact key _ _ _ c d .P hcd (by simpa using e) (by decide) (fun _ => ⟨htc, htd⟩)
       (fun h => absurd h (by decide))
-  · rw [if_neg hPc]
+  · rw [ite_eq_right hPc]
     have hN : t c ≠ .P ∧ t d ≠ .P ∧ ∃ m, ∃ hm : m + 1 < σ.length, m ≠ k + 1 ∧ m + 1 ≠ k ∧
         σ[m] = d ∧ σ[m + 1] = c := by
       rcases hb' with hb' | hb'
@@ -336,7 +336,7 @@ theorem mergeAt_spec {σ : List ℕ} (hσ : IsDOW σ) (hadm : Adm t ℓ σ) {k :
         rw [e]
         have := notin_of_dow (Ne.symm hcd) (e ▸ hσ) (Or.inr rfl)
         simpa [List.append_assoc] using idxOf_lt (R := _) (Ne.symm hcd) this.1 this.2.2.2.1
-      rw [if_neg (by omega), if_neg (by omega)]
+      rw [ite_eq_right (by omega), ite_eq_right (by omega)]
       exact key _ _ _ d c .N (Ne.symm hcd) (by simpa using e) (by decide)
         (fun h => absurd h (by decide)) (fun _ => ⟨htd, htc⟩)
     · have e := decomp_two (i := k) (j := m) (by omega) hm
@@ -345,7 +345,7 @@ theorem mergeAt_spec {σ : List ℕ} (hσ : IsDOW σ) (hadm : Adm t ℓ σ) {k :
         rw [e]
         have := notin_of_dow hcd (e ▸ hσ) (Or.inr rfl)
         simpa [List.append_assoc] using idxOf_lt (R := _) hcd this.1 this.2.2.2.1
-      rw [if_pos hlt, if_pos hlt]
+      rw [ite_eq_left hlt, ite_eq_left hlt]
       exact key _ _ _ c d .N hcd (by simpa using e) (by decide)
         (fun h => absurd h (by decide)) (fun _ => ⟨htc, htd⟩)
 

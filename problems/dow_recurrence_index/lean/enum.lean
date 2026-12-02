@@ -42,7 +42,7 @@ def fams (r : ℕ) : List (List ℕ × List Ty) :=
     ((allTypes r).filter (fun tl => validB σ (tfun tl) && pi2B σ (tfun tl))).map (σ, ·))
 
 /-- All of them: index two needs at least two and at most four chains. -/
-def famsAll : List (List ℕ × List Ty) := fams 2 ++ fams 3 ++ fams 4
+@[irreducible] def famsAll : List (List ℕ × List Ty) := fams 2 ++ fams 3 ++ fams 4
 
 theorem mem_genAux : ∀ (L m : ℕ) (σ : List ℕ),
     σ ∈ genAux m L ↔ σ.length = L ∧ canonAux m σ = true
@@ -60,8 +60,8 @@ theorem mem_genAux : ∀ (L m : ℕ) (σ : List ℕ),
       | cons x τ =>
         unfold canonAux at h2
         split_ifs at h2 with c1 c2
-        · exact ⟨x, by omega, τ, ⟨by simpa using h1, by rw [if_pos c1]; exact h2⟩, rfl⟩
-        · exact ⟨x, by omega, τ, ⟨by simpa using h1, by rw [if_neg (by omega)]; exact c2 ▸ h2⟩,
+        · exact ⟨x, by omega, τ, ⟨by simpa using h1, by rw [ite_eq_left c1]; exact h2⟩, rfl⟩
+        · exact ⟨x, by omega, τ, ⟨by simpa using h1, by rw [ite_eq_right (by omega)]; exact c2 ▸ h2⟩,
             rfl⟩
 
 theorem mem_allTypes : ∀ (r : ℕ) (tl : List Ty), tl ∈ allTypes r ↔ tl.length = r
