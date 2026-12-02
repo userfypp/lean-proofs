@@ -46,6 +46,41 @@ def bdryB (σ : List ℕ) (t : ℕ → Ty) (k : ℕ) : Bool :=
 def validB (σ : List ℕ) (t : ℕ → Ty) : Bool :=
   (List.range σ.length).all fun k => !bdryB σ t k
 
+theorem anyP_iff {σ : List ℕ} {k : ℕ} (hk : k + 1 < σ.length) :
+    (List.range (σ.length - 1)).any (bdryP σ k) = true ↔
+    ∃ m, ∃ hm : m + 1 < σ.length, m ≠ k ∧ σ[m] = σ[k] ∧ σ[m + 1] = σ[k + 1] := by
+  have e1 : σ.getD k 0 = σ[k] := List.getD_eq_getElem _ _ (by omega)
+  have e2 : σ.getD (k + 1) 0 = σ[k + 1] := List.getD_eq_getElem _ _ hk
+  simp only [List.any_eq_true, List.mem_range, bdryP, Bool.and_eq_true, bne_iff_ne,
+    beq_iff_eq, e1, e2]
+  constructor
+  · rintro ⟨m, hm, ⟨h1, h2⟩, h3⟩
+    refine ⟨m, by omega, h1, ?_, ?_⟩
+    · rwa [List.getD_eq_getElem _ _ (by omega)] at h2
+    · rwa [List.getD_eq_getElem _ _ (by omega)] at h3
+  · rintro ⟨m, hm, h1, h2, h3⟩
+    refine ⟨m, by omega, ⟨h1, ?_⟩, ?_⟩
+    · rwa [List.getD_eq_getElem _ _ (by omega)]
+    · rwa [List.getD_eq_getElem _ _ (by omega)]
+
+theorem anyN_iff {σ : List ℕ} {k : ℕ} (hk : k + 1 < σ.length) :
+    (List.range (σ.length - 1)).any (bdryN σ k) = true ↔
+    ∃ m, ∃ hm : m + 1 < σ.length, m ≠ k + 1 ∧ m + 1 ≠ k ∧ σ[m] = σ[k + 1] ∧
+      σ[m + 1] = σ[k] := by
+  have e1 : σ.getD k 0 = σ[k] := List.getD_eq_getElem _ _ (by omega)
+  have e2 : σ.getD (k + 1) 0 = σ[k + 1] := List.getD_eq_getElem _ _ hk
+  simp only [List.any_eq_true, List.mem_range, bdryN, Bool.and_eq_true, bne_iff_ne,
+    beq_iff_eq, e1, e2]
+  constructor
+  · rintro ⟨m, hm, ⟨⟨h1, h1'⟩, h2⟩, h3⟩
+    refine ⟨m, by omega, h1, h1', ?_, ?_⟩
+    · rwa [List.getD_eq_getElem _ _ (by omega)] at h2
+    · rwa [List.getD_eq_getElem _ _ (by omega)] at h3
+  · rintro ⟨m, hm, h1, h1', h2, h3⟩
+    refine ⟨m, by omega, ⟨⟨h1, h1'⟩, ?_⟩, ?_⟩
+    · rwa [List.getD_eq_getElem _ _ (by omega)]
+    · rwa [List.getD_eq_getElem _ _ (by omega)]
+
 theorem bdryB_iff {σ : List ℕ} {t : ℕ → Ty} {k : ℕ} (hk : k + 1 < σ.length) :
     bdryB σ t k = true ↔ σ[k] ≠ σ[k + 1] ∧
       ((t σ[k] ≠ .N ∧ t σ[k + 1] ≠ .N ∧
@@ -55,33 +90,8 @@ theorem bdryB_iff {σ : List ℕ} {t : ℕ → Ty} {k : ℕ} (hk : k + 1 < σ.le
             σ[m + 1] = σ[k])) := by
   have e1 : σ.getD k 0 = σ[k] := List.getD_eq_getElem _ _ (by omega)
   have e2 : σ.getD (k + 1) 0 = σ[k + 1] := List.getD_eq_getElem _ _ hk
-  have hP : (List.range (σ.length - 1)).any (bdryP σ k) = true ↔
-      ∃ m, ∃ hm : m + 1 < σ.length, m ≠ k ∧ σ[m] = σ[k] ∧ σ[m + 1] = σ[k + 1] := by
-    simp only [List.any_eq_true, List.mem_range, bdryP, Bool.and_eq_true, bne_iff_ne,
-      beq_iff_eq, e1, e2]
-    constructor
-    · rintro ⟨m, hm, ⟨h1, h2⟩, h3⟩
-      refine ⟨m, by omega, h1, ?_, ?_⟩
-      · rwa [List.getD_eq_getElem _ _ (by omega)] at h2
-      · rwa [List.getD_eq_getElem _ _ (by omega)] at h3
-    · rintro ⟨m, hm, h1, h2, h3⟩
-      refine ⟨m, by omega, ⟨h1, ?_⟩, ?_⟩
-      · rwa [List.getD_eq_getElem _ _ (by omega)]
-      · rwa [List.getD_eq_getElem _ _ (by omega)]
-  have hN : (List.range (σ.length - 1)).any (bdryN σ k) = true ↔
-      ∃ m, ∃ hm : m + 1 < σ.length, m ≠ k + 1 ∧ m + 1 ≠ k ∧ σ[m] = σ[k + 1] ∧
-        σ[m + 1] = σ[k] := by
-    simp only [List.any_eq_true, List.mem_range, bdryN, Bool.and_eq_true, bne_iff_ne,
-      beq_iff_eq, e1, e2]
-    constructor
-    · rintro ⟨m, hm, ⟨⟨h1, h1'⟩, h2⟩, h3⟩
-      refine ⟨m, by omega, h1, h1', ?_, ?_⟩
-      · rwa [List.getD_eq_getElem _ _ (by omega)] at h2
-      · rwa [List.getD_eq_getElem _ _ (by omega)] at h3
-    · rintro ⟨m, hm, h1, h1', h2, h3⟩
-      refine ⟨m, by omega, ⟨⟨h1, h1'⟩, ?_⟩, ?_⟩
-      · rwa [List.getD_eq_getElem _ _ (by omega)]
-      · rwa [List.getD_eq_getElem _ _ (by omega)]
+  have hP := anyP_iff (σ := σ) hk
+  have hN := anyN_iff (σ := σ) hk
   unfold bdryB
   simp only [Bool.and_eq_true, Bool.or_eq_true, decide_eq_true_eq, bne_iff_ne, ne_eq, hP, hN,
     e1, e2, hk, true_and, and_assoc]
