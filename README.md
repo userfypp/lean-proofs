@@ -27,8 +27,7 @@ Proofs, counterexamples and partial results on open problems, checked in Lean 4 
 
 Each problem folder has a README with the statement, the result, what was known before and what each file contains.
 
-> [!NOTE]
-> This work was done with the assistance of Claude (Anthropic). Every theorem listed in [`.github/axioms.lean`](.github/axioms.lean) is checked by Lean and uses only the standard axioms `propext`, `Classical.choice` and `Quot.sound`. Independent review of the statements and write-ups is welcome: [open an issue](https://github.com/userfypp/loose-ends/issues).
+Done with the help of Claude (Anthropic). The theorems in [`.github/axioms.lean`](.github/axioms.lean) use only Lean's standard axioms. Corrections are welcome in the [issues](https://github.com/userfypp/loose-ends/issues).
 
 ## Structure
 
