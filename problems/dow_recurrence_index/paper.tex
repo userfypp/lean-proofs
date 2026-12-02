@@ -1,0 +1,271 @@
+\documentclass[11pt]{amsart}
+
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage[margin=1.15in]{geometry}
+\usepackage[hidelinks]{hyperref}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{conjecture}[theorem]{Conjecture}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\numberwithin{equation}{section}
+
+\newcommand{\PI}{\operatorname{PI}}
+
+\title[Double occurrence words of pattern recurrence index two]{Double occurrence words of pattern recurrence index two}
+
+\author{Álex Lidón Murcia}
+
+\date{2 December 2026}
+
+\begin{document}
+
+\begin{abstract}
+The pattern recurrence index of a double occurrence word is the least number of repeat and
+return reductions that turn it into the empty word. Cohen-Rider, Riehl and Wang Hu conjectured
+that the number of leximin double occurrence words of size $n\ge 3$ with pattern recurrence
+index two is $\frac73n^3-6n^2-\frac73n+10$, and checked it for $n\le 20$. We prove the
+conjecture. A double occurrence word splits uniquely into maximal chains of parallel or nested
+chords. It has index two exactly when it is not a single chain and deleting one maximal chain
+leaves a single chain. Such a word has at most four chains, and whether a chain skeleton has
+index two does not depend on the lengths of the chains. The count therefore reduces to a finite
+enumeration of $275$ skeletons and a sum of binomial coefficients.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction}
+
+A \emph{double occurrence word} (DOW) is a word in which every symbol that occurs occurs exactly
+twice. Its \emph{size} is the number of distinct symbols. A nonempty word $\alpha$ is a
+\emph{repeat pattern} of a DOW $w$ if $w=u\alpha v\alpha z$, and a \emph{return pattern} if
+$w=u\alpha v\alpha^Rz$, where $\alpha^R$ is $\alpha$ reversed and $u,v,z$ are words. The
+\emph{reduction} by such a pattern deletes both blocks and yields the DOW $uvz$. The
+\emph{pattern recurrence index} $\PI(w)$ is the least number of reductions that turn $w$ into
+the empty word~\cite{Nab,CRW}. Relabeling the symbols does not change $\PI$, and each class of
+DOWs under relabeling contains exactly one \emph{leximin} word, in which the first occurrences
+of the symbols read $1,2,\dots,n$.
+
+Cohen-Rider, Riehl and Wang Hu~\cite{CRW} computed the distribution of $\PI$ over all leximin
+DOWs of size $n\le 9$ and proposed the following.
+
+\begin{conjecture}[{\cite[Conjecture~6.1]{CRW}}]\label{conj}
+For every $n\ge 3$, the number of leximin DOWs of size $n$ with pattern recurrence index two is
+\[
+a_{n,2}=\frac73n^3-6n^2-\frac73n+10 .
+\]
+\end{conjecture}
+
+They checked it for $3\le n\le 20$. We prove it.
+
+\begin{theorem}\label{thm:main}
+Conjecture~\ref{conj} holds for every $n\ge 3$. Moreover $a_{1,2}=0$ and $a_{2,2}=1$.
+\end{theorem}
+
+The proof is in Sections~\ref{sec:chains}--\ref{sec:count}. Its only computational step is the
+enumeration of the skeletons in Section~\ref{sec:count}, a finite check over $238{,}575$ cases.
+
+\section{Chords and chains}\label{sec:chains}
+
+Number the positions of a DOW $w$ of size $n$ from $1$ to $2n$. The two occurrences of a symbol
+form a \emph{chord} $(p,q)$ with $p<q$, and the chords form a perfect matching of
+$\{1,\dots,2n\}$. A leximin DOW is determined by its matching, and every perfect matching comes
+from exactly one leximin DOW. So $a_{n,2}$ counts perfect matchings of $\{1,\dots,2n\}$.
+
+\begin{definition}
+A chord $(p',q')$ is the \emph{parallel successor} of $(p,q)$ if $(p',q')=(p+1,q+1)$, and the
+\emph{nested successor} if $(p',q')=(p+1,q-1)$. A \emph{chain} is a sequence of chords
+$c_1,\dots,c_\ell$ in which every $c_{i+1}$ is the successor of $c_i$, all of the same kind. It
+has type $P$ (parallel) or $N$ (nested) if $\ell\ge2$, and type $1$ if $\ell=1$.
+\end{definition}
+
+\begin{lemma}\label{lem:patterns}
+The occurrences of repeat patterns of $w$ are the parallel chains, the occurrences of return
+patterns are the nested chains, and every single chord is both. The reduction by a pattern
+deletes the symbols of the chords of its chain.
+\end{lemma}
+
+\begin{proof}
+If $w=u\alpha v\alpha z$ with $|\alpha|=m$, $|u|=a$ and $|u\alpha v|=b$, the symbols of
+$\alpha$ form the chords $(a+i,b+i)$, $1\le i\le m$, which is a parallel chain. With
+$\alpha^R$ instead the chords are $(a+i,b+m+1-i)$, a nested chain. Conversely, the chords of a
+parallel chain $(p+i,q+i)$, $0\le i<\ell$, have disjoint blocks of left and right endpoints:
+otherwise $q\le p+\ell-1$ would be both a left and a right endpoint. So they are an occurrence
+of a repeat pattern; nested chains are handled in the same way.
+\end{proof}
+
+\begin{lemma}\label{lem:paths}
+Every chord has at most one successor and at most one predecessor, and a chain never changes
+kind. Hence the chords of $w$ split uniquely into maximal chains.
+\end{lemma}
+
+\begin{proof}
+The two possible successors $(p+1,q+1)$ and $(p+1,q-1)$ of $(p,q)$ share the position $p+1$, so
+at most one is a chord; predecessors are similar. If $(p,q)$ had the parallel predecessor
+$(p-1,q-1)$ and the nested successor $(p+1,q-1)$, the position $q-1$ would lie on two chords;
+a nested predecessor $(p-1,q+1)$ and a parallel successor $(p+1,q+1)$ share $q+1$. So the
+successor relation is a disjoint union of paths, each of a single kind.
+\end{proof}
+
+The left endpoints of a maximal chain $C$ form an interval $L(C)$, and its right endpoints
+form an interval $R(C)$. If $w$ has $r$ maximal chains $C_1,\dots,C_r$, the $2r$ intervals
+$L(C_i),R(C_i)$ partition $\{1,\dots,2n\}$. Contracting each interval to a point gives a perfect
+matching $\sigma$ of $\{1,\dots,2r\}$, the \emph{skeleton} of $w$, together with the type
+$t_i\in\{P,N,1\}$ and the length $\ell_i\ge1$ of each chain, where $\ell_i=1$ exactly when
+$t_i=1$. Conversely, given $\sigma$, $t$ and $\ell$, the \emph{expansion} $E(\sigma,t,\ell)$
+replaces the $i$th chord of $\sigma$ by a chain of $\ell_i$ chords of type $t_i$. Call
+$(\sigma,t)$ \emph{valid} if the maximal chains of $E(\sigma,t,\ell)$ are exactly the expanded
+chords of $\sigma$.
+
+\begin{lemma}\label{lem:skeleton}
+Whether $(\sigma,t)$ is valid does not depend on $\ell$. The map
+$w\mapsto(\sigma,t,\ell)$ is a bijection from DOWs of size $n$ onto the triples with
+$(\sigma,t)$ valid and $\ell_1+\dots+\ell_r=n$.
+\end{lemma}
+
+\begin{proof}
+Within an expanded chain, every chord except the last has its successor in the same chain. So
+two expanded chains $i\ne j$ can only be joined by the last chord of $i$ and the first chord of
+$j$. Whether these are successors depends only on which intervals are next to each other, which
+$\sigma$ records, and on which end of $L$ and $R$ the first and last chords use, which the types
+record: a parallel chain runs forward in both intervals, a nested one forward in $L$ and
+backward in $R$, and a single chord occupies both ends. The bijection follows from
+Lemma~\ref{lem:paths}.
+\end{proof}
+
+\section{A criterion for index two}\label{sec:criterion}
+
+A \emph{single chain} is a DOW whose chords form one chain, that is, a word $\alpha\alpha$ or
+$\alpha\alpha^R$ with $\alpha$ nonempty.
+
+\begin{lemma}\label{lem:pi1}
+$\PI(w)=1$ if and only if $w$ is a single chain. Deleting any set of symbols from a single chain
+leaves a single chain or the empty word.
+\end{lemma}
+
+\begin{proof}
+A reduction yields the empty word exactly when $u=v=z$ are empty. Deleting symbols from
+$\alpha\alpha$ or $\alpha\alpha^R$ deletes them from both copies of $\alpha$.
+\end{proof}
+
+\begin{proposition}\label{prop:criterion}
+$\PI(w)=2$ if and only if $w$ is not a single chain and deleting the symbols of some maximal
+chain of $w$ leaves a single chain.
+\end{proposition}
+
+\begin{proof}
+If the condition holds, the maximal chain is a pattern (Lemma~\ref{lem:patterns}), its
+reduction leaves a word of index one, and $w$ itself does not have index one
+(Lemma~\ref{lem:pi1}), so $\PI(w)=2$. Conversely, let $w\to w_1\to\emptyset$. The first
+reduction deletes the symbols of a chain $X$, which lies inside a maximal chain $C$ by
+Lemma~\ref{lem:paths}. Deleting the symbols of $C$ from $w$ is the same as deleting those of
+$C\setminus X$ from the single chain $w_1$, which by Lemma~\ref{lem:pi1} leaves a single chain
+or the empty word. It cannot be empty, because then $w$ would be the single chain $C$.
+\end{proof}
+
+\begin{lemma}\label{lem:four}
+If $\PI(w)=2$, then $w$ has at most four maximal chains.
+\end{lemma}
+
+\begin{proof}
+Let $C$ be as in Proposition~\ref{prop:criterion} and let $w'$ be $w$ with the symbols of $C$
+deleted. The other $r-1$ maximal chains of $w$ lie in the single chain $w'$, so $w'$ has at
+least $r-2$ successor pairs $c\to c'$ with $c,c'$ in different maximal chains of $w$. Such a
+pair is not a successor pair in $w$, so between the left endpoints of $c$ and $c'$, or between
+their right endpoints, $w$ has a position of $L(C)$ or $R(C)$. Assign the pair to that gap. A
+gap, a pair of positions that are consecutive in $w'$ but separated in $w$ by $L(C)$ or
+$R(C)$, determines the two chords through it, so different pairs get different gaps. There
+are at most two gaps. Hence $r-2\le2$.
+\end{proof}
+
+\begin{lemma}\label{lem:invariant}
+For valid $(\sigma,t)$, whether $E(\sigma,t,\ell)$ has index two does not depend on $\ell$.
+\end{lemma}
+
+\begin{proof}
+By Proposition~\ref{prop:criterion} we must decide, for each chord $i$ of $\sigma$, whether
+deleting the $i$th chain leaves a single chain. The remaining chains form a single chain
+exactly when their successor pairs link them into one path (by Lemma~\ref{lem:paths}, applied
+to $w'$, such a path never changes kind). As in the proof of Lemma~\ref{lem:skeleton}, whether
+the last chord of one remaining chain is followed by the first chord of another depends only on
+$\sigma$ with chord $i$ removed and on the types.
+\end{proof}
+
+\section{The count}\label{sec:count}
+
+Let $\mathcal F$ be the set of valid pairs $(\sigma,t)$ with $\PI(E(\sigma,t,\ell))=2$. By
+Lemmas~\ref{lem:skeleton}, \ref{lem:four} and~\ref{lem:invariant}, $\mathcal F$ is a finite
+set of skeletons with $r\le4$ chords, and
+\[
+a_{n,2}=\sum_{(\sigma,t)\in\mathcal F}\#\{\ell:\ \ell_i=1\text{ if }t_i=1,\ \ell_i\ge2\text{
+otherwise},\ \textstyle\sum\ell_i=n\}.
+\]
+If $(\sigma,t)$ has $r$ chords, $s$ of type $1$ and $j=r-s\ge1$ of type $P$ or $N$, the number
+of such $\ell$ is the number of compositions of $n-s$ into $j$ parts of size at least two, namely
+$\binom{n-r-1}{j-1}$ (zero if $n\le r$). If $j=0$ it is $1$ when $n=r$ and $0$ otherwise.
+
+There are $\sum_{r\le5}(2r-1)!!\cdot3^r=238{,}575$ pairs $(\sigma,t)$ with at most five chords. For
+each of them the script \texttt{families.py} builds $E(\sigma,t,\ell)$ with $\ell_i=2$ (or $1$),
+decides validity and the criterion of Proposition~\ref{prop:criterion}, and confirms the same
+answers with each $\ell_i$ raised to $3$ and, for the $79{,}651$ valid pairs whose expansion has
+size at most eight, with a brute-force computation of $\PI$. No pair with five chords qualifies,
+as Lemma~\ref{lem:four} requires. The numbers $c_{r,s}$ of pairs in $\mathcal F$ with $r$
+chords, $s$ of them of type $1$, are:
+
+\begin{center}
+\begin{tabular}{c|ccccc}
+\toprule
+$r\backslash s$ & $0$ & $1$ & $2$ & $3$ & $4$\\
+\midrule
+$2$ & $10$ & $8$ & $1$ & & \\
+$3$ & $28$ & $56$ & $32$ & $4$ & \\
+$4$ & $14$ & $44$ & $50$ & $24$ & $4$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\noindent In total $|\mathcal F|=275$.
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+For $n\ge5$ the terms with $j=0$ vanish, and
+\begin{align*}
+a_{n,2}={}&10\binom{n-3}{1}+8+28\binom{n-4}{2}+56\binom{n-4}{1}+32\\
+&+14\binom{n-5}{3}+44\binom{n-5}{2}+50\binom{n-5}{1}+24 ,
+\end{align*}
+a cubic polynomial in $n$ whose values at $n=5,6,7,8$ are $140,284,500,802$. These agree with
+$\frac73n^3-6n^2-\frac73n+10$, and two cubics that agree at four points are equal. For $n=3$
+the table gives $8+4=12$, and for $n=4$ it gives $10+8+32+4=54$, as conjectured. For $n=2$ only
+$c_{2,2}=1$ contributes, and for $n=1$ the only DOW is the single chain $11$.
+\end{proof}
+
+\begin{remark}
+The criterion makes the words of index two easy to list: for $n=9$ they are the $1{,}204$ words
+counted in~\cite[Table~1]{CRW}. The script \texttt{check.py} recomputes the whole distribution
+of $\PI$ for $n\le7$ from the definition, and checks the formula up to $n=40$ with an
+independent generator that inserts one pattern into a single chain.
+\end{remark}
+
+\subsection*{Acknowledgements}
+This note was prepared with the assistance of Claude (Anthropic). The scripts and their output
+are in the repository \url{https://github.com/userfypp/loose-ends}, folder
+\texttt{problems/dow\_recurrence\_index}.
+
+\begin{thebibliography}{CRW26}
+
+\bibitem[CRW26]{CRW}
+T.~Cohen-Rider, M.~Riehl and K.~Wang Hu, \emph{Pattern recurrence indices of double occurrence
+words}, arXiv:2612.00880, 2026.
+
+\bibitem[Nab17]{Nab}
+L.~Nabergall, \emph{Patterns in words related to DNA rearrangements}, M.A. thesis, University
+of South Florida, 2017.
+
+\end{thebibliography}
+
+\end{document}
