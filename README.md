@@ -45,6 +45,7 @@ palomar/                entries for the Palomar registry of Lean-verified result
 └── workflows/ci.yml    builds the Lean files that changed, and their dependents
 lakefile.toml           Lean project, with Mathlib as dependency
 CITATION.cff            how to cite this repository
+AGENTS.md               working rules for contributors and AI agents
 ```
 
 ## Build
