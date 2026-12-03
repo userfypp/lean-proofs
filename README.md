@@ -7,7 +7,7 @@ Proofs, counterexamples and partial results on open problems, checked in Lean 4 
 
 ## Results
 
-| | Problem | Result | Files |
+| | Problem | Result&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | Files |
 |:-:|---|---|:-:|
 | ✅ | [Rivera's kth-roots conjecture](problems/rivera_kth_roots) | True for every k. Also proved independently by A. Curtis | [📄](problems/rivera_kth_roots/paper.pdf)&nbsp;[🔷](problems/rivera_kth_roots/lean)&nbsp;[🧪](problems/rivera_kth_roots/scripts) |
 | ✅ | [Double occurrence words of index two](problems/dow_recurrence_index) | True: the count of index-2 words is 7n³/3 − 6n² − 7n/3 + 10. Also a formula for index 3 | [📄](problems/dow_recurrence_index/paper.pdf)&nbsp;[🔷](problems/dow_recurrence_index/lean)&nbsp;[🧪](problems/dow_recurrence_index/scripts) |
