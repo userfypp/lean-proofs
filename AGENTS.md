@@ -6,8 +6,8 @@ request wins; when it conflicts with your own habits, this file wins.
 
 ## What this repository is
 
-`loose-ends` collects proofs, counterexamples and partial results on open problems, each checked
-in Lean 4 with Mathlib whenever possible. Every result is public, citable (Zenodo DOI in
+`loose-ends` collects proofs, counterexamples and partial results on open problems, checked in
+Lean 4 with Mathlib whenever possible. Any rigorous proof is welcome, with or without Lean. Every result is public, citable (Zenodo DOI in
 `CITATION.cff`) and may be submitted to the [Palomar registry](https://palomar-registry.org).
 Treat everything as a publication: a wrong claim here is worse than no claim.
 
@@ -85,11 +85,14 @@ README status icons (top-level table) mean exactly this:
 | 📝 | proved on paper with computer checks, not yet in Lean |
 | ❌ | disproved, counterexample checked in Lean |
 | 🧩 | a checked partial result that does not settle the whole problem |
+| 🚧 | work in progress: a proof sketch or unfinished write-up, recorded in its current state |
 
 - Never upgrade a status without the corresponding artefact. "Checked in Lean" means `lake build`
   succeeded and the axioms check passed in this session or in CI, not "should compile".
 - A problem counts as open only after a prior-work search (below). If a result turns out to be
-  known, say so prominently in the README and keep it only if the Lean proof adds value.
+  known or claimed earlier, say so prominently in the README; an independent proof (on paper or
+  in Lean) may still be kept.
+- Unfinished work is not deleted: record it as 🚧 with what is done and what is missing.
 - Credit independent and earlier work explicitly, with dates (see the Erdős #835 and Rivera
   READMEs for the expected tone).
 - Distinguish proved, conditional, heuristic and numerical claims everywhere. Numerical evidence
@@ -179,7 +182,7 @@ Problems assessed and set aside, with the reason. Update this when you assess a 
 | Erdős #1059 | 2026-12 | Heuristic expected number of solutions ≈ 1.78: sieve methods cannot decide it. |
 | Kourovka 20.51 | 2026-12 | C₁₉ ⋊ C₃ has 9 classes and k(G × C_r) = r·k(G), so the question reduces to prime t ≥ 5. Frobenius and metabelian constructions give t = m + (N − 1)/m and need N = m(t − m) + 1 to be a suitable prime power: a Goldbach-type condition. Needs a genuinely new construction. |
 | Kourovka 20.52 | 2026-12 | Odd multiples reduce to powers of two; arielbenavi/kourovka-20-52 covers m < 16384 and two infinite families; m = 2¹⁴ open there. Same norm-condition obstruction. |
-| Shankar, arXiv 2607.23117, Conj. 4.1 (Catalan many extremal even-intersecting path families) | 2026-12 | Already claimed: D. Bhattacharjee, Zenodo 23281334 (10 Oct 2026) and 24091548 (9 Nov 2026), classifies the equality cases of Shankar's Lemma 2.3 (noncrossing partial matchings with no unmatched point under an arc, C(m, ⌊m/2⌋) of them), with Lean checks only for n ≤ 3; FDmd233/catalan-lattice-path-classification (GitHub) gives a similar, unconfirmed argument. An independent proof was found here before this prior work was seen (last-letter recursion; G0 = G1 by a merging argument for mutually constant tight systems; a rigidity lemma for the pairs created by the last letter). It was not added because it is not new. A Lean proof of the general case would add value. |
+| Shankar, arXiv 2607.23117, Conj. 4.1 (Catalan many extremal even-intersecting path families) | 2026-12 | Kept as 🚧 in `problems/shankar_eventown_paths`: a complete proof sketch, not yet written up. Claimed earlier by D. Bhattacharjee (Zenodo 23281334, 10 Oct 2026; 24091548) with the same classification of equality cases, and by FDmd233/catalan-lattice-path-classification (unconfirmed). Missing: paper.tex and, optionally, Lean. |
 | BEFRS tree–odd-cycle Ramsey f(m) | 2026-12 | Lin–You (arXiv 2609.00944) proved f(m) = ⌈(2m−1)/3⌉ for large m; the only non-explicit input is the Hladký–Piguet dense LKS theorem. Small m needs an explicit Loebl-type lemma; low chance. |
 | Berndt et al. sign sum S(k) > 0 (arXiv 2501.03234) | 2026-12 | Crowded: Fraser (GitHub) has S(p) ~ ½ p log p conditionally and positivity to 6·10⁶; Yu (Zenodo) has congruences. Positivity for all primes needs new input. |
 | Rotgé–Tenenbaum box uniqueness (arXiv 2602.02349) | 2026-12 | No ties found in dimensions 3–9 up to volume 4·10⁵; no plausible method. |

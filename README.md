@@ -3,7 +3,7 @@
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24733863.svg)](https://doi.org/10.5281/zenodo.24733863)
 [![CI](https://github.com/userfypp/loose-ends/actions/workflows/ci.yml/badge.svg)](https://github.com/userfypp/loose-ends/actions/workflows/ci.yml)
 
-Proofs, counterexamples and partial results on open problems, checked in Lean 4 with Mathlib.
+Proofs, counterexamples and partial results on open problems, checked in Lean 4 with Mathlib where possible.
 
 ## Results
 
@@ -14,6 +14,7 @@ Proofs, counterexamples and partial results on open problems, checked in Lean 4 
 | ❌ | [TxGraffiti Conjecture 3](problems/txgraffiti_0003) | False in every degree divisible by 3 | [🔷](problems/txgraffiti_0003/lean)&nbsp;[🧪](problems/txgraffiti_0003/scripts) |
 | 🧩 | [Erdős #727](problems/erdos_0727) | The cases k = 2 and k = 3 | [📄](problems/erdos_0727/paper.pdf)&nbsp;[🔷](problems/erdos_0727/lean)&nbsp;[🧪](problems/erdos_0727/scripts) |
 | 🧩 | [Erdős #835](problems/erdos_0835) | k = 10 and k = 12 are impossible | [📄](problems/erdos_0835/paper.pdf)&nbsp;[🔷](problems/erdos_0835/lean) |
+| 🚧 | [Shankar's lattice-path Conjecture 4.1](problems/shankar_eventown_paths) | Proof sketch: the extremal even-intersecting families are exactly the C_n families F_M. Claimed earlier by D. Bhattacharjee (Zenodo, Oct 2026) | [🧪](problems/shankar_eventown_paths/scripts) |
 
 | Icon | Meaning |
 |:-:|---|
@@ -21,6 +22,7 @@ Proofs, counterexamples and partial results on open problems, checked in Lean 4 
 | 📝 | **Proved on paper**: a written proof with computer checks, not yet in Lean |
 | ❌ | **Disproved**: a counterexample, checked in Lean |
 | 🧩 | **Partial**: a checked result that does not settle the whole problem |
+| 🚧 | **Work in progress**: a proof sketch or unfinished write-up, recorded in its current state |
 | 📄 | Paper |
 | 🔷 | Lean proof |
 | 🧪 | Computations: searches and numerical checks |
