@@ -1,0 +1,491 @@
+\documentclass[11pt]{amsart}
+\usepackage{amssymb}
+\usepackage[margin=1.2in]{geometry}
+\usepackage[hidelinks]{hyperref}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\norm}[1]{\lVert #1\rVert}
+\newcommand{\dist}[1]{\lVert #1\rVert_{\R/\Z}}
+
+\title[Discrepancy of $k$-term progressions]{Erd\H{o}s Problem \#176: \\ an upper bound $N(k,\ell)\le C_\delta k^{2+\delta}$}
+\author{Álex Lidón Murcia}
+\date{3 December 2026}
+
+\begin{document}
+
+\begin{abstract}
+Let $N(k,\ell)$ be the least $N$ such that every $f\colon\{1,\dots,N\}\to\{-1,1\}$
+has a $k$-term arithmetic progression $P$ with $|\sum_{n\in P}f(n)|\ge\ell$.
+Erd\H{o}s and Graham wrote that no decent bound was known even for $N(k,2)$.
+A Fourier argument of Roth type gives $N(k,\ell)=O(k^3)$ for
+$\ell\le c\sqrt k$. We show that $N(k,\ell)\le 7k^{5/2}$ for $k\ge 20$ and
+$\ell\le 1+\sqrt{k/20}$. We also show that $N(k,\ell)\le C_\delta k^{2+\delta}$
+for every $\delta>0$ in the same range. Since $N(p,2)\ge p^2-p+2$ for every
+odd prime $p$, this gives $N(p,2)=p^{2+o(1)}$. The two new ingredients are
+smooth cut-offs, placed at random translates, and a bootstrap that controls the
+moments $\sum_i (i-\frac{k-1}2)^j f(a+id)$ by the progression sums themselves.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction}
+
+For integers $k\ge1$ and $\ell\ge1$ let $N(k,\ell)$ be the least $N$ such that
+every $f\colon[N]=\{1,\dots,N\}\to\{-1,1\}$ admits a $k$-term arithmetic
+progression $P=\{a,a+d,\dots,a+(k-1)d\}\subseteq[N]$, $d\ge1$, with
+$|\sum_{n\in P}f(n)|\ge\ell$. This is Problem \#176 on erdosproblems.com
+\cite{EP176}, from \cite{ErGr80}. For $\ell=k$ it is the van der Waerden number
+$W(k)$. Spencer \cite{Sp73} proved that $N(k,1)=2^t(k-1)+1$ when
+$k=2^tm$ with $m$ odd. Erd\H{o}s and Graham wrote that ``no decent bound'' was
+known even for $N(k,2)$. They asked whether $N(k,ck)\le C^k$, and the problem
+page also asks about $N(k,2)$ and $N(k,\sqrt k)$.
+
+The sum over a $k$-term progression has the parity of $k$. Hence
+$N(k,2)=N(k,1)$ for even $k$, as observed by Adenwalla \cite{EP176}. The
+interesting case is odd $k$. There, avoiding $\ell=2$ means that every
+$k$-term progression in $[N]$ has sum exactly $\pm1$. Exact values for small odd
+$k$ have been computed with SAT solvers: $N(3,2)=9$, $N(5,2)=22$, $N(7,2)=49$,
+$N(9,2)=65$, $N(11,2)=112$, $N(13,2)=158$ (see \cite{EP176,Goss,Lystad}), and
+$N(17,2)=274$ has been reported. For
+every odd prime $p$ one has
+\begin{equation}\label{eq:lower}
+N(p,2)\ge p(p-1)+2 .
+\end{equation}
+To see this, colour $[p(p-1)+1]$ $p$-periodically, positive on the residues
+$1,\dots,(p+1)/2$, and then flip the last $(p-1)/2$ entries of the residue
+class of $1$. A progression of difference less than $p$ meets every residue
+class once. The only progression of difference $p$ is the class of $1$
+\cite{EP176,Lystad}. On the forum it is conjectured that $N(k,2)\le k^2$ for
+all $k$, and that $N(p,2)=p^2-p+2$ for primes $p\ge 11$.
+
+On the upper side, Hunter announced on the forum (1 April 2026) a simple
+argument giving $N(k,c\sqrt k)=O(k^3)$ for some $c>0$ \cite{EP176}. Kitamura
+formalised the bounds $N(k,2)\le 4k^3(1+o(1))$ and $N(k,\sqrt k)=O(k^5)$ in
+Lean (June 2026) \cite{Kit1,Kit2}. These arguments rest on the identity of
+Lemma~\ref{lem:parseval} with a sharp cut-off, and the boundary of the
+interval costs a factor $k$ (see the second remark at the end). We remove most of that loss.
+
+\begin{theorem}\label{thm:52}
+Let $k\ge 20$ and $1\le\ell\le 1+\sqrt{k/20}$. Then $N(k,\ell)\le 7k^{5/2}$.
+In particular $N(k,2)\le 7k^{5/2}$ for all $k\ge 20$.
+\end{theorem}
+
+\begin{theorem}\label{thm:main}
+For every $\delta>0$ there is $C_\delta$ such that
+$N(k,\ell)\le C_\delta k^{2+\delta}$ for all $k\ge2$ and
+$1\le\ell\le 1+\sqrt{k/20}$.
+\end{theorem}
+
+\begin{corollary}\label{cor}
+$N(k,2)\le C_\delta k^{2+\delta}$ for all $k\ge2$, and
+$p^2-p+2\le N(p,2)\le C_\delta p^{2+\delta}$ for every odd prime $p$. Hence
+$N(p,2)=p^{2+o(1)}$.
+\end{corollary}
+
+The proofs use only progressions of difference $d\le 2k-1$, so they bound the
+smaller quantity in which only these differences are allowed. The case
+$\ell=1$ needs no proof: $N(k,1)\le k(k-1)+1$ by Spencer's formula. For $k<20$
+the hypothesis $\ell\le 1+\sqrt{k/20}$ forces $\ell=1$, and the finitely many
+values $N(k,2)\le W(k)$, $k<20$, are absorbed into $C_\delta$.
+
+\emph{Method.} Theorem~\ref{thm:52} replaces the indicator of an interval by a
+trapezoid. This trades the boundary of the interval for a Lipschitz error,
+which is easy to estimate. Theorem~\ref{thm:main} uses $C^{r-1}$ cut-offs and
+expands each progression sum to order $r$ around the centre of the
+progression. The terms of order $1\le j<r$ are the weighted sums
+$\sum_i(i-c)^jf(a+id)$. Their mean squares are bounded by those of the plain
+progression sums (Corollary~\ref{cor:rho}), but only after an average over
+translates of the cut-off, and only in terms of a wider cut-off. A chain of
+nested cut-offs closes the argument.
+
+\section{Notation and the basic identity}
+
+Throughout, $k\ge2$, $D=2k-1$ and $c=(k-1)/2$. We write
+$e(x)=e^{2\pi ix}$ and $\dist x$ for the distance from $x$ to the nearest
+integer. For $g\colon\Z\to\R$ of finite support,
+$\hat g(\theta)=\sum_x g(x)e(-x\theta)$ and $\norm g^2=\sum_x g(x)^2$. For
+$j\ge0$, $a\in\Z$ and $d\ge1$ put
+\[
+A_jg(a,d)=\sum_{i=0}^{k-1}(i-c)^j g(a+id),\qquad
+P_j(x)=\Bigl|\sum_{i=0}^{k-1}(i-c)^j e(ix)\Bigr|^2,
+\]
+with $0^0=1$, so that $A_0g(a,d)$ is the sum of $g$ over a progression, and
+\[
+\Phi_j(g)=\sum_{d=1}^{D}d^{2j}\sum_{a\in\Z}|A_jg(a,d)|^2 .
+\]
+Finally $K(\theta)=\sum_{d=1}^DP_0(d\theta)$ and
+$h(x)=\dist x^{-2}$ if $\dist x\ge 1/(2k)$, $h(x)=0$ otherwise.
+
+\begin{lemma}\label{lem:parseval}
+$\sum_{a\in\Z}|A_jg(a,d)|^2=\int_0^1|\hat g(\theta)|^2P_j(d\theta)\,d\theta$.
+Consequently
+$\Phi_j(g)=\int_0^1|\hat g(\theta)|^2\sum_{d\le D}d^{2j}P_j(d\theta)\,d\theta$.
+\end{lemma}
+
+\begin{proof}
+$a\mapsto A_jg(a,d)$ is the convolution of $g$ with the finitely supported
+function $\mu(x)=\sum_i(i-c)^j[x=-id]$. Its Fourier transform is
+$\hat g(\theta)\sum_i(i-c)^je(id\theta)$. Apply Parseval.
+\end{proof}
+
+Fix $s\ge0$. A function $f\colon[N]\to\{-1,1\}$ is \emph{$s$-balanced} if
+$|A_0f(a,d)|\le s$ for every progression with $1\le d\le D$ and
+$\{a,\dots,a+(k-1)d\}\subseteq[N]$. We extend $f$ by $0$ outside $[N]$. If
+$f\colon[N]\to\{-1,1\}$ has no $k$-term progression with
+$|\sum_P f|\ge\ell$, then $f$ is $(\ell-1)$-balanced.
+
+\section{Three Fourier lemmas}
+
+\begin{lemma}\label{lem:K}
+$P_0(x)\ge 4k^2/\pi^2$ whenever $\dist x\le 1/(2k)$, and $K(\theta)\ge
+\kappa:=4k^2/\pi^2$ for every $\theta$. Hence $\Phi_0(g)\ge\kappa\norm g^2$.
+\end{lemma}
+
+\begin{proof}
+$P_0(x)=\sin^2(\pi kx)/\sin^2(\pi x)$ for $x\notin\Z$. For
+$0<|x|\le1/(2k)$ we have $|\sin\pi kx|\ge 2k|x|$ (concavity of $\sin$ on
+$[0,\pi/2]$) and $|\sin\pi x|\le\pi|x|$. This gives the first claim, and
+$P_0(0)=k^2$. By Dirichlet's theorem there is $1\le q\le D$ with
+$\dist{q\theta}\le 1/(D+1)=1/(2k)$, so $K(\theta)\ge P_0(q\theta)\ge\kappa$.
+The last claim follows from Lemma~\ref{lem:parseval} and
+$\int|\hat g|^2=\norm g^2$.
+\end{proof}
+
+\begin{lemma}\label{lem:h}
+For every $\theta$, $\sum_{d=1}^D h(d\theta)\le A\,K(\theta)$ with
+$A=8\pi^4+4\pi^2<820$.
+\end{lemma}
+
+\begin{proof}
+Let $Q=2D$. By Dirichlet's theorem there are coprime $a,q$ with
+$1\le q\le Q$ and $|\beta|<1/(qQ)$, where $\beta=\theta-a/q$.
+
+\emph{Differences with $q\nmid d$.} Here $\dist{da/q}\ge1/q$ and
+$d|\beta|<D/(qQ)=1/(2q)$, so
+$\dist{d\theta}\ge\tfrac12\dist{da/q}$ and
+$h(d\theta)\le4\dist{da/q}^{-2}$. As $d$ runs over $q$ consecutive integers,
+$da$ runs over all residues modulo $q$ once. The nonzero residues contribute at
+most $4q^2\sum_{t=1}^{q-1}\min(t,q-t)^{-2}\le\frac{4\pi^2}{3}q^2$. The range
+$[1,D]$ is covered by $\lceil D/q\rceil\le D/q+1$ such blocks. Since $D<2k$,
+the total is at most
+\[
+\tfrac{4\pi^2}3(Dq+q^2)\le\tfrac{4\pi^2}3\cdot 6D^2\le 32\pi^2k^2\le 8\pi^4K(\theta),
+\]
+using $k^2\le\frac{\pi^2}4K(\theta)$ from Lemma~\ref{lem:K}.
+
+\emph{Differences $d=mq$, $1\le m\le M=\lfloor D/q\rfloor$.} Since
+$mqa/q\in\Z$ and $|mq\beta|<1/2$, we have $\dist{d\theta}=m\gamma$ with
+$\gamma=q|\beta|$, and $P_0(d\theta)=P_0(m\gamma)$. If $\gamma=0$ these terms
+vanish. Otherwise let $m_1=\lceil1/(2k\gamma)\rceil$. The nonzero terms are
+those with $m_1\le m\le M$, and their sum is at most
+$\gamma^{-2}\sum_{m\ge m_1}m^{-2}\le2\gamma^{-2}/m_1$.
+\begin{itemize}
+\item If $m_1=1$, then $\gamma\ge1/(2k)$ and the sum is at most
+$8k^2\le2\pi^2K(\theta)$.
+\item If $m_1\ge2$ and some term is nonzero, then $m_1\le M$. Also
+$\gamma^{-1}\le2km_1$, so the sum is at most $8k^2m_1\le16k^2(m_1-1)$. Each
+of the differences $mq$ with $1\le m\le m_1-1$ satisfies
+$\dist{mq\theta}=m\gamma<1/(2k)$, hence $P_0(mq\theta)\ge4k^2/\pi^2$, and so
+$K(\theta)\ge(m_1-1)4k^2/\pi^2$. The sum is therefore at most
+$4\pi^2K(\theta)$.\qedhere
+\end{itemize}
+\end{proof}
+
+\begin{lemma}\label{lem:Pj}
+For $j\ge1$ and every $x$,
+$P_j(x)\le\frac{\pi^2}4\bigl(\frac k2\bigr)^{2j}\bigl(P_0(x)+h(x)\bigr)$.
+\end{lemma}
+
+\begin{proof}
+If $\dist x<1/(2k)$, then $P_j(x)\le(\sum_i|i-c|^j)^2\le k^2(k/2)^{2j}$ and
+$k^2\le\frac{\pi^2}{4}P_0(x)$ by Lemma~\ref{lem:K}. Otherwise use summation by
+parts with $b_i=(i-c)^j$ and $E_i=\sum_{t=0}^ie(tx)$, $|E_i|\le
+1/|\sin\pi x|\le1/(2\dist x)$:
+\[
+\Bigl|\sum_{i=0}^{k-1}b_ie(ix)\Bigr|=\Bigl|b_{k-1}E_{k-1}-\sum_{i=0}^{k-2}(b_{i+1}-b_i)E_i\Bigr|
+\le\frac{|b_{k-1}|+\sum_i|b_{i+1}-b_i|}{2\dist x}\le\frac{3c^j}{2\dist x}.
+\]
+The total variation of $t\mapsto(t-c)^j$ on $[0,k-1]$ is $2c^j$. Hence
+$P_j(x)\le\frac94(k/2)^{2j}h(x)$.
+\end{proof}
+
+\begin{corollary}\label{cor:rho}
+For $j\ge1$ and every finitely supported $g$, $\Phi_j(g)\le\rho_j\Phi_0(g)$
+with $\rho_j=2026\,k^{4j}$.
+\end{corollary}
+
+\begin{proof}
+By Lemmas~\ref{lem:Pj} and~\ref{lem:h},
+\[
+\sum_{d\le D}d^{2j}P_j(d\theta)\le D^{2j}\tfrac{\pi^2}{4}(k/2)^{2j}(1+A)K(\theta)
+\le\tfrac{\pi^2}4\cdot821\cdot k^{4j}K(\theta),
+\]
+since $Dk/2<k^2$. Now apply Lemma~\ref{lem:parseval} twice.
+\end{proof}
+
+\section{Cut-offs}
+
+For $r\ge1$ and $H>0$ let $\psi=\psi_{r,H}$ be the distribution function of
+$U_1+\dots+U_r$, where the $U_i$ are independent and uniform on $[0,H/r]$. Then
+$\psi$ is nondecreasing, $\psi=0$ on $(-\infty,0]$ and $\psi=1$ on
+$[H,\infty)$.
+
+\begin{lemma}\label{lem:psi}
+$\psi\in C^{r-1}(\R)$, $\psi^{(r-1)}$ is Lipschitz, and
+$|\psi^{(j)}|\le2^{j-1}(r/H)^j$ for $1\le j\le r$, almost everywhere when
+$j=r$.
+\end{lemma}
+
+\begin{proof}
+Let $\eta=H/r$ and let $g_m$ be the density of $U_1+\dots+U_m$, so
+$\psi'=g_r$ and $\sup g_m\le1/\eta$. Convolving with the uniform density gives
+$\frac{d}{dt}(F*\eta^{-1}1_{[0,\eta]})(t)=\eta^{-1}(F(t)-F(t-\eta))$. Hence
+$g_r^{(i)}=\eta^{-i}\Delta^ig_{r-i}$ for $i\le r-1$, where
+$\Delta F(t)=F(t)-F(t-\eta)$; for $i=r-1$ this holds almost everywhere. Since
+$\sup|\Delta^iF|\le2^i\sup|F|$, we get
+$|\psi^{(i+1)}|\le2^i\eta^{-i-1}$.
+\end{proof}
+
+For an integer $L\ge0$ let $\omega=\omega_{r,H,L}$ be
+$\omega(x)=\psi(x)$ for $x\le H+L$ and $\omega(x)=\psi(2H+L-x)$ for
+$x\ge H$. The two formulas agree on $[H,H+L]$, where $\omega=1$. So $\omega$ is
+supported on $[0,2H+L]$, it is $C^{r-1}$ with the derivative bounds of
+Lemma~\ref{lem:psi}, and it is constant outside the two \emph{ramps}
+$[0,H]$ and $[H+L,2H+L]$. Moreover $\omega^2$ is unimodal with maximum $1$. By
+comparing sums with integrals on each monotone piece, for every real $t$,
+\begin{equation}\label{eq:lattice}
+\textstyle\int\omega^2-2\le\sum_{x\in\Z}\omega(x+t)^2\le\int\omega^2+2,
+\quad\text{so}\quad \sum_{x\in\Z}\omega(x+t)^2\le\norm\omega^2+4,
+\qquad \norm\omega^2\ge L+1 .
+\end{equation}
+For $u\in\Z$ write $\omega_u(x)=\omega(x-u)$.
+
+\section{The one-step inequality}
+
+\begin{proposition}\label{prop:step}
+Let $f$ be $s$-balanced on $[N]$. Let $r,H\ge1$, $L\ge0$, $U\ge1$ and $u_0$ be
+integers, and put
+\[
+\Omega=\bigl[u_0-(k-1)D,\ u_0+U-1+2H+L+(k-1)D\bigr].
+\]
+Suppose $\Omega\subseteq[1,N]$, and let $v\colon\Z\to[0,1]$ be supported in
+$[N]$ with $v=1$ on $\Omega\cap\Z$. Then some $u\in\{u_0,\dots,u_0+U-1\}$
+satisfies
+\[
+\Phi_0(\omega_uf)\le2s^2D(\norm\omega^2+4)+\beta\,\Phi_0(vf)+\gamma,
+\]
+where
+\[
+\beta=\frac{4r(H+kD)}{U}\sum_{j=1}^{r-1}\frac{4^{j-1}r^{2j}\rho_j}{(j!)^2H^{2j}},
+\qquad
+\gamma=\frac{r^{2r+1}(H+kD)D^{2r+1}k^{2r+2}}{(r!)^2H^{2r}} .
+\]
+For $r=1$ we have $\beta=0$, and the inequality holds for every $u$ with
+$[u-(k-1)D,u+2H+L+(k-1)D]\subseteq[1,N]$.
+\end{proposition}
+
+\begin{proof}
+Fix $u$ and $d\le D$, and put $X(a)=A_0(\omega_uf)(a,d)$. Let $\mathcal A_u(d)$
+be the set of $a$ for which $[a,a+(k-1)d]$ meets one of the ramps
+$[u,u+H]$, $[u+H+L,u+2H+L]$. Two cases arise.
+
+\emph{Case $a\notin\mathcal A_u(d)$.} Then $\omega_u$ is constant on
+$[a,a+(k-1)d]$, and $X(a)=\omega_u(t_0)A_0f(a,d)$ with $t_0=a+cd$. This is
+$0$ unless the progression lies in the support of $\omega_u$, which is
+contained in $[N]$. So $|X(a)|\le\omega_u(t_0)s$.
+
+\emph{Case $a\in\mathcal A_u(d)$.} The progression lies in
+$[u-(k-1)D,u+2H+L+(k-1)D]\subseteq\Omega\subseteq[N]$, so $|A_0f(a,d)|\le s$
+and $A_jf(a,d)=A_j(vf)(a,d)$. Taylor's formula of order $r$ at $t_0$, with the
+Lipschitz bound of Lemma~\ref{lem:psi} on $\omega^{(r-1)}$, gives
+\[
+\omega_u(t_0+y)=\sum_{j=0}^{r-1}\frac{\omega_u^{(j)}(t_0)}{j!}y^j+R(y),\qquad
+|R(y)|\le\frac{2^{r-1}r^r}{H^r\,r!}|y|^r .
+\]
+With $y=(i-c)d$ and $\sum_i|i-c|^r\le k(k/2)^r$ this yields
+\[
+X(a)=\omega_u(t_0)A_0f(a,d)+\sum_{j=1}^{r-1}\gamma_jA_j(vf)(a,d)+R_a,
+\qquad |\gamma_j|\le\frac{2^{j-1}r^jd^j}{H^jj!},\quad
+|R_a|\le\frac{r^rd^rk^{r+1}}{2\,r!\,H^r}.
+\]
+By the Cauchy--Schwarz inequality,
+\[
+X(a)^2\le2\omega_u(t_0)^2s^2+2r\Bigl(\sum_{j=1}^{r-1}\gamma_j^2A_j(vf)(a,d)^2+R_a^2\Bigr).
+\]
+
+Sum over $a$ and $d$. By \eqref{eq:lattice},
+$\sum_a\omega_u(a+cd)^2\le\norm\omega^2+4$. Moreover
+$|\mathcal A_u(d)|\le2(H+(k-1)d+1)\le2(H+kD)$, and $\sum_{d\le D}d^{2r}\le
+D^{2r+1}$. Together these give
+\[
+\Phi_0(\omega_uf)\le2s^2D(\norm\omega^2+4)+\gamma+2r\sum_{j=1}^{r-1}
+\frac{4^{j-1}r^{2j}}{H^{2j}(j!)^2}\sum_{d\le D}d^{2j}\sum_{a\in\mathcal A_u(d)}A_j(vf)(a,d)^2 .
+\]
+For $r=1$ the last sum is empty, which proves the final sentence. For $r\ge2$
+average over $u\in\{u_0,\dots,u_0+U-1\}$. A fixed $a$ lies in
+$\mathcal A_u(d)$ for at most $2(H+(k-1)d+1)\le2(H+kD)$ values of $u$. So the
+average of $\sum_{a\in\mathcal A_u(d)}A_j(vf)(a,d)^2$ is at most
+$\frac{2(H+kD)}U\sum_{a\in\Z}A_j(vf)(a,d)^2$. Summing over $d$ with weights
+$d^{2j}$ gives $\frac{2(H+kD)}{U}\Phi_j(vf)$, and Corollary~\ref{cor:rho}
+bounds this by $\frac{2(H+kD)}{U}\rho_j\Phi_0(vf)$. Some $u$ is at most the
+average.
+\end{proof}
+
+We also need the sharp cut-off. Assume $N\ge kD$. Then every progression that
+meets $[N]$ without lying in it meets $[N]$ in an initial or final segment of
+length $m\in[1,k-1]$. For each $d$ and $m$ there are $d$ such segments at each
+end. Hence
+\begin{equation}\label{eq:sharp}
+\Phi_0(1_{[N]}f)\le s^2DN+T,\qquad
+T=\sum_{d\le D}2d\sum_{m=1}^{k-1}m^2\le\tfrac43k^5 .
+\end{equation}
+
+\section{Proof of Theorem~\ref{thm:52}}
+
+Let $s=\ell-1$, so $s^2\le k/20$ and $2s^2D\le\frac{k}{10}(2k-1)<k^2/5$. Take
+$r=1$, $H=L=\lceil2k^{5/2}\rceil$, $u=1+(k-1)D$ and
+$N=2(k-1)D+2H+L+1$. Suppose $f\colon[N]\to\{-1,1\}$ has no progression with
+$|\sum_Pf|\ge\ell$, so $f$ is $s$-balanced. Here $\omega$ is the trapezoid
+with $\int\omega^2=L+2H/3$, so $\norm\omega^2\ge\frac53H-2$ by
+\eqref{eq:lattice}. For $r=1$ the constant of Proposition~\ref{prop:step}
+can be taken smaller: in its proof $|R_a|\le\frac dH\sum_i|i-c|\le
+\frac{dk^2}{4H}$, and
+\[
+2\sum_{d\le D}2(H+(k-1)d+1)\Bigl(\frac{dk^2}{4H}\Bigr)^2
+\le\frac{k^4}{4H^2}\Bigl((H+1)\tfrac{8k^3}{3}+4k^5\Bigr)
+\le\frac{0.67\,k^7}{H}+\frac{k^9}{H^2},
+\]
+using $\sum_{d\le D}d^2\le\frac83k^3$, $\sum_{d\le D}d^3\le4k^4$ and $H\ge200$.
+Lemma~\ref{lem:K} and Proposition~\ref{prop:step} then give
+\[
+\kappa\norm\omega^2\le\Phi_0(\omega_uf)\le\tfrac{k^2}5(\norm\omega^2+4)+\frac{0.67\,k^7}{H}+\frac{k^9}{H^2}.
+\]
+Since $\kappa>0.405k^2$, the left side minus the first term on the right is at
+least $0.205k^2(\frac53H-2)-0.8k^2\ge0.34k^2H-1.21k^2$. Write
+$H=2\mu k^{5/2}$ with $\mu\ge1$. It suffices that
+\[
+0.68\mu k^{9/2}-1.21k^2>\frac{0.335}{\mu}k^{9/2}+\frac{k^4}{4\mu^2}.
+\]
+This holds for $\mu\ge1$ as soon as $0.345k^{9/2}>0.25k^4+1.21k^2$, and that
+is true for $k\ge 20$. This contradiction shows that
+$N(k,\ell)\le N=2(k-1)(2k-1)+3H+1\le4k^2+6k^{5/2}+4\le7k^{5/2}$ for
+$k\ge20$. \qed
+
+\section{Proof of Theorem~\ref{thm:main}}
+
+Let $0<\delta\le\frac12$, $r=m=\lceil1/(2\delta)\rceil$ and $s=\ell-1$, so
+again $2s^2D<k^2/5$. Let $k\ge20$; smaller $k$ were discussed after
+Corollary~\ref{cor}. Let $X$ be an integer with $X\ge\lambda k^{2+\delta}$,
+where $\lambda=\lambda(\delta)\ge1$ is fixed below, and put $H=U=X$. Set
+$L_m=X$ and $L_{i-1}=L_i+3X+2kD$ for $i=m,\dots,1$. Let $N=L_0$.
+
+Suppose $f$ is $s$-balanced on $[N]$, and put $v_0=1_{[N]}$. For
+$i=1,\dots,m$ apply Proposition~\ref{prop:step} with $\omega=\omega_{r,X,L_i}$,
+$v=v_{i-1}$ and the starting point $u_0^{(i)}$ given by
+$u_0^{(1)}=1+(k-1)D$ and $u_0^{(i)}=u_{i-1}+X+(k-1)D$ for $i\ge2$. Call the
+resulting translate $u_i$, and put $v_i=\omega_{u_i}$, where $\omega$ is the
+cut-off of step $i$. The set $\Omega$ of step $i$ has length
+$U-1+2X+L_i+2(k-1)D\le L_{i-1}$. It lies in the plateau of $v_{i-1}$, or in
+$[N]$ when $i=1$. So the hypotheses hold, and for $1\le i\le m$
+\[
+\Phi_0(v_if)\le2s^2D(\norm{v_i}^2+4)+\beta\Phi_0(v_{i-1}f)+\gamma .
+\]
+
+Now we fix $\lambda$. With $\rho_j=2026k^{4j}$, $X\ge kD$ and
+$4r^2k^4/X^2\le\frac12$ we have $\frac{4r(X+kD)}{X}\le8r$ and
+$\sum_{j\ge1}4^{j-1}r^{2j}k^{4j}/((j!)^2X^{2j})\le 2r^2k^4/X^2$. Hence
+\[
+\beta\le b_r\frac{k^4}{X^2},\quad b_r=32416\,r^3,\qquad
+\gamma\le c_r\frac{k^{4r+3}}{X^{2r-1}},\quad c_r=\frac{2^{2r+2}r^{2r+1}}{(r!)^2}.
+\]
+Also $N\le(3m+2)X$ when $X\ge4mk^2$, and $\norm{v_i}^2\le N$. Choose $\lambda$
+so large that $\beta\le\frac12$ and that conditions (a)--(c) below hold for
+every $k\ge20$. Then the recursion gives
+$\Phi_0(v_{m-1}f)\le2B+\beta^{m-1}(s^2DN+T)$, with
+$B=\frac{k^2}{5}(N+4)+\gamma$, using \eqref{eq:sharp} for $v_0$. Combining
+this with Lemma~\ref{lem:K} at level $m$ and with $\norm{v_m}^2\ge X$,
+\[
+0.2k^2X-0.8k^2\le\gamma(1+2\beta)+0.4\beta k^2(N+4)+\beta^m\bigl(0.1k^2N+\tfrac43k^5\bigr).
+\]
+Each term on the right is at most $0.05k^2X$, a contradiction, once:
+\begin{enumerate}
+\item[(a)] $2c_rk^{4r+3}X^{1-2r}\le0.05k^2X$, i.e.\ $X^{2r}\ge40c_rk^{4r+1}$.
+This holds for $X\ge\lambda k^{2+\delta}$ with $\lambda^{2r}\ge40c_r$, because
+$2r\delta\ge1$.
+\item[(b)] $0.4b_rk^6(3m+3)/X\le0.05k^2X$, i.e.\ $X^2\ge8b_r(3m+3)k^4$.
+\item[(c)] $\beta^m\le\frac1{4(3m+2)}$ and $\beta^m\frac43k^5\le0.025k^2X$.
+The latter holds if
+$(b_r/\lambda^2)^mk^{-2\delta m}\le\frac{3\lambda}{160}k^{\delta-1}$. Since
+$2\delta m\ge1-\delta$, it suffices that $(b_r/\lambda^2)^m\le3\lambda/160$.
+\end{enumerate}
+Also $0.8k^2<0.05k^2X$. All these hold for $\lambda=\lambda(\delta)$ large,
+uniformly in $k\ge20$. Hence $N(k,\ell)\le N\le(3m+2)\lceil\lambda
+k^{2+\delta}\rceil$. \qed
+
+\begin{proof}[Proof of Corollary~\ref{cor}]
+For $\ell=2$ the condition $\ell\le1+\sqrt{k/20}$ holds when $k\ge20$. For
+$k<20$, $N(k,2)\le N(k,k)=W(k)$ is finite. The lower bound is
+\eqref{eq:lower}.
+\end{proof}
+
+\section{Remarks}
+
+\begin{remark}
+No argument can give $o(k^2)$ in general, since $N(p,2)\ge p^2-p+2$ by
+\eqref{eq:lower}. Lemma~\ref{lem:K} needs
+differences up to about $2k$, and a cut-off must vary slowly on progressions
+of length about $k\cdot 2k$. Reaching $O(k^2)$ would need $r$ to grow with
+$k$ while keeping the constants $b_r$ and $c_r$ under control.
+\end{remark}
+
+\begin{remark}
+Theorem~\ref{thm:52} needs only Lemma~\ref{lem:K} and a trapezoid. The bound
+$N(k,\ell)=O(k^3)$ mentioned above corresponds to the sharp cut-off
+\eqref{eq:sharp}: then $T\approx\frac43k^5$ must be smaller than
+$\kappa N\approx0.4k^2N$.
+\end{remark}
+
+\begin{remark}
+The numerical constants are far from optimal. Numerically, the constant $A$
+in Lemma~\ref{lem:h} can be replaced by $13$, and the sharp constant in
+Corollary~\ref{cor:rho} for $j=1$ is about $0.37k^4$
+(\texttt{scripts/fourier\_lemmas.py}).
+\end{remark}
+
+\subsection*{Use of AI}
+The argument was found and written with the assistance of an AI model
+(Claude, Anthropic), working under the author's direction. The lemmas were
+checked numerically by the scripts in the repository. The proofs above have
+been read line by line, but have not been formalised.
+
+\begin{thebibliography}{9}
+\bibitem{EP176} T.~F.~Bloom, Erd\H{o}s Problem \#176,
+\url{https://www.erdosproblems.com/176}, and its forum thread (comments by
+Z.~Hunter, A.~Adenwalla, N.~Sothanaphan, K.~Kitamura and others, 2025--2026),
+accessed 3 December 2026.
+\bibitem{ErGr80} P.~Erd\H{o}s and R.~L.~Graham, \emph{Old and new problems and
+results in combinatorial number theory}, Monographies de L'Enseignement
+Math\'ematique 28, Gen\`eve, 1980.
+\bibitem{Goss} Goss (quantiterate), \emph{The parity collapse and finite
+entropy profiles: exact small cases for Erd\H{o}s's discrepancy threshold
+$N(k,2)$}, Zenodo 21430486, 18 July 2026.
+\bibitem{Kit1} K.~Kitamura, \emph{Erd\H{o}s Problem 176: Lean formalization
+attempt for $N(k,2)$}, \url{https://github.com/KitaKen1/erdos176-nk2-polynomial-bound-lean}, June 2026.
+\bibitem{Kit2} K.~Kitamura, \emph{Erd\H{o}s Problem 176: Lean formalization
+attempt for $N(k,\sqrt k)$}, \url{https://github.com/KitaKen1/erdos176-nksqrtk-polynomial-bound-lean}, June 2026.
+\bibitem{Lystad} T.~A.~Lystad, \emph{Erd\H{o}s Problem 176 --- exact small
+values of the discrepancy threshold $N(k,2)$ with machine-checkable DRAT
+certificates}, Zenodo 21840279, 2026.
+\bibitem{Sp73} J.~Spencer, Problem 185, \emph{Canad.\ Math.\ Bull.} (1973),
+as cited in \cite{EP176}.
+\end{thebibliography}
+
+\end{document}
