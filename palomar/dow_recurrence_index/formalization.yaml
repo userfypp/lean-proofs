@@ -50,9 +50,10 @@ sources:
       States the conjecture (Conjecture 6.1) and verifies it computationally for
       sizes 3 through 20. Section 2 gives the definitions of DOWs, size,
       reductions and the pattern recurrence index; Section 4.1 defines leximin
-      DOWs.
+      DOWs. One of the authors has been sent the written proof and has not
+      yet replied.
     license: "unknown"
-    author_endorsement: "not-contacted"
+    author_endorsement: "other"
 
 related_formalizations: []
 
@@ -113,8 +114,8 @@ review:
     - "none"
   notes: >-
     The definitions and the statement were checked against the arXiv source of
-    arXiv:2612.00880 (v1). The authors have not been contacted. No independent
-    mathematical review yet.
+    arXiv:2612.00880 (v1). One of the authors has been sent the written proof
+    and has not yet reviewed it. No independent mathematical review yet.
 
 alignment:
   namespace: "DOW"
