@@ -108,6 +108,9 @@ Check, in this order, and record what you found in the problem README:
    repositories; e.g. `erdos 727`, `kourovka 20.52`).
 4. OEIS for any integer sequence involved.
 5. The Palomar registry for existing Lean proofs.
+6. Zenodo, preprints.org and GitHub repository search for the source paper's arXiv number and
+   title words. Many AI-assisted solutions of recent arXiv conjectures appear there weeks before
+   anything reaches arXiv; arXiv search alone misses them.
 
 ## Choosing problems
 
@@ -176,3 +179,8 @@ Problems assessed and set aside, with the reason. Update this when you assess a 
 | Erdős #1059 | 2026-12 | Heuristic expected number of solutions ≈ 1.78: sieve methods cannot decide it. |
 | Kourovka 20.51 | 2026-12 | C₁₉ ⋊ C₃ has 9 classes and k(G × C_r) = r·k(G), so the question reduces to prime t ≥ 5. Frobenius and metabelian constructions give t = m + (N − 1)/m and need N = m(t − m) + 1 to be a suitable prime power: a Goldbach-type condition. Needs a genuinely new construction. |
 | Kourovka 20.52 | 2026-12 | Odd multiples reduce to powers of two; arielbenavi/kourovka-20-52 covers m < 16384 and two infinite families; m = 2¹⁴ open there. Same norm-condition obstruction. |
+| Shankar, arXiv 2607.23117, Conj. 4.1 (Catalan many extremal even-intersecting path families) | 2026-12 | Already claimed: D. Bhattacharjee, Zenodo 23281334 (10 Oct 2026) and 24091548 (9 Nov 2026), classifies the equality cases of Shankar's Lemma 2.3 (noncrossing partial matchings with no unmatched point under an arc, C(m, ⌊m/2⌋) of them), with Lean checks only for n ≤ 3; FDmd233/catalan-lattice-path-classification (GitHub) gives a similar, unconfirmed argument. An independent proof was found here before this prior work was seen (last-letter recursion; G0 = G1 by a merging argument for mutually constant tight systems; a rigidity lemma for the pairs created by the last letter). It was not added because it is not new. A Lean proof of the general case would add value. |
+| BEFRS tree–odd-cycle Ramsey f(m) | 2026-12 | Lin–You (arXiv 2609.00944) proved f(m) = ⌈(2m−1)/3⌉ for large m; the only non-explicit input is the Hladký–Piguet dense LKS theorem. Small m needs an explicit Loebl-type lemma; low chance. |
+| Berndt et al. sign sum S(k) > 0 (arXiv 2501.03234) | 2026-12 | Crowded: Fraser (GitHub) has S(p) ~ ½ p log p conditionally and positivity to 6·10⁶; Yu (Zenodo) has congruences. Positivity for all primes needs new input. |
+| Rotgé–Tenenbaum box uniqueness (arXiv 2602.02349) | 2026-12 | No ties found in dimensions 3–9 up to volume 4·10⁵; no plausible method. |
+| Subtraction games, Conj. 52 (arXiv 2609.05358) | 2026-12 | Sufficiency easy; necessity is of Ward type and looks hard. |
