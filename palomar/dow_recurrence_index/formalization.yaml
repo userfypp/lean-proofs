@@ -1,0 +1,174 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "Conjecture 6.1 of Cohen-Rider, Riehl and Wang Hu on double occurrence words"
+  description: >-
+    A double occurrence word (DOW) is a word in which every symbol occurs
+    exactly twice, and its pattern recurrence index is the least number of
+    repeat and return reductions that turn it into the empty word.
+    Cohen-Rider, Riehl and Wang Hu conjectured that the number of leximin DOWs
+    of size n ≥ 3 with pattern recurrence index two is
+    7n^3/3 - 6n^2 - 7n/3 + 10. This formalization proves the conjecture for
+    every n ≥ 3. The proof splits a DOW into maximal chains, shows that a word
+    of index two has at most four of them and that its index depends only on
+    the chain skeleton, and counts the 275 skeletons of index two.
+  authors:
+    - "Álex Lidón Murcia"
+  license: "Apache-2.0"
+  responsible_maintainers:
+    - "Álex Lidón Murcia"
+
+classification:
+  arxiv: ["math.CO"]
+  msc2020: ["05A15", "68R15"]
+
+sources:
+  - title: "Double occurrence words of pattern recurrence index two"
+    authors:
+      - "Álex Lidón Murcia"
+    id: "https://github.com/userfypp/loose-ends/blob/main/problems/dow_recurrence_index/paper.pdf"
+    type: "paper"
+    location: "https://github.com/userfypp/loose-ends/blob/main/problems/dow_recurrence_index/paper.pdf"
+    relationship: "formalizes"
+    note: >-
+      The informal account of this formalization, written alongside it. It also
+      gives a formula for index three and the structure for every index, which
+      are not formalized.
+    license: "Apache-2.0"
+    author_endorsement: "participated"
+  - title: "Pattern recurrence indices of double occurrence words"
+    authors:
+      - "Tristan Cohen-Rider"
+      - "Manda Riehl"
+      - "Kaelin Wang Hu"
+    id: "arXiv:2612.00880"
+    type: "article"
+    location: "https://arxiv.org/abs/2612.00880"
+    relationship: "background"
+    note: >-
+      States the conjecture (Conjecture 6.1) and verifies it computationally for
+      sizes 3 through 20. Section 2 gives the definitions of DOWs, size,
+      reductions and the pattern recurrence index; Section 4.1 defines leximin
+      DOWs. One of the authors has been sent the written proof and has not
+      yet replied.
+    license: "unknown"
+    author_endorsement: "other"
+
+related_formalizations: []
+
+status:
+  scope: >-
+    Everything is formalized from the definitions of Sections 2 and 4.1 of
+    arXiv:2612.00880: the decomposition into maximal chains and its uniqueness,
+    the criterion for index two, the bound of four chains, the reduction to
+    typed chain skeletons, the characterization of leximin words by the order
+    of first occurrences, and the count. The finite enumeration of the 275
+    skeletons is checked by the kernel with decide +kernel, without
+    native_decide, in about a minute. The formula for index three and the
+    results for larger indices in the accompanying paper are not formalized.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: []
+
+automation:
+  methods:
+    - method: "agent"
+      models: ["Claude (Anthropic)"]
+      framework: "Claude Code"
+      tool_setup: >-
+        AI-assisted: the proof strategy, the Lean code and the written account
+        were developed with Claude Code, with Lean and Mathlib as the checker.
+        The human author chose the problem, directed the work and reviewed the
+        statements.
+      cost:
+        wall_time: "under two days"
+        spend_usd: "subscription-based"
+        hardware: "cloud container"
+      prompting_notes: "n/a"
+  spend_usd: "subscription-based"
+  notes: >-
+    The conjecture appeared on arXiv on 1 December 2026; the proof and its
+    formalization were completed on 2 December 2026. Before the formalization,
+    the claims were tested numerically (brute force from the definitions for
+    n ≤ 7, which reproduces Table 1 of arXiv:2612.00880, and the count of
+    index-two words for n ≤ 40); the scripts are in
+    problems/dow_recurrence_index/scripts.
+
+fidelity:
+  divergences: >-
+    None known. The alphabet Z^+ is ℕ+. The size is the number of distinct
+    symbols. A reduction is defined on arbitrary words rather than only on DOWs;
+    since reductions preserve being a DOW, this changes nothing for DOWs. The
+    pattern recurrence index is the infimum of the lengths of reduction
+    sequences, which is a minimum for every DOW. A leximin DOW is a DOW that is
+    lexicographically least among its images under all permutations of ℕ+,
+    which is the paper's "lexicographically least word" of its class under
+    relabeling. The conjecture is stated with rational arithmetic, as in the
+    paper; the auxiliary theorem ncard_leximinOfIndex_two is the same identity
+    multiplied by 3 and written in ℕ.
+
+review:
+  status: "self-assessed"
+  reviewers:
+    - "none"
+  notes: >-
+    The definitions and the statement were checked against the arXiv source of
+    arXiv:2612.00880 (v1). One of the authors has been sent the written proof
+    and has not yet reviewed it. No independent mathematical review yet.
+
+alignment:
+  namespace: "DOW"
+  statements:
+    - source: "Cohen-Rider, Riehl and Wang Hu, arXiv:2612.00880, Section 2, double occurrence word"
+      lean: "DOW.IsDOW"
+      module: "palomar.dow_recurrence_index.Challenge"
+      status: "proved"
+      note: "A definition: every symbol that occurs in the word occurs exactly twice."
+    - source: "arXiv:2612.00880, Section 2, size of a DOW"
+      lean: "DOW.size"
+      module: "palomar.dow_recurrence_index.Challenge"
+      status: "proved"
+      note: "A definition: the number of distinct symbols."
+    - source: "arXiv:2612.00880, Section 2, repeat and return reductions"
+      lean: "DOW.Reduces"
+      module: "palomar.dow_recurrence_index.Challenge"
+      status: "proved"
+      note: "A definition: u a v a z or u a v aᴿ z, with a nonempty, reduces to u v z."
+    - source: "arXiv:2612.00880, Section 2, reduction sequence"
+      lean: "DOW.ReducesIn"
+      module: "palomar.dow_recurrence_index.Challenge"
+      status: "proved"
+      note: "A definition: a reduction sequence of length t from the word to the empty word."
+    - source: "arXiv:2612.00880, Section 2, pattern recurrence index"
+      lean: "DOW.patternIndex"
+      module: "palomar.dow_recurrence_index.Challenge"
+      status: "proved"
+      note: "A definition: the least length of a reduction sequence, as sInf."
+    - source: "arXiv:2612.00880, Section 4.1, leximin DOW"
+      lean: "DOW.IsLeximin"
+      module: "palomar.dow_recurrence_index.Challenge"
+      status: "proved"
+      note: "A definition: a DOW lexicographically least among its images under permutations of ℕ+."
+    - source: "arXiv:2612.00880, Conjecture 6.1, the set being counted"
+      lean: "DOW.leximinOfIndex"
+      module: "palomar.dow_recurrence_index.Challenge"
+      status: "proved"
+      note: "A definition: the leximin DOWs of size n with pattern recurrence index k."
+    - source: "arXiv:2612.00880, Conjecture 6.1"
+      lean: "DOW.Conjecture61"
+      module: "palomar.dow_recurrence_index.Challenge"
+      status: "proved"
+      note: "The statement of the conjecture, as a Prop."
+    - source: "arXiv:2612.00880, Conjecture 6.1"
+      lean: "DOW.conjecture61"
+      module: "palomar.dow_recurrence_index.Challenge"
+      status: "proved"
+      note: "The conjecture holds for every n ≥ 3."
+    - source: "arXiv:2612.00880, Conjecture 6.1, in ℕ"
+      lean: "DOW.ncard_leximinOfIndex_two"
+      module: "palomar.dow_recurrence_index.Challenge"
+      status: "proved"
+      note: "3 a(n) + 18n² + 7n = 7n³ + 30 for n ≥ 3, the conjecture multiplied by 3 and written in ℕ."
+
+acknowledgements: "Lean 4 and Mathlib. T. Cohen-Rider, M. Riehl and K. Wang Hu for the problem."
