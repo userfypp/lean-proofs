@@ -6,6 +6,7 @@ Each folder is one entry for the [Palomar registry](https://palomar-registry.org
 |---|---|
 | `rivera_kth_roots` | `RiveraKthRoots.rivera_conjecture`, `RiveraKthRoots.valuation` |
 | `erdos_0727` | `Erdos727.erdos_727_k_2`, `Erdos727.K3.erdos_727_k_3` |
+| `dow_recurrence_index` | `DOW.conjecture61`, `DOW.ncard_leximinOfIndex_two` |
 
 | File | Contents |
 |---|---|

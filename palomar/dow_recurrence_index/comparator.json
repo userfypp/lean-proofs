@@ -1,0 +1,8 @@
+{
+  "challenge_module": "palomar.dow_recurrence_index.Challenge",
+  "solution_module": "palomar.dow_recurrence_index.Solution",
+  "theorem_names": ["DOW.conjecture61", "DOW.ncard_leximinOfIndex_two"],
+  "definition_names": [],
+  "permitted_axioms": ["propext", "Quot.sound", "Classical.choice"],
+  "enable_nanoda": true
+}
