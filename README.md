@@ -12,7 +12,7 @@ Proofs, counterexamples and partial results on open problems, checked in Lean 4 
 | ✅ | [Rivera's kth-roots conjecture](problems/rivera_kth_roots) | True for every k. Also proved independently by A. Curtis | [📄](problems/rivera_kth_roots/paper.pdf)&nbsp;[🔷](problems/rivera_kth_roots/lean)&nbsp;[🧪](problems/rivera_kth_roots/scripts) |
 | ✅ | [Double occurrence words of index two](problems/dow_recurrence_index) | True: the count of index-2 words is 7n³/3 − 6n² − 7n/3 + 10. Also a formula for index 3 | [📄](problems/dow_recurrence_index/paper.pdf)&nbsp;[🔷](problems/dow_recurrence_index/lean)&nbsp;[🧪](problems/dow_recurrence_index/scripts) |
 | ❌ | [TxGraffiti Conjecture 3](problems/txgraffiti_0003) | False in every degree divisible by 3 | [🔷](problems/txgraffiti_0003/lean)&nbsp;[🧪](problems/txgraffiti_0003/scripts) |
-| 📝 | [Erdős #176](problems/erdos_0176) | Partial: N(k, ℓ) ≤ C<sub>δ</sub>k<sup>2+δ</sup> for ℓ ≤ 1 + √(k/20), so N(p, 2) = p<sup>2+o(1)</sup> for primes p (previously O(k³)) | [📄](problems/erdos_0176/paper.pdf)&nbsp;[🧪](problems/erdos_0176/scripts) |
+| 📝 | [Erdős #176](problems/erdos_0176) | Partial: N(k, c√k) = O(k²) for fixed c < 1, so p² − p + 2 ≤ N(p, 2) ≤ 2p² + 2p − 4 for odd primes p (previously O(k³)) | [📄](problems/erdos_0176/paper.pdf)&nbsp;[🧪](problems/erdos_0176/scripts) |
 | 🧩 | [Erdős #727](problems/erdos_0727) | The cases k = 2 and k = 3 | [📄](problems/erdos_0727/paper.pdf)&nbsp;[🔷](problems/erdos_0727/lean)&nbsp;[🧪](problems/erdos_0727/scripts) |
 | 🧩 | [Erdős #835](problems/erdos_0835) | k = 10 and k = 12 are impossible | [📄](problems/erdos_0835/paper.pdf)&nbsp;[🔷](problems/erdos_0835/lean) |
 
