@@ -161,6 +161,7 @@ AI honestly. Check locally with `lake comparator --config palomar/<slug>/compara
 - One logical change per commit; imperative, specific subject lines in English
   (e.g. "Erdős #835: rule out k = 12").
 - Do not commit secrets, build outputs, `.lake/`, or scratch files.
+- Do not put links to agent sessions in commit messages or pull request descriptions.
 
 ## Language and style
 
@@ -187,7 +188,7 @@ Problems assessed and set aside, with the reason. Update this when you assess a 
 | Berndt et al. sign sum S(k) > 0 (arXiv 2501.03234) | 2026-12 | Crowded: Fraser (GitHub) has S(p) ~ ½ p log p conditionally and positivity to 6·10⁶; Yu (Zenodo) has congruences. Positivity for all primes needs new input. |
 | Rotgé–Tenenbaum box uniqueness (arXiv 2602.02349) | 2026-12 | No ties found in dimensions 3–9 up to volume 4·10⁵; no plausible method. |
 | Subtraction games, Conj. 52 (arXiv 2609.05358) | 2026-12 | Sufficiency easy; necessity is of Ward type and looks hard. |
-| Erdős #176, N(k,2) ≤ k² | 2026-12 | Worked on: `problems/erdos_0176` proves N(k,ℓ) ≤ C_δ k^{2+δ} for ℓ ≤ 1+√(k/20) (previously O(k³)). O(k²) would need cut-offs of order r → ∞ with controlled constants; the exact value p²−p+2 for primes needs a structural (non-Fourier) argument. Z. Hunter is listed as working on it. |
+| Erdős #176, N(k,2) ≤ k² | 2026-12 | Worked on: `problems/erdos_0176` proves N(k,c√k) = O(k²) for fixed c < 1 by a Gram-matrix argument, so p²−p+2 ≤ N(p,2) ≤ 2p²+2p−4 (previously O(k³)). The method stops at ℓ ≈ √k; the linear threshold N(k,ck) ≤ C^k needs other tools (see `gram_carry_rank.md`, Sections 2–5). The constant (conjecturally N(k,2) ≤ k²) is open. Z. Hunter is listed as working on it. |
 | Balister–Győri–Schelp (arXiv 2607.08630) | 2026-12 | Proof claimed in arXiv 2611.32557 (24 Nov 2026). |
 | Gaiser S₃(k;2) (arXiv 2608.08789) | 2026-12 | Formula refuted for k = 3..11 (Zenodo 22012336); corrected formula claimed (Zenodo 24050500). Crowded. |
 | Jordan totient collisions J_k(n) = J_k(n+1), k ≥ 3 (Zenodo 21808191) | 2026-12 | A size argument forces n odd and n ≈ k·2^k within relative width (2/3)^k, but an exact arithmetic step is missing. Not pursued. |
