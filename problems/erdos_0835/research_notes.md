@@ -202,3 +202,72 @@ Hence t² ≡ t (mod 4), so t ≡ 0, 1 (mod 4). ∎
 
 Corollary 10.4 gives another proof of the second half of Corollary 10.2. An involution in D_{k+1} fixes one point of the (k+1)-cycle and, by the first half, exactly one point of F. So it has 2 fixed points, which Corollary 10.4 excludes for k ≡ 2, 4 (mod 8). For k = 16 neither corollary applies: reverse STS(19) and the dihedral cyclic LSTS(19) exist (`scripts/dihedral_parity.py` finds both). An SQS(20) with a fixed-point-free involution also exists: the doubling construction of SQS(20) from SQS(10) has one. So these parity arguments do not reach k = 16.
 
+
+## 11. Symmetries at k = 18
+
+For k = 18 (P = 19) Theorem 6.1 leaves the following prime-order types (`scripts/k18_symmetry.py`):
+
+| q | points | colors |
+|:-:|---|---|
+| 2 | 17 transpositions, 2 fixed | 9 transpositions, 1 fixed |
+| 2 | 18 transpositions | a transpositions, 19 − 2a fixed, 0 ≤ a ≤ 9 |
+| 3 | 11 three-cycles, 3 fixed | 6 three-cycles, 1 fixed |
+| 3 | 12 three-cycles | a three-cycles, 19 − 3a fixed, 4 ≤ a ≤ 6 |
+| 5 | 6 five-cycles, 6 fixed | 3 five-cycles, 4 fixed |
+| 5 | 7 five-cycles, 1 fixed | a five-cycles, 19 − 5a fixed, 1 ≤ a ≤ 3 |
+| 7 | 5 seven-cycles, 1 fixed | a seven-cycles, 19 − 7a fixed, a = 1, 2 |
+| 11 | 3 eleven-cycles, 3 fixed | 1 eleven-cycle, 8 fixed |
+| 17 | 2 seventeen-cycles, 2 fixed | 1 seventeen-cycle, 2 fixed |
+| 19 | 1 nineteen-cycle, 17 fixed | 1 nineteen-cycle |
+
+Corollary 10.4 removes the first row, because k = 18 ≡ 2 (mod 8). Two differences from k = 16 matter. Proposition 2 allows color-fixing involutions (2 divides 18 and 18/2 + 1), so φ need not be injective and G need not embed in Sym(19). And elements of order 11 and 17 pass all conditions, whereas at k = 16 condition (3) excluded 11 and 13.
+
+**Proposition 11.1 (k = 18).** Let G be the symmetry group of a coloring with P(18).
+1. Every involution of G is fixed-point-free, and every nonidentity element fixes at most 17 points. If |G| is even, every G-orbit on [36] has even size.
+2. If 19 divides |G|, then G is cyclic of order 19 or the Frobenius group ℤ_19 ⋊ ℤ_3 of order 57. In the second case, an element of order 3 fixes one point of the 19-cycle and two further points, and has five 3-cycles outside the 19-cycle.
+
+*Proof.* (1) After Corollary 10.4 the involution types in the table have no fixed point. A nonidentity element has a power of prime order, which fixes every point the element fixes, and the table allows at most 17 fixed points. An involution preserves each G-orbit and has no fixed point in it, so the orbit has even size.
+
+(2) Let g ∈ G have order 19 and P = ⟨g⟩. Then g is a 19-cycle on a set O and fixes the 17 points of F = [36]∖O. By (1), an element fixing O pointwise is the identity.
+
+*The normalizer.* An element h of N_G(P) maps O = supp(g) onto supp(hgh⁻¹) = O and normalizes the regular cyclic group that g induces on O. Identify O with ℤ/19 so that g acts as x ↦ x + 1; then h acts on O as x ↦ ax + b. Restriction to O is injective, so N_G(P) is a subgroup of AGL(1, 19) containing the translations: N_G(P) = P ⋊ ⟨u⟩, where u acts on O as x ↦ ax with a of order d | 18, and u has order d. In particular C_G(P) = P.
+- If d is even, u^{d/2} acts on O as x ↦ −x, an involution with a fixed point, against (1).
+- If 9 divides d, then v = u^{d/9} has order 9, and v³ has order 3 and fixes 0. The only type of order 3 with fixed points has 11 three-cycles and 3 fixed points; 6 of the three-cycles lie in O, so v³ has five 3-cycles in F. But the 3-cycles of v³ in F come from 9-cycles of v, three from each, and 3 does not divide 5.
+
+So d ∈ {1, 3}. For d = 3 the type of u is the one stated.
+
+*P is normal.* Let Ω be the G-orbit containing O.
+- (a) Ω = O. Every conjugate of g is a 19-cycle with support in Ω, hence on O, so it fixes F pointwise. The normal closure M of P therefore fixes F pointwise and acts faithfully and transitively on O. By Burnside's theorem on groups of prime degree, either M has a normal Sylow 19-subgroup, or M is doubly transitive.
+  - In the first case that subgroup is P. It is characteristic in M ⊴ G, so P ⊴ G.
+  - In the second case |M| is divisible by 19·18, so M contains an involution fixing the 17 points of F, against (1).
+- (b) Ω ≠ O. Then |Ω| = 19 + j with 1 ≤ j ≤ 17, and G acts faithfully on Ω.
+  - *Primitivity.* G is primitive on Ω, by the argument in the proof of Corollary 6.3. A block system with blocks of size b, 1 < b < |Ω|, would have g either moving 19 blocks or fixing each block. In the first case |Ω| ≥ 38. In the second case the block through a point of O contains O, so b ≥ 19 and again |Ω| ≥ 38.
+  - *Jordan's theorems.* As in Corollary 6.3 (Wielandt, Chapter 13), G is (j+1)-transitive on Ω, and contains the alternating group on Ω if j ≥ 3.
+  - *j ≥ 3.* An element of G inducing a 3-cycle on Ω fixes at least 19 points, against (1).
+  - *j = 2.* G is 3-transitive, so |G| is even, but |Ω| = 21 is odd, against (1).
+  - *j = 1.* Let ω be the point of Ω∖O. Then G_ω contains P, is transitive on O by double transitivity, and acts faithfully on O.
+    - If G_ω is doubly transitive on O, it contains an involution, which fixes ω, against (1).
+    - Otherwise P ⊴ G_ω, so G_ω ≤ N_G(P), |G_ω| ∈ {19, 57} and |G| = 20·|G_ω| ∈ {380, 1140}.
+    - By Burnside's theorem on doubly transitive groups (Dixon–Mortimer, Theorem 4.1B), a minimal normal subgroup N of G is either regular and elementary abelian, which is impossible since 20 is not a prime power, or nonabelian simple. In the latter case N is transitive, so 20 divides |N|, and |N| ∈ {20, 60, 380, 1140}.
+    - Groups of order 20, 380 and 1140 are not simple. Order 20: the Sylow 5-subgroup is normal. Order 380: twenty Sylow 19-subgroups and seventy-six Sylow 5-subgroups would give 360 + 304 > 380 elements. Order 1140: n_19 = 20, and n_5 ∈ {6, 76}. For n_5 = 6, G maps into S_6, and 19 does not divide 720. For n_5 = 76 the normalizers of the Sylow 5-subgroups are cyclic of order 15, giving 608 elements of order 15, and 360 + 304 + 608 > 1140.
+    - So N ≅ A_5. Since |Aut(A_5)| = 120 is prime to 19, P centralizes N, so N ≤ C_G(P) = P, which is impossible.
+
+Hence Ω = O and P ⊴ G, so G = N_G(P). ∎
+
+`scripts/k18_symmetry.py` recomputes the table and the possible multiplier orders d. The computation gives d ∈ {1, 2} at k = 16, matching Corollary 6.3, and d ∈ {1, 3} at k = 18. Without Corollary 10.4, d = 2 reappears at k = 18. The script also checks the Sylow counts.
+
+**The Frobenius case.** Suppose G ⊇ ℤ_19 ⋊ ⟨u⟩ with u of order 3. Write F as five 3-cycles of u and its two fixed points. Derive at the G-invariant 14-set D made of four of the 3-cycles and the two fixed points. Since u fixes one color, the derived large set gives an SQS(22) S_0 on ℤ/19 ∪ C, where C = {∞_0, ∞_1, ∞_2} is the fifth 3-cycle. S_0 meets every ℤ/19-orbit of 4-sets exactly once and is invariant under x ↦ 7x, ∞_0 → ∞_1 → ∞_2 → ∞_0. This is the analogue of Theorem 7.3; one level down, the corresponding LSTS(21) exists (Section 9).
+
+As an exact cover it has 1925 items (1540 triples and 385 orbits) and 2365 options (u-orbits of 4-sets). Knuth's estimator, on three runs of 20,000 probes, gives 2.08, 2.01 and 2.19·10¹⁸ nodes for the first step (the u-orbits of the blocks through ∞_0) and 3.4·10²¹ nodes for the whole problem. For P = 17 the first step had 5·10⁶ nodes. So the split of Theorem 7.3 does not decide this case.
+
+**Fixed-point-free involutions: a parity identity that gives nothing.** Let σ be a fixed-point-free involution of an SQS(2n), and let I be the number of σ-invariant blocks. Choose one point from each transposition, forming a set N, and count the triples meeting N in an odd number of points. There are n·C(n,2) + C(n,3) of them, and each lies in exactly one block.
+- A block meeting N in j points contains 0, 3, 2, 1, 4 such triples for j = 0, …, 4. Since σ maps N onto its complement, σB meets N in 4 − j points. So the pairs {B, σB} of non-invariant blocks contribute 4 each.
+- The invariant blocks are unions of two transpositions and contribute 2 each.
+
+Hence 2I ≡ n·C(n,2) + C(n,3) (mod 4); the script checks this on SQS(10), SQS(14) and SQS(16). At k = 18, derive at a σ-invariant 14-set: n = 11, so every σ-invariant member of the derived LSQS(22) has an odd number of invariant blocks. The 55 σ-invariant 4-sets lie in the f members of σ-fixed colors, and f = 19 − 2a is odd. So the identity is consistent and excludes nothing.
+
+**What remains at k = 18.** The following are open:
+- the Frobenius group of order 57;
+- elements of order 11 and 17;
+- color-fixing involutions;
+- colorings whose symmetry group has order prime to 19, in particular asymmetric ones.
