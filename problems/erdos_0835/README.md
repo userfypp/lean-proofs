@@ -30,6 +30,8 @@ The same two cases were found independently, a day earlier, in [formal-conjectur
 
 Part II of the notes (5 December 2026) classifies the possible symmetries of a hypothetical coloring when colors may also be permuted. For k = 16 the symmetry group embeds in Sym(17), its elements have orders in {1, 2, 3, 4, 5, 6, 7, 8, 10, 14, 15, 16, 17}, and if 17 divides its order it is $\mathbb Z_{17}$ or $D_{17}$; elements of order 11, 13 and 19–31 are impossible. It also records that a coloring for any k ≥ 4 contains a large set of Steiner quadruple systems of order k+4, of which no example of any order is known, that the cyclic case at k = 16 reduces to a cyclic large set of SQS(20) (the analogous cyclic large set of STS(19) exists), the link with the chromatic number of squares of Kneser graphs, and several approaches that give nothing.
 
+Section 10 of the notes proves, by a parity count mod 4, that for k ≡ 2, 4 (mod 8) with k+1 prime (k = 18, 28, 36, 42, 52, …) no coloring has a dihedral group $D_{k+1}$ of color-permuting symmetries. For every k, an involution inverting a symmetry of order k+1 fixes exactly one point outside its (k+1)-cycle. For k = 16, Section 7 reports an exhaustive exact-cover search for a $D_{17}$-invariant cyclic large set of SQS(20), which a $D_{17}$-symmetric coloring would need. The search is still running; until it finishes, the exclusion of $D_{17}$ at k = 16 is not established. None of these results rules out a new value of k, because a coloring need not have any symmetry.
+
 ## Scripts
 
 | Script | Checks | Result |
@@ -39,6 +41,9 @@ Part II of the notes (5 December 2026) classifies the possible symmetries of a h
 | [`cyclic_large_set.py`](scripts/cyclic_large_set.py) | Verifies a cyclic large set of STS(19) under $\mathbb Z_{17}$; emits the cyclic LSQS(20) exact-cover instance | Verified; LSQS(20) instance unsolved |
 | [`dlx.c`](scripts/dlx.c) | Exact-cover solver (dancing links) used for the search above | Finds the STS(19) base in seconds; too weak for order 20 |
 | [`johnson_recursion.py`](scripts/johnson_recursion.py) | Recursive Johnson bound for $A(2k,4,k)$ with exact small seeds | Excludes only $k=10,12$ up to $k=70$ |
+| [`xc.c`](scripts/xc.c) | Exact cover with secondary items (dancing links), counting or listing all solutions | Reproduces n-queens, perfect-matching and STS(7)/STS(9) counts |
+| [`d17_lsqs20.py`](scripts/d17_lsqs20.py) | Exhaustive search for a $D_{17}$-invariant cyclic LSQS(20) (2071 classes); controls on LSTS(19); small orders 10, 14, 16 | Controls pass; small orders: none; order 20: run in progress |
+| [`dihedral_parity.py`](scripts/dihedral_parity.py) | Proposition 10.1 against exhaustive search for primes $5\le P\le19$, term-by-term check of the parity count, negative control | Passed |
 
 ## Prior and independent work
 
