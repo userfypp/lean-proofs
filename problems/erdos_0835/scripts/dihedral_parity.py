@@ -20,6 +20,9 @@ This script
   4. checks that Theorem 6.1 admits only involutions with 0 or 2 fixed points for every
      candidate k <= 60 (so by Corollary 10.4 all involutory symmetries are fixed-point-free
      when k = 2, 4 mod 8), and lists the even k <= 300 with k+1 prime and k = 2, 4 (mod 8).
+  5. no analogue for multipliers of order 3: for P = 7, 13, 19 it finds a cyclic STS(P+2) on
+     Z_P + {a, b} (each Z_P-orbit met once) invariant under x -> w x with w of order 3 mod P,
+     fixing a and b.
 As a negative control it checks that the deliberately wrong condition n(n-1) = 0 (mod 4)
 disagrees with the exhaustive search.
 
@@ -84,6 +87,27 @@ def check_count(P, blocks):
     return True
 
 
+def multiplier3(P):
+    """Is there a cyclic LSTS(P+2) on Z_P + {P, P+1} invariant under x -> w x (w^3 = 1)?"""
+    w = next(x for x in range(2, P) if pow(x, 3, P) == 1)
+    mu = lambda x: w * x % P if x < P else x
+    orb = lambda b: min(tuple(sorted((x + s) % P if x < P else x for x in b)) for s in range(P))
+    opts, seen = [], set()
+    for b in combinations(range(P + 2), 3):
+        if b in seen:
+            continue
+        o = [b]
+        while tuple(sorted(mu(x) for x in o[-1])) != b:
+            o.append(tuple(sorted(mu(x) for x in o[-1])))
+        seen.update(o)
+        ks = [k for x in o for k in (*combinations(x, 2), orb(x))]
+        if len(set(ks)) == len(ks):
+            opts.append(ks)
+    items = sorted({k for ks in opts for k in ks}, key=str)
+    assert set(items) == set(combinations(range(P + 2), 2)) | {orb(b) for b in combinations(range(P + 2), 3)}
+    return xc(items, [], opts, maxsol=1)[1] > 0
+
+
 def reverse_sts(v, maxsol=0):
     """STS(v) on 0..v-1 invariant under s = (0 1)(2 3)...(v-3 v-2), fixing v-1."""
     fixed = v - 1
@@ -145,4 +169,7 @@ if __name__ == '__main__':
     print('Theorem 6.1 admits involutions with 0 or 2 fixed points only, for 16 <= k <= 60')
     ks = [k for k in range(4, 301, 2) if is_prime(k + 1) and k % 8 in (2, 4)]
     print('k <= 300 with k+1 prime and k = 2, 4 (mod 8) (Corollaries 10.2 and 10.4 apply):', ks)
+    for P in (7, 13, 19):
+        assert multiplier3(P)
+    print('multiplier of order 3: invariant cyclic LSTS(P+2) exists for P = 7, 13, 19')
     print('all checks passed')

@@ -43,7 +43,8 @@ Section 10 of the notes uses a parity count mod 4, as for reverse Steiner triple
 | [`johnson_recursion.py`](scripts/johnson_recursion.py) | Recursive Johnson bound for $A(2k,4,k)$ with exact small seeds | Excludes only $k=10,12$ up to $k=70$ |
 | [`xc.c`](scripts/xc.c) | Exact cover with secondary items (dancing links), counting or listing all solutions | Reproduces n-queens, perfect-matching and STS(7)/STS(9) counts |
 | [`d17_lsqs20.py`](scripts/d17_lsqs20.py) | Exhaustive search for a $D_{17}$-invariant cyclic LSQS(20) (2071 classes); controls on LSTS(19); small orders 10, 14, 16 | Controls pass; small orders: none; order 20: run in progress |
-| [`dihedral_parity.py`](scripts/dihedral_parity.py) | Proposition 10.1 against exhaustive search for primes $5\le P\le19$, term-by-term check of the parity count, negative control | Passed |
+| [`dihedral_parity.py`](scripts/dihedral_parity.py) | Proposition 10.1 against exhaustive search for primes $5\le P\le19$, term-by-term check of the parity count, reverse STS, multipliers of order 3, negative control | Passed |
+| [`local_lattice.py`](scripts/local_lattice.py) | Linear certificates over $\mathbb Z/p^a$ for the exact covers above: reproduces Proposition 10.1 mod 2; none for the $D_{17}$-invariant LSQS(20) | Passed |
 
 ## Prior and independent work
 
