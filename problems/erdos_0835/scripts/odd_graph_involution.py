@@ -21,8 +21,17 @@ This script checks
      proposition predicts;
   5. negative control: the formula with the sign of the second term reversed fails on the Fano
      plane and on the recursion.
+Proposition 12.3 (any S(k-1, k, 2k), k even, any perfect matching M of the points):
+        T - (-1)^(k/2) I = (2^k - (-1)^(k/2) C(k, k/2)) / (k+1),
+T = blocks meeting every pair of M once, I = blocks that are unions of pairs of M. Checked
+  6. symbolically: D q = 0, and Phi = [L^k]_k/(k+1) + u q^(k/2) solves D Phi = [L^k]_{k-1} for
+     even k <= 40, with coefficients equal to the recursion started from an arbitrary value I;
+  7. on S(3,4,8) (all 105 perfect matchings) and S(5,6,12) (extended ternary Golay code, all
+     10395 perfect matchings); the identity with the sign of I reversed fails on both;
+  8. Corollary 12.4: the lower bound (k+1) C(k,k/2) / (2^k + C(k,k/2)) on the number of fixed
+     colors of a fixed-point-free involutory symmetry, for k = 2 (mod 4); it is 3 at k = 18.
 
-Run: python3 odd_graph_involution.py   (about 20 seconds; needs sympy)
+Run: python3 odd_graph_involution.py   (about 30 seconds; needs sympy)
 Expected: 'all checks passed'.
 """
 from itertools import combinations, product
@@ -118,6 +127,69 @@ def s4511():
     return supp
 
 
+def s5612():
+    """Supports of the weight-6 words of the extended [12, 6, 6] ternary Golay code."""
+    g = [-1, 0, 1, -1, 1, 1]
+    rows = [[0] * i + g + [0] * (5 - i) for i in range(6)]
+    supp = set()
+    for coef in product(range(3), repeat=6):
+        w = [sum(x * row[j] for x, row in zip(coef, rows)) % 3 for j in range(11)]
+        w.append(-sum(w) % 3)
+        s = tuple(j for j in range(12) if w[j])
+        if len(s) == 6:
+            supp.add(s)
+    cnt = {}
+    for B in supp:
+        for T in combinations(B, 5):
+            cnt[T] = cnt.get(T, 0) + 1
+    assert len(supp) == 132 and len(cnt) == 792 and set(cnt.values()) == {1}   # an S(5,6,12)
+    return supp
+
+
+def s348():
+    lines = [(0, 1, 2), (0, 3, 4), (0, 5, 6), (1, 3, 5), (1, 4, 6), (2, 3, 6), (2, 4, 5)]
+    blocks = {tuple(sorted(l + (7,))) for l in lines} | {tuple(x for x in range(7) if x not in l) for l in lines}
+    cnt = {}
+    for B in blocks:
+        for T in combinations(B, 3):
+            cnt[T] = cnt.get(T, 0) + 1
+    assert len(blocks) == 14 and len(cnt) == 56 and set(cnt.values()) == {1}    # an S(3,4,8)
+    return blocks
+
+
+def matching_values(blocks, v, sign=1):
+    k = v // 2
+    vals = set()
+    for M in matchings(list(range(v))):
+        T = sum(1 for B in blocks if all(len(set(P) & set(B)) == 1 for P in M))
+        I = sum(1 for B in blocks if all(len(set(P) & set(B)) in (0, 2) for P in M))
+        vals.add(T - sign * (-1)**(k // 2) * I)
+    return vals
+
+
+def identity_rhs(k):
+    return Fraction(2**k - (-1)**(k // 2) * comb(k, k // 2), k + 1)
+
+
+def check_matching_polynomials(k):
+    L = sp.expand((a + 2 * b + c)**k)
+    q = b**2 - a * c
+    u = sp.Symbol('u')
+    Phi = sp.expand(weight_part(L, k) / (k + 1) + u * q**(k // 2))
+    assert D(q) == 0 and sp.expand(D(Phi) - weight_part(L, k - 1)) == 0
+    for I in (0, 7):                     # recursion from an arbitrary number I of pair unions
+        x = {0: Fraction(I)}
+        for s in range(1, k, 2):
+            d = (k - 1 - s) // 2
+            x[s + 1] = (comb(k, d) * comb(k - d, s) * 2**s - x[s - 1] * (k - s + 1)) / (s + 1)
+        uu = (sp.Rational(I) - sp.Rational(comb(k, k // 2), k + 1)) * (-1)**(k // 2)
+        P = sp.Poly(Phi.subs(u, uu), a, b, c)
+        for s_, val in x.items():
+            d = (k - s_) // 2
+            assert P.coeff_monomial(a**d * b**s_ * c**d) == sp.Rational(val.numerator, val.denominator)
+        assert x[k] - (-1)**(k // 2) * I == identity_rhs(k)
+
+
 def matchings(pts):
     if not pts:
         yield []
@@ -149,4 +221,16 @@ if __name__ == '__main__':
     print('S(4,5,11): no point and pairing with all oo + two pairs blocks (m = 5)')
     assert r_formula(3, sign=-1) != fano() and any(r_formula(m, -1) != recursion(m)[1][m] for m in (3, 5, 7))
     print('negative control: the formula with the wrong sign is contradicted')
+    for k in range(2, 41, 2):
+        check_matching_polynomials(k)
+    print('Proposition 12.3: polynomials and recursion checked for even k <= 40')
+    for blocks, v in ((s348(), 8), (s5612(), 12)):
+        vals = matching_values(blocks, v)
+        assert vals == {identity_rhs(v // 2)}
+        assert len(matching_values(blocks, v, sign=-1)) > 1                 # negative control
+        print(f'S({v//2-1},{v//2},{v}): T - (-1)^(k/2) I = {vals.pop()} for every perfect matching')
+    bounds = {k: Fraction((k + 1) * comb(k, k // 2), 2**k + comb(k, k // 2)) for k in (18, 22, 30, 42, 46, 58)}
+    fmin = {k: -(-x.numerator // x.denominator) for k, x in bounds.items()}
+    assert fmin[18] == 3
+    print('Corollary 12.4: fixed colors of a fixed-point-free involution at least', fmin)
     print('all checks passed')

@@ -210,7 +210,7 @@ For k = 18 (P = 19) Theorem 6.1 leaves the following prime-order types (`scripts
 | q | points | colors |
 |:-:|---|---|
 | 2 | 17 transpositions, 2 fixed | 9 transpositions, 1 fixed |
-| 2 | 18 transpositions | a transpositions, 19 − 2a fixed, 0 ≤ a ≤ 9 |
+| 2 | 18 transpositions | a transpositions, 19 − 2a fixed, 0 ≤ a ≤ 9 (a ≤ 8 by Corollary 12.4) |
 | 3 | 11 three-cycles, 3 fixed | 6 three-cycles, 1 fixed |
 | 3 | 12 three-cycles | a three-cycles, 19 − 3a fixed, 4 ≤ a ≤ 6 |
 | 5 | 6 five-cycles, 6 fixed | 3 five-cycles, 4 fixed |
@@ -309,6 +309,20 @@ For D_{k+1}: by the first part of Corollary 10.2, an involution inverting the el
 For k ≤ 60, Theorem 6.1 admits only involutions with 0 or 2 fixed points (`scripts/dihedral_parity.py`). ∎
 
 Together with Corollaries 10.2 and 10.4, a dihedral group D_{k+1} of symmetries is possible only for k ≡ 0 (mod 8). Among the candidates up to 200 these are k = 16, 40, 72, 88, 96, 112, 136, 192. For k = 18 the corollary is a second proof of Corollary 10.4. It does not need k+1 to be prime. For k = 16 nothing follows, since m = 15 ≡ 3 (mod 4).
+
+**Proposition 12.3.** Let k be even, let S be an S(k−1, k, 2k), and let M be any perfect matching of its 2k points. Let T be the number of blocks that meet every pair of M in one point, and I the number of blocks that are unions of pairs of M. Then
+
+$$T-(-1)^{k/2}\,I=\frac{2^k-(-1)^{k/2}\binom{k}{k/2}}{k+1}.$$
+
+*Proof.* Use the polynomials of Proposition 12.1 with the k pairs of M and no extra point. The polynomial Φ of S has weight k and satisfies DΦ = [L^k]_{k−1}. As in Proposition 12.1, it is determined by this equation and its coefficient I at s = 0. Since D[L^k]_k = (k+1)[L^k]_{k−1} and Dq = 0, we get Φ = [L^k]_k/(k+1) + u·q^{k/2} for some u. The coefficient at s = 0 gives I = C(k, k/2)/(k+1) + (−1)^{k/2}u. The coefficient of b^k gives T = 2^k/(k+1) + u. Eliminating u gives the identity. ∎
+
+For S(3,4,8) the identity reads T − I = 2, and for S(5,6,12) it reads T + I = 12, for every perfect matching. The script checks both on all perfect matchings.
+
+**Corollary 12.4.** Let k ≡ 2 (mod 4), and let σ be a fixed-point-free involutory symmetry of a coloring with P(k). Then σ fixes at least (k+1)·C(k, k/2)/(2^k + C(k, k/2)) colors.
+
+*Proof.* Apply Proposition 12.3 to each color class, with M the transpositions of σ. A union of pairs of M is a σ-invariant k-set, so its color is fixed by the color permutation. Hence I = 0 for every class whose color is moved, and the C(k, k/2) unions of pairs are shared among the f fixed colors. Since k/2 is odd, a fixed color class has T = (2^k + C(k,k/2))/(k+1) − I ≥ 0. So each fixed color holds at most (2^k + C(k,k/2))/(k+1) unions of pairs, and f·(2^k + C(k,k/2))/(k+1) ≥ C(k, k/2). ∎
+
+The bound is 2.97 for k = 18, so f ≥ 3. This removes the type with 9 color transpositions and one fixed color from the table of Section 11 (a ≤ 8 there). It removes f ∈ {1, 3} for k = 22, 30, 42, 46, and f ∈ {1, 3, 5} for k = 58. The bound grows like √(2k/π). For k ≡ 0 (mod 4) the identity gives T = (2^k − C(k,k/2))/(k+1) + I, and no restriction follows. The exact linear program of the next paragraph, with all color classes coupled, gives exactly this bound for fixed-point-free involutions at k = 16 and 18 (feasible for every f at k = 16; at k = 18, infeasible only for f = 1). For odd prime orders at k = 16 and 18, the coupled program is feasible for every surviving type.
 
 *How it was found, and what does not extend.* We listed the possible block counts of an invariant S(t−1, t, v) by orbit type (for an involution: the numbers of fixed points, contained pairs and pairs met once, with a fixed choice of one point per pair) and solved the resulting linear program in exact rational arithmetic. A first run in floating point reported spurious infeasibilities; every claim here was rechecked exactly. For involutions of S(k−1, k, 2k), the program is infeasible with exactly 2 fixed points for k ≡ 2 (mod 4), 10 ≤ k ≤ 22. The obstruction first appears at the level S(k−2, k−1, 2k−1), and Proposition 12.1 explains it. For elements of odd prime order q, with types given by the multiset of intersection sizes with the q-cycles, the exact linear program is feasible for every type left at k = 16 and k = 18. For three types the system has a unique solution, and it is a nonnegative integer vector: q = 3 at k = 16, and q = 3 (11 three-cycles) and q = 17 at k = 18. For q = 3, 11 and 17 at k = 18 the program is also feasible after deriving at one or two fixed points. So this counting gives nothing for odd orders, in particular nothing for the elements of order 3, 11 and 17 at k = 18.
 
