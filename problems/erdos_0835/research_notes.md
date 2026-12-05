@@ -147,3 +147,38 @@ Section 1 shows that, for even k, P(k) holds if and only if the square of the od
 - **Latin-square signs.** Around each k-set A the colors of A∖{s}∪{y} form a Latin square L_A of order k, and L_{A^c} is the transpose of L_A. Every global product of row, column or symbol signs that we tried pairs A with A^c and cancels. A universal sign for one-factorizations is false (also observed in [issue 236 of 1337isnot1337/solved-conjectures](https://github.com/1337isnot1337/solved-conjectures/issues/236)).
 - **First-moment heuristics.** The expected number of S(k−1,k,2k) in an independent model is e^{−Θ(N)}, but the same estimate is tiny at k = 4 and k = 6, where S(3,4,8) and S(5,6,12) exist. It is not evidence.
 - **Exact cover without a SAT solver.** See Section 7.
+- **First moments of translations.** In a cyclic large set, write each block as a fixed orbit representative plus an unknown translation t_ρ ∈ ℤ/17. Each orbit of 3-sets is covered by all 17 translates, which gives a linear equation over 𝔽_17. The system has full rank for cyclic LSQS(20) (67 equations, 285 unknowns), for cyclic LSTS(19), and for the ℤ/7 analogues, so it gives no condition. Higher power sums give nonlinear equations that we did not pursue.
+- **Intersection numbers.** For a block B of an S(k−1, k, 2k), the numbers of blocks meeting B in i points are determined by Mendelsohn's equations. They are nonnegative integers for every even k ≤ 78 with k+1 prime; we cross-checked them against S(3,4,8) and S(5,6,12).
+- **Integer relaxation of the cyclic case.** After unit propagation, the all-ones vector lies in the integer lattice spanned by the options for cyclic LSQS(10), LSQS(14) and LSQS(16) without reflection, so no modular certificate of Section 10's kind exists there. The same holds for the dihedral systems with P ≡ ±1 (mod 8).
+- **Plain SAT on the 2071 dihedral cases.** A random sample of 32 cases, at 180 seconds each with CaDiCaL 1.7.3, returned UNKNOWN in every case. The exact-cover split of Theorem 7.3 decides each case in about a minute.
+
+## 10. Dihedral symmetries for general k: a parity obstruction
+
+**Proposition 10.1.** Let P ≥ 5 be prime and let S be an STS(P+2) on W = ℤ/P ∪ {a, b} that meets every ℤ/P-orbit of 3-subsets of W exactly once (translations fix a and b). Suppose S is invariant under an involution s that acts on ℤ/P as x ↦ −x.
+(i) s does not fix both a and b.
+(ii) If s swaps a and b, then n(n−3) ≡ 0 (mod 4) for n = (P−1)/2, that is, P ≡ ±1 (mod 8).
+
+*Proof.* The map s conjugates translation by t into translation by −t, so it permutes the orbits. If an orbit O is s-invariant, the unique block of S in O is mapped to a block of S in O, hence it is fixed by s. A translate B + t of an s-invariant set B is s-invariant only for t = 0, because −B − t = B + t forces B = B + 2t.
+
+(i) For u ≠ v in ℤ/P, the set {a, u, v} and its image {a, −u, −v} = {a, u, v} − (u+v) lie in the same orbit. So every block of the form {a, u, v} satisfies {u, v} = {−u, −v}, that is v = −u. The block through {a, b} is {a, b, z}, and it is s-invariant for the same reason, so z = 0. Hence the blocks through a are {a, b, 0} and {a, x, −x} for x ≠ 0, and likewise for b. Then the pair {x, −x} lies in two blocks, a contradiction.
+
+(ii) As in (i), the block through {a, b} is {a, b, 0}. For x ≠ 0, the triangle {0, x, −x} is s-invariant, so its orbit is s-invariant. The chosen block in that orbit is then s-invariant, so it is {0, x, −x} itself. These n blocks contain every pair {0, u} with u ≠ 0, so no other block contains 0.
+
+Let N = {−1, …, −n} ⊂ ℤ/P∖{0}, and call a pair {x, y} of nonzero residues *mixed* if exactly one of x, y lies in N. There are n² mixed pairs, and each lies in exactly one block.
+- **Blocks {0, x, −x}.** Each contains exactly one pair of nonzero residues, {x, −x}, and that pair is mixed. Contribution: n.
+- **Blocks through a or b.** The pairs {x, y} with {a, x, y} ∈ S form a perfect matching M of the nonzero residues. The blocks through b give −M, and negation preserves mixedness. The parity of the number of mixed pairs of M equals the parity of the number of matched points that lie in N. M covers every nonzero residue once, so that number is |N| = n. Contribution: 2·#mixed(M) ≡ 2n (mod 4).
+- **All other blocks.** They are triangles T in ℤ/P∖{0}. Since s has no fixed nonzero residue, they come in pairs T ≠ sT with equal numbers of mixed pairs. A triangle has |T ∩ N|·(3 − |T ∩ N|) ∈ {0, 2} mixed pairs. Contribution: ≡ 0 (mod 4).
+
+Hence n² ≡ 3n (mod 4). ∎
+
+Such systems exist for P = 7, 17 and 23; for P = 17 this is the base system behind Remark 7.2 at r = 3. The script `scripts/dihedral_parity.py` decides existence exhaustively for every prime P ≤ 19, in both cases, and finds agreement with the proposition. On the solutions it finds, it checks the count term by term. As a further cross-check, after unit propagation the all-ones vector lies outside the integer column lattice of the exact-cover incidence matrix exactly when P ≡ ±3 (mod 8), for the dihedral LSTS(P+2) with P = 7, 11, 13, 17, 19 and the dihedral LSQS(P+3) with P = 11, 13. This computation was done with FLINT's Hermite normal form and is not in the repository. So the obstruction is a modular one of the kind the proof uses.
+
+**Corollary 10.2.** Let k ≥ 4 be even with k+1 = P prime, and suppose a coloring with P(k) has color-permuting symmetries g of order P and σ with σgσ = g⁻¹ (for example, its symmetry group contains D_P). Then σ fixes exactly one point outside the P-cycle of g, and k ≡ 0 or 6 (mod 8).
+
+*Proof.* Since 2P > 2k, g is one P-cycle O plus a fixed set F of k − 1 points. Its color permutation is not the identity, by Proposition 2: a segment of O together with fixed points gives a k-set A with |A ∩ gA| = k − 1. So it is a P-cycle; relabel the colors so that g acts as j ↦ j + 1. As in Remark 7.2, σ acts on O as x ↦ −x and on the colors as j ↦ −j after relabeling, and it preserves F.
+
+For a σ-invariant set D ⊂ F with |D| = k − 3 and F∖D = {a, b}, derive the coloring at D. The color classes give STS(P+2)s S_j on O ∪ {a, b} with S_{j+1} = g(S_j), so S_0 meets every orbit of 3-sets once, and σ(S_0) = S_0.
+- If σ fixes two points of F, take them as {a, b}. Proposition 10.1(i) gives a contradiction. So σ fixes at most one point of F.
+- Since |F| = k − 1 is odd, σ fixes exactly one point of F, and F contains at least one transposition (a b) of σ. Taking that pair as {a, b}, Proposition 10.1(ii) gives P ≡ ±1 (mod 8), that is k ≡ 0 or 6 (mod 8). ∎
+
+So for the candidates k ≡ 2, 4 (mod 8) (k = 18, 28, 36, 42, 52, 58, 60, 66, 82, 100, …), no coloring has a dihedral group D_{k+1} of symmetries. For k = 16 the proposition gives nothing, because the dihedral LSTS(19) exists. Excluding D_17 there needs the quadruple level, which is Theorem 7.3, for now only by computer. For k = 16, Corollary 10.2 also re-derives the involution type (one fixed point in O, one in F) that Corollary 6.2 obtained by counting.
