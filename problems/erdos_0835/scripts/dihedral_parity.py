@@ -13,18 +13,24 @@ This script
   2. on the solutions found (P = 7, 17), checks the count of the proof term by term:
      n^2 = n + 2 #mixed(M) + (mixed pairs in triangles), with #mixed(M) = n (mod 2) and
      the triangle part = 0 (mod 4);
-  3. lists the even k <= 300 with k+1 prime and k = 2, 4 (mod 8), for which Corollary 10.2
-     excludes a dihedral group D_{k+1} of symmetries.
+  3. Proposition 10.3 (reverse STS): decides by exhaustive exact cover for v = 7, 9, 13, 15
+     whether an STS(v) invariant under a fixed involution with exactly one fixed point
+     exists (expected: only v = 9), finds one for v = 19, and checks the parity count
+     t^2 = t + (mixed pairs in triangles), triangle part = 0 (mod 4), on them;
+  4. checks that Theorem 6.1 admits only involutions with 0 or 2 fixed points for every
+     candidate k <= 60 (so by Corollary 10.4 all involutory symmetries are fixed-point-free
+     when k = 2, 4 mod 8), and lists the even k <= 300 with k+1 prime and k = 2, 4 (mod 8).
 As a negative control it checks that the deliberately wrong condition n(n-1) = 0 (mod 4)
 disagrees with the exhaustive search.
 
-Run: cc -O2 -o xc xc.c && python3 dihedral_parity.py   (about 20 seconds)
+Run: cc -O2 -o xc xc.c && python3 dihedral_parity.py   (about 15 seconds)
 Expected: 'all checks passed'.
 """
 from itertools import combinations
 from math import isqrt
 
-from d17_lsqs20 import Problem
+from d17_lsqs20 import Problem, xc
+from check_symmetry import survivors
 
 
 def is_prime(n):
@@ -42,7 +48,6 @@ def exists(P, swap, keep=False):
             used = pr.keys_of(s)
             rest = [i for i, (_, ks) in enumerate(pr.options) if not any(k in used for k in ks)]
             need = pr.items - used
-            from d17_lsqs20 import xc
             keys = [pr.options[i][1] for i in rest]
             if not need <= {k for ks in keys for k in ks}:
                 continue
@@ -79,6 +84,36 @@ def check_count(P, blocks):
     return True
 
 
+def reverse_sts(v, maxsol=0):
+    """STS(v) on 0..v-1 invariant under s = (0 1)(2 3)...(v-3 v-2), fixing v-1."""
+    fixed = v - 1
+    s = lambda x: x if x == fixed else x ^ 1
+    opts, blocks = [], []
+    for b in combinations(range(v), 3):
+        p = tuple(sorted(s(x) for x in b))
+        if p < b:
+            continue
+        o = [b] if p == b else [b, p]
+        ks = [k for x in o for k in combinations(x, 2)]
+        if len(set(ks)) == len(ks):
+            opts.append(ks)
+            blocks.append(o)
+    sols, count, _ = xc(list(combinations(range(v), 2)), [], opts, dump=True, maxsol=maxsol)
+    return count, [[b for j in sol for b in blocks[j]] for sol in sols]
+
+
+def check_reverse(v, blocks):
+    t = (v - 1) // 2
+    neg = {2 * i + 1 for i in range(t)}            # one point of each transposition
+    mixed = lambda e: len(set(e) & neg) == 1
+    assert sum(1 for e in combinations(range(v - 1), 2) if mixed(e)) == t * t
+    through = [B for B in blocks if v - 1 in B]
+    assert sorted(tuple(sorted(x for x in B if x != v - 1)) for B in through) == [(2 * i, 2 * i + 1) for i in range(t)]
+    mT = sum(1 for B in blocks if v - 1 not in B for e in combinations(B, 2) if mixed(e))
+    assert mT % 4 == 0 and t * t == t + mT
+    return True
+
+
 if __name__ == '__main__':
     primes = [P for P in range(5, 20) if is_prime(P)]
     for P in primes:
@@ -95,6 +130,19 @@ if __name__ == '__main__':
     # negative control: a wrong parity condition is contradicted by the search
     wrong = {P: ((P - 1) // 2) * ((P - 1) // 2 - 1) % 4 == 0 for P in primes}
     assert any(wrong[P] != exists(P, True)[0] for P in primes)
+    for v in (7, 9, 13, 15, 19):
+        count, sols = reverse_sts(v, maxsol=0 if v <= 15 else 1)
+        predicted = ((v - 1) // 2) % 4 in (0, 1)
+        print(f'reverse STS({v}) (v mod 8 = {v % 8}): {count} with this involution; '
+              f'Proposition 10.3 predicts {"possible" if predicted else "none"}')
+        assert (count > 0) == predicted
+        for blocks in sols[:3]:
+            assert check_reverse(v, blocks)
+    for k in range(16, 61, 2):
+        if is_prime(k + 1):
+            es = {row[2] for row in survivors(k) if row[0] == 2}
+            assert es == {0, 2}, (k, es)
+    print('Theorem 6.1 admits involutions with 0 or 2 fixed points only, for 16 <= k <= 60')
     ks = [k for k in range(4, 301, 2) if is_prime(k + 1) and k % 8 in (2, 4)]
-    print('k <= 300 with k+1 prime and k = 2, 4 (mod 8) (no D_{k+1} symmetry):', ks)
+    print('k <= 300 with k+1 prime and k = 2, 4 (mod 8) (Corollaries 10.2 and 10.4 apply):', ks)
     print('all checks passed')
