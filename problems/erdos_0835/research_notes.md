@@ -56,6 +56,72 @@ This is a form of a standard minimum-volume bound for Steiner trades. A potentia
 - The [literature summary](https://erdosproblems.ai/wiki/problems/set_systems/E0835) records a 31 December 2025 constant-weight-code comment covering k=10,12 and a 21 May 2026 forum comment giving the same derived-design reduction; these predate the 26 November formal-conjectures PR. The same summary records complement symmetry in March and May 2026 and symmetry-based searches in September 2026. The direct forum could not be opened during this check; the dates are secondary-source attributions and should be checked against the original before updating the publication's priority claims.
 - A broader prior-work search for the specific symmetry proposition remains incomplete. The present notes should not be advertised as original results until that search is finished.
 
-## 5. Checks
+## 5. Checks (Sections 1–3)
 
 Run `python3 problems/erdos_0835/scripts/check_structural.py`. The script tests the balanced-function identity on the valid k=2 coloring and on elementary signed trades, checks the cycle-count obstruction for small parameters, and rejects deliberately incorrect variants. It does not search for colorings at k=16 or prove nonexistence at any new k.
+
+# Part II: symmetries, large sets of quadruple systems, dead ends (5 December 2026)
+
+**Status:** written proofs, not formalized in Lean; computations in `scripts/check_symmetry.py` and `scripts/cyclic_large_set.py`. No new value of k is excluded. Prepared with Claude (Anthropic).
+
+## 6. Color-permuting symmetries
+
+Section 2 treats point permutations that fix every color. Here a *symmetry* of a coloring c with P(k) is a point permutation g for which some color permutation γ satisfies c(gA) = γ(c(A)) for every k-set A. Since c is onto, γ is unique, and g ↦ γ is a homomorphism φ from the symmetry group G to Sym(k+1). Its kernel consists of the color-fixing symmetries.
+
+**Theorem 6.1.** Let g be a symmetry of prime order q, with m cycles of length q and e fixed points on [2k] (mq + e = 2k), and let γ have a cycles of length q and f fixed colors (aq + f = k+1).
+
+1. Every g-invariant (k+1)-set K consists of exactly a cycles of g and f fixed points of g.
+2. If a = 0, then q divides k and k/q + 1 (Proposition 2).
+3. Let T be a g-invariant s-set, s ≤ k−1, and let I(T) be the number of g-invariant k-sets containing T. Then I(T) ≡ f·λ_s (mod q) and I(T) ≥ f·r_s, where λ_s = C(2k−s, k−s)/(k+1) and r_s is the residue of λ_s mod q. If f = 0, there is no g-invariant k-set.
+
+*Proof.* (1) The map π_K(x) = c(K∖{x}) is a bijection from K to the colors (property P). For invariant K, π_K(gx) = c(g(K∖{x})) = γ(π_K(x)), so g restricted to K and γ are conjugate permutations. (2) is Proposition 2. (3) A g-invariant k-set A satisfies c(A) = γ(c(A)), so its color is γ-fixed; if f = 0 there is none. For a γ-fixed color i, the class C_i is g-invariant, and so is the family of its λ_s blocks containing T. Its g-orbits have size 1 or q, so the number of invariant blocks of color i containing T is ≡ λ_s (mod q), and being nonnegative it is at least r_s. Summing over the f fixed colors gives the claim. ∎
+
+Conditions (1)–(3) depend only on (q, m, e, a, f). `scripts/check_symmetry.py` lists the types that pass them for every candidate k ≤ 60. It also checks them on all prime-order symmetries of the k = 2 coloring, and checks (3) for single invariant designs on all prime-order automorphisms of S(3,4,8), with a deliberately wrong λ as a negative control.
+
+**Corollary 6.2 (k = 16).** A symmetry of prime order q of a coloring with P(16) has one of the following types (points; colors):
+
+| q | points | colors |
+|:-:|---|---|
+| 2 | 15 transpositions, 2 fixed | 8 transpositions, 1 fixed |
+| 2 | 16 transpositions | a transpositions, 17−2a fixed, 4 ≤ a ≤ 8 |
+| 3 | 10 three-cycles, 2 fixed | 5 three-cycles, 2 fixed |
+| 5 | 6 five-cycles, 2 fixed | 3 five-cycles, 2 fixed |
+| 7 | 4 seven-cycles, 4 fixed | 2 seven-cycles, 3 fixed |
+| 17 | one 17-cycle, 15 fixed | one 17-cycle |
+
+In particular q ∉ {11, 13, 19, 23, 29, 31}. For q ≥ 19 this is the observation recorded in the [veljjanoski/erdos835](https://github.com/veljjanoski/erdos835) repository (γ must be trivial, and then Proposition 2 applies). For q = 11 and 13 the new input is (3): for instance, an element with two 11-cycles and 10 fixed points must act on colors with one 11-cycle and 6 fixed colors, and then a set T of 5 fixed points lies in only 2 invariant 16-sets, while each of the 6 fixed colors needs at least λ_5 mod 11 = 4 of them.
+
+**Corollary 6.3 (k = 16).** Let G be the symmetry group of a coloring with P(16).
+
+1. φ is injective, so G embeds in Sym(17). (Its kernel has no element of prime order by Proposition 2.)
+2. Element orders of G lie in {1, 2, 3, 4, 5, 6, 7, 8, 10, 14, 15, 16, 17}. Each power of prime order of an element must have one of the types above; the script enumerates all joint cycle types on 32 points and 17 colors, up to order 210 (the maximum order of an element of Sym(17)).
+3. The Sylow 3-, 5- and 7-subgroups of G have order at most 3, 5, 7. There is no element of order 9, 25 or 49, and Z_q × Z_q is impossible because Burnside's orbit count on colors gives (17 + (q²−1)·f_q)/q² ∉ ℤ, with f_3 = 2, f_5 = 2, f_7 = 3.
+4. If 17 divides |G|, then G is cyclic of order 17 or dihedral of order 34.
+
+*Proof of 4.* Let P = ⟨g⟩ be a Sylow 17-subgroup; g is a 17-cycle on a set O of points and fixes the other 15 points F. On colors g is a 17-cycle, whose centralizer in Sym(17) is ⟨g⟩, so C_G(P) = P and N_G(P)/P embeds in Aut(P), cyclic of order 16. If |N_G(P)/P| ≥ 4, a complement contains an element u of order 4 that acts on O ≅ ℤ/17 as x ↦ ax + b with a of order 4, which fixes one point of O; but by item 2 every element of order 4 has 8 cycles of length 4 on points. Hence |N_G(P)| ∈ {17, 34}. It remains to show P ⊴ G. Let Ω be the G-orbit containing O.
+If Ω = O, all conjugates of P have support O and fix F pointwise, so the normal closure M of P acts faithfully on O. If P were not normal, M would be a transitive group of prime degree 17 with a non-normal Sylow 17-subgroup, hence doubly transitive (Burnside), hence of even order; an involution of M fixes the 15 points of F, which no admissible involution does.
+If Ω ≠ O, then |Ω| = 17 + j with 1 ≤ j ≤ 15, and G acts primitively on Ω: a block system with blocks of size b, 1 < b < |Ω|, would have g either moving 17 blocks (so |Ω| ≥ 34) or fixing every block, and then the cycle O lies in one block (so b ≥ 17 and b = |Ω|). By Jordan's theorems on primitive groups of degree p + j containing a p-cycle (they are (j+1)-transitive, and contain the alternating group if j ≥ 3; see Wielandt, *Finite Permutation Groups*, Chapter 13): for |Ω| ≥ 20 the group induced on Ω contains A_|Ω|, which is impossible because |A_20| > |Sym(17)|; for |Ω| = 19 it is 3-transitive, so 19 divides |G|, impossible in Sym(17); for |Ω| = 18 it is doubly transitive, so 9 divides |G|, contradicting item 3. ∎
+
+So for k = 16 a symmetric coloring can only have a small group: |G| divides 2^15·3·5·7, or G is Z_17 or D_17. The groups for which single invariant S(15,16,32) systems were searched in the veljjanoski repository (AGL(5,2), PGL(2,31), PSL(2,31), AΓL(1,32), AGL(1,32)) all contain elements of order 31, so none of them can act on a coloring even when colors are allowed to move. Kramer–Mesner searches for colorings should use the groups allowed here.
+
+## 7. Large sets of Steiner quadruple systems
+
+Deriving a coloring with P(k) at a (k−r)-set D gives a large set of S(r−1, r, k+r) on the complement of D (this is the second remark of `paper.tex`). For r = 4 it is a large set of Steiner quadruple systems of order k+4. According to Etzion and Zhou ([arXiv:1912.04489](https://arxiv.org/abs/1912.04489), 2019), no nontrivial large set of Steiner quadruple systems has been constructed for any order, although they exist for all large admissible orders by a probabilistic argument. Hence:
+
+**Remark 7.1.** A coloring with P(k) for any k ≥ 4 contains a large set of SQS(k+4) inside every (k+4)-subset of [2k] (in complement form). A positive answer at k = 16 or k = 18 would therefore also produce the first explicit large set of SQS(20) or SQS(22); a proof that no large set of SQS(20) exists would rule out k = 16.
+
+**Remark 7.2 (cyclic case).** Suppose the coloring at k = 16 has a symmetry g of order 17, a 17-cycle on O ≅ ℤ/17 with fixed set F. Relabel colors so that γ(j) = j+1. Deriving at a 12-subset D of F gives a large set of SQS(20) on O ∪ (F∖D) whose 17 members are the translates S_0 + j. So S_0 is an SQS(20) that meets every ℤ/17-orbit of 4-sets exactly once: a *cyclic* large set. For a D_17 group the involution can be taken as x ↦ −x on O, acting on F with 7 transpositions and one fixed point (by Corollary 6.2); choosing D as six of those transpositions makes S_0 invariant under it as well.
+
+The same derivation at r = 3 needs a cyclic large set of STS(19) with ℤ/17 and 2 fixed points. One exists: `scripts/cyclic_large_set.py` contains a base system found by exact cover (`scripts/dlx.c`) and verifies it. So the first open level of the cyclic case is the cyclic LSQS(20). Our exact-cover solver is too weak there (it does not find even a plain SQS(16) in a minute); the instance (`python3 cyclic_large_set.py emit 3 20 17`, 1425 items and 4845 options) is meant for a SAT solver. The D_17-invariant variant (1425 items, 1973 options, one option per orbit of the involution) also gave no answer in 25 minutes of `dlx.c`. An unsatisfiable answer would exclude every coloring at k = 16 with a symmetry of order 17; a solution would be the first known large set of SQS of any order.
+
+## 8. Related literature: squares of Kneser graphs
+
+Section 1 shows that, for even k, P(k) holds if and only if the square of the odd graph O_k, that is K²(2k−1, k−1), has chromatic number k+1, its clique number. The chromatic number of K²(2m+1, m) has been studied without reference to Erdős #835: Kim and Nakprasit (Graphs Combin. 20, 2004), Chen, Lih and Wu (Discrete Appl. Math. 157, 2009), Kim and Park (Discrete Math. 315, 2014; [arXiv:1305.2567](https://arxiv.org/abs/1305.2567)). Known values include χ(K²(7,3)) = 6 and χ(K²(9,4)) = 11. The reverse construction of Section 1 works for any number of colors, so χ(J(2k,k)) ≤ χ(K²(2k−1, k−1)) for every k ≥ 2; with χ(K²(7,3)) = 6 this agrees with χ(J(8,4)) = 6 (computed in the veljjanoski repository). Erdős #835 asks whether χ(K²(2m+1, m)) = m+2 for some odd m ≥ 3.
+
+## 9. Approaches tried in this session that give nothing
+
+- **Recursive Johnson bounds.** The bound A(n,4,w) ≤ min(⌊n/w · A(n−1,4,w−1)⌋, ⌊n/(n−w) · A(n−1,4,w)⌋), seeded with the exact values of A(n,4,3) and A(n,4,4) (the latter equals the Johnson bound J(n,4,4) for every n, by Hanani, Brouwer, Ji and Bao–Ji, [arXiv:1401.2022](https://arxiv.org/abs/1401.2022)) and with A(15,4,5) ≤ 272 and A(17,4,5) ≤ 475 (no S(4,5,15), no S(4,5,17)), excludes exactly k = 10 and 12 among even k ≤ 70 with k+1 prime. The recursion is very sensitive to its seeds: lowering every A(n,4,4) by 1 would exclude all k ≥ 4, but the true values leave no room. The reason is that along the derived chain every bound is attained with equality: P(k) forces A(k+4,4,5) to equal its Johnson bound (912 for k = 16, the residual of an S(4,5,21)), so an improvement by one of the upper bound on A(20,4,5) would exclude k = 16; no such improvement is known to us (we could not open Brouwer's tables from this environment). A secondary source attributes to the forum a check up to k = 500 leaving only k ∈ {16, 112, 256, 268}; we could not reproduce it.
+- **Covering invariants.** A coloring is a covering map O_k → K_{k+1}. Coverings force spectral containment and a surjection of Jacobians Jac(O_k) → Jac(K_{k+1}) ≅ (ℤ/(k+1))^{k−1}. Both hold automatically: −1 is an eigenvalue of O_k, and the Laplacian eigenvalue k+1 has multiplicity C(2k−1,k−1) − C(2k−1,k−2) ≥ k.
+- **Latin-square signs.** Around each k-set A the colors of A∖{s}∪{y} form a Latin square L_A of order k, and L_{A^c} is the transpose of L_A. Every global product of row, column or symbol signs that we tried pairs A with A^c and cancels. A universal sign for one-factorizations is false (also observed in [issue 236 of 1337isnot1337/solved-conjectures](https://github.com/1337isnot1337/solved-conjectures/issues/236)).
+- **First-moment heuristics.** The expected number of S(k−1,k,2k) in an independent model is e^{−Θ(N)}, but the same estimate is tiny at k = 4 and k = 6, where S(3,4,8) and S(5,6,12) exist. It is not evidence.
+- **Exact cover without a SAT solver.** See Section 7.

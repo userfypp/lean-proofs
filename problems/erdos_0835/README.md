@@ -28,11 +28,17 @@ The same two cases were found independently, a day earlier, in [formal-conjectur
 
 [Research notes](research_notes.md) give written proofs of an odd-graph cover formulation, a restriction on color-preserving point permutations (in particular, a hypothetical coloring for k = 16 has trivial color-fixing group), and a lower bound of $2^k$ on the size of each two-color component. These are not Lean-verified and do not rule out a new value of k. Novelty has not been established.
 
+Part II of the notes (5 December 2026) classifies the possible symmetries of a hypothetical coloring when colors may also be permuted. For k = 16 the symmetry group embeds in Sym(17), its elements have orders in {1, 2, 3, 4, 5, 6, 7, 8, 10, 14, 15, 16, 17}, and if 17 divides its order it is $\mathbb Z_{17}$ or $D_{17}$; elements of order 11, 13 and 19–31 are impossible. It also records that a coloring for any k ≥ 4 contains a large set of Steiner quadruple systems of order k+4, of which no example of any order is known, that the cyclic case at k = 16 reduces to a cyclic large set of SQS(20) (the analogous cyclic large set of STS(19) exists), the link with the chromatic number of squares of Kneser graphs, and several approaches that give nothing.
+
 ## Scripts
 
 | Script | Checks | Result |
 |---|---|---|
 | [`check_structural.py`](scripts/check_structural.py) | Balanced identities, negative controls and prime-order cycle types for $2\le k\le100$ | Passed (17,635 cycle types) |
+| [`check_symmetry.py`](scripts/check_symmetry.py) | Admissible prime-order symmetries for candidate $k\le60$, element orders for $k=16$, checks on the $k=2$ coloring and on $S(3,4,8)$, negative controls | Passed |
+| [`cyclic_large_set.py`](scripts/cyclic_large_set.py) | Verifies a cyclic large set of STS(19) under $\mathbb Z_{17}$; emits the cyclic LSQS(20) exact-cover instance | Verified; LSQS(20) instance unsolved |
+| [`dlx.c`](scripts/dlx.c) | Exact-cover solver (dancing links) used for the search above | Finds the STS(19) base in seconds; too weak for order 20 |
+| [`johnson_recursion.py`](scripts/johnson_recursion.py) | Recursive Johnson bound for $A(2k,4,k)$ with exact small seeds | Excludes only $k=10,12$ up to $k=70$ |
 
 ## Prior and independent work
 
