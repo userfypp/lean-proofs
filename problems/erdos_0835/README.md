@@ -23,3 +23,17 @@ The same two cases were found independently, a day earlier, in [formal-conjectur
 | `steiner.lean` | Steiner systems and derived designs |
 | `coloring.lean` | the property, and why each color class is a Steiner system |
 | `main.lean` | the main theorem and the cases k = 10 and k = 12 |
+
+## Structural research (work in progress)
+
+[Research notes](research_notes.md) give written proofs of an odd-graph cover formulation, a restriction on color-preserving point permutations (in particular, a hypothetical coloring for k = 16 has trivial color-fixing group), and a lower bound of $2^k$ on the size of each two-color component. These are not Lean-verified and do not rule out a new value of k. Novelty has not been established.
+
+## Scripts
+
+| Script | Checks | Result |
+|---|---|---|
+| [`check_structural.py`](scripts/check_structural.py) | Balanced identities, negative controls and prime-order cycle types for $2\le k\le100$ | Passed (17,635 cycle types) |
+
+## Prior and independent work
+
+See the [problem page](https://www.erdosproblems.com/835), [forum](https://www.erdosproblems.com/forum/thread/835) and [literature summary](https://erdosproblems.ai/wiki/problems/set_systems/E0835). The latter records earlier exclusions of k = 10,12 in December 2025 and the derived-design argument in May 2026, as well as earlier complement-symmetry arguments. Direct verification of these forum dates remains pending; see the audit in the research notes. The original paper is unchanged.
