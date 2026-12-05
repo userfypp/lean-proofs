@@ -30,6 +30,11 @@ Usage (after cc -O2 -o xc xc.c in this directory):
   python3 d17_lsqs20.py small             the same search for cyclic LSQS(10), LSQS(14) and
                                           LSQS(16) (Z_P + 3 fixed points), with and without the
                                           reflection
+  python3 d17_lsqs20.py estimate          Knuth's random-probe estimate (./xc estimate) of the
+                                          search tree for all cyclic LSTS(19) on Z_17 + 2 points,
+                                          the first step of the same method without the
+                                          reflection; calibrated on STS(9) (840) and on step 1
+                                          above (33136)
 The full run takes about 10 hours on 4 cores (about 60 s per class).
 """
 import os
@@ -145,6 +150,16 @@ def xc(prim, sec, opts, dump=False, maxsol=0):
     return sols, count, nodes
 
 
+def estimate(prim, sec, opts, probes, seed):
+    idx = {k: i for i, k in enumerate(list(prim) + list(sec))}
+    lines = [f"{len(prim)} {len(sec)} {len(opts)}"]
+    lines += [f"{len(ks)} " + ' '.join(str(idx[k]) for k in ks) for ks in opts]
+    p = subprocess.run([XC, 'estimate', str(probes), str(seed)], input='\n'.join(lines) + '\n',
+                       capture_output=True, text=True, check=True)
+    w = p.stdout.split()
+    return float(w[3]), float(w[5]), float(w[7])          # nodes, solutions, standard error
+
+
 def main_problem():
     """The case of the claim: P = 17, SQS (t = 3), F = 17 (fixed by s), 18, 19 (swapped)."""
     pr = Problem(17, 3, [17, 18, 19], {17: 17, 18: 19, 19: 18})
@@ -198,6 +213,23 @@ def main():
     cmd = sys.argv[1] if len(sys.argv) > 1 else 'controls'
     if cmd == 'controls':
         controls()
+        return
+    if cmd == 'estimate':
+        pairs = list(combinations(range(9), 2))
+        n, sols, se = estimate(pairs, [], [list(combinations(t, 3 - 1)) for t in combinations(range(9), 3)], 100000, 1)
+        print(f'STS(9): estimated {sols:.0f} solutions (true 840)')
+        assert round(sols) == 840
+        pr = main_problem()
+        f = pr.F[0]
+        opts = [ks for bl, ks in pr.options if any(f in b for b in bl)]
+        need = {k for k in pr.items if f in k}
+        sec = {k for ks in opts for k in ks} - need
+        n, sols, se = estimate(sorted(need, key=str), sorted(sec, key=str), opts, 20000, 1)
+        print(f'step 1 of the D_17 search: estimated {sols:.3g} +- {se:.2g} solutions (true 33136), {n:.3g} nodes')
+        assert abs(sols - 33136) < 4 * se
+        pr = Problem(17, 2, [17, 18], None)
+        n, sols, se = estimate(sorted(pr.items, key=str), [], [ks for _, ks in pr.options], 20000, 1)
+        print(f'all cyclic LSTS(19): estimated {n:.2g} nodes')
         return
     pr = main_problem()
     cases_file = os.path.join(HERE, 'd17_cases.txt')

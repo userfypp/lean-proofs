@@ -10,6 +10,11 @@
      dump  print each solution as the list of its option indices (0-based)
    Output: the solutions (with dump), then 'count N'; 'nodes M' goes to stderr.
 
+   Usage: ./xc estimate N SEED
+     Knuth's estimator: N random root-to-leaf probes of the same search tree (same branching
+     item, uniformly random option). Prints the mean estimates of the number of nodes and of
+     solutions, and the standard error of the latter. Unbiased, but heavy-tailed.
+
    Build: cc -O2 -o xc xc.c
    Checks (run by d17_lsqs20.py controls): n-queens counts 1,0,0,2,10,4,40,92,352,724
    (secondary items for diagonals), perfect matchings of K_2m, and the 30 STS(7) and 840 STS(9)
@@ -56,9 +61,31 @@ static int search(void) {
     return 0;
 }
 
+static double pr, nest, sest;
+static double root(double x) { double y = x > 1 ? x : 1; for (int i = 0; i < 200; i++) y = (y + x / y) / 2; return x > 0 ? y : 0; }
+static unsigned long long rs = 88172645463325252ULL;
+static unsigned long long rnd(void) { rs ^= rs << 13; rs ^= rs >> 7; rs ^= rs << 17; return rs; }
+
+static void probe(void) {
+    nest += pr;
+    if (R[0] == 0) { sest += pr; return; }
+    int c = R[0], best = 1 << 30;
+    for (int j = R[0]; j != 0; j = R[j]) if (S[j] < best) { best = S[j]; c = j; }
+    if (best == 0) return;
+    int k = rnd() % best, r = D[c];
+    while (k--) r = D[r];
+    pr *= best;
+    cover(c);
+    for (int j = R[r]; j != r; j = R[j]) cover(C[j]);
+    probe();
+    for (int j = L[r]; j != r; j = L[j]) uncover(C[j]);
+    uncover(c);
+}
+
 int main(int argc, char **argv) {
     int nprim, nsec, nopt;
-    if (argc > 1) maxsol = atoll(argv[1]);
+    int est = argc > 3 && !strcmp(argv[1], "estimate");
+    if (argc > 1 && !est) maxsol = atoll(argv[1]);
     if (argc > 2 && !strcmp(argv[2], "dump")) dump = 1;
     if (scanf("%d %d %d", &nprim, &nsec, &nopt) != 3) return 1;
     int ni = nprim + nsec;
@@ -90,6 +117,18 @@ int main(int argc, char **argv) {
             if (first < 0) { first = x; L[x] = R[x] = x; }
             else { L[x] = L[first]; R[x] = first; R[L[first]] = x; L[first] = x; }
         }
+    }
+    if (est) {
+        long np = atol(argv[2]);
+        double sn = 0, ss = 0, ss2 = 0;
+        rs ^= (unsigned long long)atoll(argv[3]) * 2654435761ULL;
+        for (long i = 0; i < np; i++) {
+            pr = 1; nest = sest = 0; probe();
+            sn += nest; ss += sest; ss2 += sest * sest;
+        }
+        printf("probes %ld nodes_est %.4g sols_est %.4g sols_se %.3g\n", np, sn / np, ss / np,
+               root((ss2 / np - (ss / np) * (ss / np)) / np));
+        return 0;
     }
     search();
     printf("count %lld\n", count);
